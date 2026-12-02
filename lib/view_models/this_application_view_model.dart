@@ -430,21 +430,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCurrentMapAddress(String? address) {
-    mapData?.currentAddress = address;
-    notifyListeners();
-  }
-
-  void setCurrentMapLatLng(LatLng? latLng) {
-    mapData?.currentLatLng = latLng;
-    notifyListeners();
-  }
-
-  void clearMapData() {
-    mapData?.clear();
-    notifyListeners();
-  }
-
   /////////////////////////////UserPublicProfile///////////////////////////////
 
   //uploadAvatar
@@ -492,14 +477,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   ////////////////////////////////////Airports/////////////////////////////////
 
   GoogleMapController? mapController;
-
-  bool isValidAirport(String from, String to) {
-    if (from != to) {
-      return true;
-    } else {
-      return false;
-    }
-  }
   /////////////////////////////////////////////Auth///////////////////////////
 
   Auth auth = serviceLocator<Auth>();
@@ -1134,63 +1111,10 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
   Map<String, dynamic> deviceData = <String, dynamic>{};
 
-  List<Device> devices = [];
-  LoadingState devicesLoadingState = LoadingState();
-
-  List<LoadingState> deviceDeletingStates = [];
-
-  void getDevicesEndpoint() {
-    if (apiToken == null) return;
-    callEndpoint(_apiService.getAllDevices(apiToken!), devicesLoadingState, this,
-        (resp) {
-      devices = resp.items;
-      deviceDeletingStates = List.filled(devices.length, LoadingState());
-      for (int i = 0; i < devices.length; i++) {
-        if (devices[i].name == deviceData["model"]) {
-          Device tmp = devices[0];
-          devices[0] = devices[i];
-          devices[i] = tmp;
-          break;
-        }
-      }
-      devicesLoadingState.setError(null);
-    });
-  }
-
-  void deleteDeviceEndpoint(int idx, String id, String deviceName) {
-    if (apiToken == null) return;
-    deviceDeletingStates.length = devices.length;
-    for (int i = 0; i < deviceDeletingStates.length; i++) {
-      deviceDeletingStates[i] = LoadingState();
-    }
-
-    callEndpoint(_apiService.deleteDevices(apiToken!, id, deviceName),
-        deviceDeletingStates[idx], this, (_) {
-      deviceDeletingStates[idx].setError(null);
-      devices.removeAt(idx);
-      notifyListeners();
-    });
-  }
-
-  ////////////////////////Route Details////////////////////////////////////////
-  LoadingState routeDetailsLoadingState = LoadingState();
-  RouteDetails? routeDetails;
-  void getRouteDetailsEndpoint(int? routeId) {
-    if (apiToken == null) return;
-    callEndpoint(_apiService.getRouteDetails(apiToken!, routeId), routeDetailsLoadingState, this,
-        (resp) {
-      routeDetails = resp;
-      routeDetailsLoadingState.setError(null);
-    });
-  }
-
   ////////////////////////////preferred payment method//////////////////////////
   DriverWalletSummary? driverWalletSummary;
   List<DriverWalletTransactionItem> driverWalletTransactions = [];
-  String? preferredPaymentMethod;
   LoadingState walletPaymentsLoadingState = LoadingState();
-  LoadingState preferredPaymentMethodLoadingState = LoadingState();
-  LoadingState updatePreferredPaymentMethodLoadingState = LoadingState();
 
   Future<void> getDriverWalletPaymentsEndpoint() async {
     if (apiToken == null) return;
@@ -1226,108 +1150,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> getPreferredPaymentMethodEndpoint() async {
-    if (apiToken == null) return;
-    preferredPaymentMethodLoadingState.setLoadingStatus(ScreenState.LOADING, this);
-    try {
-      final resp = await _apiService.getPreferredPaymentMethod(apiToken!);
-      if (resp != null) {
-        currentUser = resp;
-        var redemptionPreference = resp.preferredPaymentMethod;
-        if (redemptionPreference == 1) {
-          preferredPaymentMethod = "cash";
-        } else if (redemptionPreference == 2) {
-          preferredPaymentMethod = "bank_transfer";
-        } else if (redemptionPreference == 3) {
-          preferredPaymentMethod = "paypal";
-        } else if (redemptionPreference == 4) {
-          preferredPaymentMethod = "mobile_wallet";
-        } else {
-          preferredPaymentMethod = "cash";
-        }
-        preferredPaymentMethodLoadingState.setError(null);
-        preferredPaymentMethodLoadingState.error = null;
-      } else {
-        preferredPaymentMethodLoadingState.setError(1);
-        preferredPaymentMethodLoadingState.error = "تعذر تحميل طريقة الدفع، حاول مرة أخرى";
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print("getPreferredPaymentMethodEndpoint error: $e");
-      }
-      preferredPaymentMethodLoadingState.setError(1);
-      preferredPaymentMethodLoadingState.error = "تعذر تحميل طريقة الدفع، حاول مرة أخرى";
-    } finally {
-      preferredPaymentMethodLoadingState.setLoadingStatus(ScreenState.FINISH, this);
-    }
-  }
-
-  Future<void> updatePreferredPaymentMethodEndpoint(String method, {
-      String? accountNumber,
-      String? routingNumber,
-      String? accountHolderName,
-      String? bankName,
-      String? paypalEmail,
-      String? instantTransferMobileNo,
-      String? instantTransferMobileNetwork,
-      BuildContext? context,
-  }) async {
-    if (apiToken == null) return;
-    updatePreferredPaymentMethodLoadingState.setLoadingStatus(ScreenState.LOADING, this);
-    try {
-      final resp = await _apiService.updatePreferredPaymentMethod(
-        apiToken!,
-        method,
-        accountNumber: accountNumber,
-        routingNumber: routingNumber,
-        accountHolderName: accountHolderName,
-        bankName: bankName,
-        paypalEmail: paypalEmail,
-        instantTransferMobileNo: instantTransferMobileNo,
-        instantTransferMobileNetwork: instantTransferMobileNetwork,
-      );
-      if (resp != null) {
-        currentUser = resp;
-        preferredPaymentMethod = method;
-        updatePreferredPaymentMethodLoadingState.setError(null);
-        updatePreferredPaymentMethodLoadingState.error = null;
-        Fluttertoast.showToast(
-          msg: "تم تحديث طريقة الدفع بنجاح",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          backgroundColor: Colors.green,
-          textColor: Colors.white,
-        );
-        await getPreferredPaymentMethodEndpoint();
-      } else {
-        updatePreferredPaymentMethodLoadingState.setError(1);
-        updatePreferredPaymentMethodLoadingState.error = "تعذر تحديث طريقة الدفع، حاول مرة أخرى";
-        Fluttertoast.showToast(
-          msg: "تعذر تحديث طريقة الدفع، حاول مرة أخرى",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-        );
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print("updatePreferredPaymentMethodEndpoint error: $e");
-      }
-      updatePreferredPaymentMethodLoadingState.setError(1);
-      updatePreferredPaymentMethodLoadingState.error = "تعذر تحديث طريقة الدفع، حاول مرة أخرى";
-      Fluttertoast.showToast(
-        msg: "تعذر تحديث طريقة الدفع، حاول مرة أخرى",
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-      );
-    } finally {
-      updatePreferredPaymentMethodLoadingState.setLoadingStatus(ScreenState.FINISH, this);
-    }
-  }
-
   /////////////////////////////Trips/////////////////////////////////
   List<Trip> myTrips = [];
   
@@ -1342,11 +1164,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
   bool isDriverActive() {
     return _driverWorkingStatus == 'active';
-  }
-
-  void toggleDriverWorkingStatus() {
-    _driverWorkingStatus = _driverWorkingStatus == 'active' ? 'inactive' : 'active';
-    notifyListeners();
   }
 
   void setDriverWorkingStatus(String status, {bool? canInactive, String? blockReason}) async {
@@ -1487,15 +1304,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   int getMonotonicStopIndexFloor(int tripId) =>
       max(_tripCurrentStopIndices[tripId] ?? 0, _trackerForTrip(tripId).highestDetailIndex);
 
-  DateTime? getTripMovementStartTime(int tripId) {
-    return _tripMovementStartTimes[tripId];
-  }
-
-  void setTripMovementStartTime(int tripId, DateTime time) {
-    _tripMovementStartTimes[tripId] = time;
-    notifyListeners();
-  }
-
   String getTripStatus(int tripId, String? plannedDate, String? startTime) {
     if (_tripStatuses.containsKey(tripId)) {
       return _tripStatuses[tripId]!;
@@ -1551,13 +1359,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
     }
     return floor;
-  }
-
-  void updateTripCurrentStopIndex(int tripId, int index) {
-    final floor = getMonotonicStopIndexFloor(tripId);
-    if (index < floor) return;
-    _tripCurrentStopIndices[tripId] = index;
-    notifyListeners();
   }
 
   LoadingState tripsLoadingState = LoadingState();
@@ -2102,42 +1903,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
         _flushPendingLocationUpdate();
       }
     }
-  }
-
-  //pickupPassengerEndpoint
-  LoadingState pickupPassengerLoadingState = LoadingState();
-  void pickupPassengerEndpoint(String? ticketNumber, int? tripId,
-      double? lat, double? lng, double? speed) {
-    if (apiToken == null) return;
-    callEndpoint(_apiService.pickupPassenger(
-        apiToken!,
-        ticketNumber,
-        tripId,
-        lat,
-        lng,
-        speed), pickupPassengerLoadingState, this,
-            (resp) {
-          updateBusLocationResponse = resp;
-          pickupPassengerLoadingState.setError(null);
-        });
-  }
-
-
-  //dropOffPassengersEndpoint
-  LoadingState dropOffPassengersLoadingState = LoadingState();
-  void dropOffPassengersEndpoint(int? tripId,
-      double? lat, double? lng, double? speed) {
-    if (apiToken == null) return;
-    callEndpoint(_apiService.dropOffPassengers(
-        apiToken!,
-        tripId,
-        lat,
-        lng,
-        speed), dropOffPassengersLoadingState, this,
-            (resp) {
-          updateBusLocationResponse = resp;
-          dropOffPassengersLoadingState.setError(null);
-        });
   }
 
   Future<void> getDriverTripsEndpoint() {
@@ -2907,152 +2672,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     double distanceInMeters = Geolocator.distanceBetween(lat1, lng1, lat2, lng2);
     return distanceInMeters;
   }
-
-  //start a trip
-  LoadingState startTripLoadingState = LoadingState();
-  void startTrip(BuildContext context, Trip? trip, int mode, {StreamSubscription<Position>? positionStream}) {
-    if (apiToken == null) return;
-    startTripLoadingState.loadError = null;
-    startTripLoadingState.setLoadingStatus(ScreenState.LOADING, this);
-    //get current location+
-    getCurrentLocation().then((value) {
-      //check if the current location is close to the first stop
-      if (trip != null) {
-        if (Config.localTest) {
-          //start the trip
-          callEndpoint(_apiService.startEndTrip(apiToken!, trip.id, mode),
-              startTripLoadingState, this,
-                  (resp) async {
-                if (mode == 1) {
-                  //pop context
-                  Navigator.pop(context);
-                }
-                if (mode == 0) {
-                  if (positionStream != null) {
-                    await positionStream.cancel();
-                  }
-                }
-                //update the trip status
-                for (int i = 0; i < myTrips.length; i++) {
-                  if (myTrips[i].id == trip.id) {
-                    if (mode == 1) {
-                      myTrips[i].startedAt = DateTime.now();
-                      break;
-                    }
-                    else {
-                      myTrips[i].endedAt = DateTime.now();
-                      break;
-                    }
-                  }
-                }
-                startTripLoadingState.setError(null);
-              });
-        }
-        else {
-          if (mode == 1) {
-            String stopLat = trip.plannedTripDetail?[0].stop?.lat;
-            String stopLng = trip.plannedTripDetail?[0].stop?.lng;
-            double distance = calculateDistance(
-                value.latitude, value.longitude,
-                double.parse(stopLat), double.parse(stopLng));
-            if (!Config.mustStartTripWhenCloseToFirstStop ||
-                (Config.mustStartTripWhenCloseToFirstStop && distance < 50))
-            {
-              String tripStartTime = trip.plannedTripDetail != null && trip.plannedTripDetail!.isNotEmpty
-                  ? trip.plannedTripDetail![0].plannedTimeStamp ?? ""
-                  : "";
-              DateTime tripStartDateTime = Tools.safeParseTripDateTime(trip.plannedDate, tripStartTime) ?? DateTime.now();
-              DateTime now = DateTime.now();
-              //get time difference
-              Duration diff = tripStartDateTime.difference(now);
-
-              if (diff.inDays == 0) {
-                //start the trip
-                callEndpoint(_apiService.startEndTrip(apiToken!, trip.id, mode),
-                    startTripLoadingState, this,
-                        (resp) async {
-                      startTripLoadingState.setError(null);
-                      if (mode == 1) {
-                        //pop context
-                        Navigator.pop(context);
-                      }
-                      if (mode == 0) {
-                        if (positionStream != null) {
-                          await positionStream.cancel();
-                        }
-                      }
-                      //update the trip status
-                      for (int i = 0; i < myTrips.length; i++) {
-                        if (myTrips[i].id == trip.id) {
-                          if (mode == 1) {
-                            myTrips[i].startedAt = DateTime.now();
-                            break;
-                          }
-                          else {
-                            myTrips[i].endedAt = DateTime.now();
-                            break;
-                          }
-                        }
-                      }
-                    });
-              }
-              else {
-                //set the loading state to error
-                startTripLoadingState.failState = FailState.GENERAL;
-                startTripLoadingState.error =
-                "You can't start a trip that is not scheduled for today";
-                startTripLoadingState.setError(1);
-                startTripLoadingState.setLoadingStatus(
-                    ScreenState.FINISH, this);
-              }
-            }
-            else {
-              //set the loading state to error
-              startTripLoadingState.failState = FailState.GENERAL;
-              startTripLoadingState.error =
-              "Your current location is far from the first stop of the trip";
-              startTripLoadingState.setError(1);
-              startTripLoadingState.setLoadingStatus(ScreenState.FINISH, this);
-            }
-          }
-          else {
-            //end the trip
-            callEndpoint(_apiService.startEndTrip(apiToken!, trip.id, mode),
-                startTripLoadingState, this,
-                    (resp) async {
-                  startTripLoadingState.setError(null);
-                  if(positionStream != null) {
-                    await positionStream.cancel();
-                  }
-                  //update the trip status
-                  for (int i = 0; i < myTrips.length; i++) {
-                    if (myTrips[i].id == trip.id) {
-                      if (mode == 1) {
-                        myTrips[i].startedAt = DateTime.now();
-                        break;
-                      }
-                      else {
-                        myTrips[i].endedAt = DateTime.now();
-                        break;
-                      }
-                    }
-                  }
-                  startTripLoadingState.setError(null);
-                });
-          }
-        }
-      }
-    }).catchError((error) {
-      //set the loading state to error
-      if (kDebugMode) {
-        print(error);
-      }
-      startTripLoadingState.failState = FailState.GENERAL;
-      startTripLoadingState.error = error.toString();
-      startTripLoadingState.setError(1);
-      startTripLoadingState.setLoadingStatus(ScreenState.FINISH, this);
-    });
-  }
   ////////////////////////verify otp//////////////////////////////////////////
   LoadingState verifyOtpLoadingState = LoadingState();
   Future<bool?> verifyOtpEndpoint(String? otp) async {
@@ -3194,15 +2813,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     });
   }
 
-/////////////////////////////////////////////////////////////////////////////////
-  int tabBottomSheetIndex = 0;
-
-  void changeTabIndex() {
-    tabBottomSheetIndex++;
-    tabBottomSheetIndex %= 4;
-    notifyListeners();
-  }
-
   /////////////////////////////FAQ, Terms and conditions///////////////////////////////
   String? terms;
   LoadingState termsLoadingState = LoadingState();
@@ -3219,18 +2829,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   /////////////////////// Settings //////////////////////////////////
   Setting? settings;
 
-  LoadingState settingsLoadingState = LoadingState();
-
-  void getSettingsEndpoint() {
-    if (apiToken == null) return;
-
-    callEndpoint(_apiService.getSettings(apiToken!), settingsLoadingState, this,
-        (resp) {
-      settings = resp.item;
-      settingsLoadingState.setError(null);
-    });
-  }
-
   void clearAllUserData() {
     notificationsList.clear();
     unseenNotificationsCount = 0;
@@ -3239,24 +2837,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   /////////////////////////////UserPublicProfile///////////////////////////////
 
   LoadingState updateProfileLoadingState = LoadingState();
-
-  void updateProfileEndpoint(BuildContext context,
-      String? telNumber, String? address,
-      ) { //Update profile
-    if (apiToken == null) return;
-
-    callEndpoint(
-        _apiService.updateProfile(
-            apiToken!,
-            address,
-            telNumber),
-        updateProfileLoadingState,
-        this, (resp) {
-      currentUser!.address = resp.address;
-      currentUser!.telNumber = resp.telNumber;
-      updateProfileLoadingState.setError(null);
-    }, context: context);
-  }
   ///////////////////////////////////////////////////////////////
 
   int nameTextFieldMaxLength = 30;
@@ -3630,7 +3210,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   // Emergency & Passenger Boarding Features
   LoadingState emergencyReasonsLoadingState = LoadingState();
   LoadingState sendEmergencyRequestLoadingState = LoadingState();
-  LoadingState boardingUpdateLoadingState = LoadingState();
   List<EmergencyReason> emergencyReasons = [];
 
   Future<List<EmergencyReason>> getEmergencyReasonsEndpoint() async {
@@ -3678,49 +3257,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
       rethrow;
     } finally {
       sendEmergencyRequestLoadingState.setLoadingStatus(ScreenState.FINISH, this);
-    }
-  }
-
-  Future<bool> updatePassengerBoardingStatusEndpoint(
-    int reservationId,
-    bool boarded,
-  ) async {
-    if (apiToken == null) return false;
-    boardingUpdateLoadingState.setError(null);
-    boardingUpdateLoadingState.setLoadingStatus(ScreenState.LOADING, this);
-    try {
-      await _apiService.updatePassengerBoardingStatus(
-        apiToken!,
-        reservationId,
-        boarded,
-      );
-      boardingUpdateLoadingState.setError(null);
-
-      // Update locally if plannedTrip exists
-      if (plannedTrip != null && plannedTrip!.passengersByStop != null) {
-        for (var stopGroup in plannedTrip!.passengersByStop!) {
-          if (stopGroup.passengers != null) {
-            for (var passenger in stopGroup.passengers!) {
-              if (passenger.reservationId == reservationId) {
-                passenger.boardingStatus = boarded ? 'boarded' : 'not_boarded';
-                if (boarded) {
-                  passenger.boardedAt = DateTime.now().toIso8601String();
-                }
-              }
-            }
-          }
-        }
-      }
-      notifyListeners();
-      return true;
-    } catch (e) {
-      boardingUpdateLoadingState.setError(1);
-      if (kDebugMode) {
-        print("Error updating passenger boarding status: $e");
-      }
-      return false;
-    } finally {
-      boardingUpdateLoadingState.setLoadingStatus(ScreenState.FINISH, this);
     }
   }
 
