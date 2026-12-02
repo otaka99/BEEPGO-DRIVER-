@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:ezbusdriver/services/service_locator.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
 import 'package:ezbusdriver/view_models/this_application_view_model.dart';
@@ -107,9 +108,10 @@ class WalletScreenState extends State<WalletScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppTheme.beepgoDarkNavy),
-          onPressed: () => Navigator.pop(context),
+        leadingWidth: 56,
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: Center(child: BgBackButton()),
         ),
         title: Text(
           translation(context)?.wallet ?? "المحفظة والمدفوعات",

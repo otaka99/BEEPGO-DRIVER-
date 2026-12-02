@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -194,13 +195,10 @@ class _TripHistoryScreenState extends State<TripHistoryScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        leading: IconButton(
-          icon: Icon(
-            isArabic ? Icons.arrow_forward_ios : Icons.arrow_back_ios,
-            color: AppTheme.beepgoDarkNavy,
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
+        leadingWidth: 56,
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: Center(child: BgBackButton()),
         ),
         title: Text(
           "BeepGo",

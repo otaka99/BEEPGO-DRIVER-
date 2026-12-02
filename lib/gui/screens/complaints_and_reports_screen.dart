@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -539,12 +540,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                         ],
                       ),
                     ),
-                    _buildHeaderCircleButton(
-                      icon: Icons.arrow_forward,
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                    ),
+                    const BgBackButton(),
                   ],
                 ),
               ),
@@ -880,7 +876,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                         alignment: Alignment.centerLeft,
                         child: TextButton.icon(
                           onPressed: () => _onSuggestionSelected(suggestion),
-                          icon: const Icon(Icons.arrow_back, size: 12, color: Color(0xFFFF9F1C)),
+                          icon: const BgListChevron(size: 16, color: BgColors.orange),
                           label: Text(
                             "لم تحل المشكلة؟ أرسل شكوى",
                             style: TextStyle(
@@ -1610,13 +1606,9 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                           ),
                         ),
                       ),
-                      Align(
+                      const Align(
                         alignment: Alignment.centerLeft,
-                        child: Icon(
-                          Icons.chevron_left,
-                          size: 20.w,
-                          color: const Color(0xFF060B1E),
-                        ),
+                        child: BgListChevron(color: BgColors.navy),
                       ),
                     ],
                   ),

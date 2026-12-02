@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:ezbusdriver/services/service_locator.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
 import 'package:ezbusdriver/view_models/this_application_view_model.dart';
@@ -49,17 +50,10 @@ class ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Back Navigation Arrow pointing left
-              Align(
+              // Top Back Navigation Arrow
+              const Align(
                 alignment: Alignment.topRight,
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back,
-                    color: AppTheme.beepgoDarkNavy,
-                    size: 28,
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
+                child: BgBackButton(),
               ),
               
               SizedBox(height: 32.h),

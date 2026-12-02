@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
 import 'package:ezbusdriver/view_models/this_application_view_model.dart';
 import 'package:image_picker/image_picker.dart';
@@ -79,9 +80,10 @@ class AddEditDocumentScreenState extends State<AddEditDocumentScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppTheme.beepgoDarkNavy),
-          onPressed: () => Navigator.pop(context),
+        leadingWidth: 56,
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: Center(child: BgBackButton()),
         ),
         title: Text(
           widget.document == null ? 'إضافة مستند' : 'تعديل مستند',

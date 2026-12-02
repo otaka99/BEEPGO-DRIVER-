@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:ezbusdriver/gui/widgets/form_error.dart';
 import 'package:ezbusdriver/services/service_locator.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
@@ -59,9 +60,10 @@ class SignUpFormState extends State<SignUpForm> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppTheme.beepgoDarkNavy),
-          onPressed: () => Navigator.pop(context),
+        leadingWidth: 56,
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: Center(child: BgBackButton()),
         ),
       ),
       child: Form(

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart';
@@ -451,11 +452,7 @@ class MoreScreenState extends State<MoreScreen> {
               ),
 
               // Chevron indicator
-              Icon(
-                isArabic ? Icons.arrow_back_ios_new : Icons.arrow_forward_ios,
-                size: 16,
-                color: const Color(0xFF94A3B8),
-              ),
+              const BgListChevron(),
             ],
           ),
         ),
@@ -914,7 +911,7 @@ class MoreScreenState extends State<MoreScreen> {
           fontFamily: 'Cairo',
         ),
       ),
-      trailing: const Icon(Icons.chevron_left, color: AppTheme.normalGrey),
+      trailing: const BgListChevron(),
       onTap: onTap,
     );
   }

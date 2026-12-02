@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -1162,7 +1163,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                         onPressed: () {
                           _showDetailsDialog(item);
                         },
-                        icon: const Icon(Icons.arrow_back, size: 16),
+                        icon: const BgListChevron(color: BgColors.navy, size: 16),
                         label: Text(
                           "عرض التفاصيل",
                           style: TextStyle(

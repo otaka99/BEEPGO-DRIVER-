@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/app_theme.dart';
 import '../languages/l10n/app_localizations.dart';
@@ -38,7 +39,6 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> with SingleTicker
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
@@ -46,9 +46,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> with SingleTicker
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        leading: IconButton(
-          icon: Icon(isArabic ? Icons.arrow_forward_ios : Icons.arrow_back, color: AppTheme.beepgoDarkNavy),
-          onPressed: () => Navigator.pop(context),
+        leadingWidth: 56,
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: Center(child: BgBackButton()),
         ),
         title: Text(
           loc?.helpAndSupport ?? "المساعدة والدعم",

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
@@ -327,7 +328,6 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final currentStatus = (_ticket?.status ?? widget.status).toLowerCase();
     final isClosed = currentStatus == 'closed';
     final statusColor = _getStatusColor(currentStatus);
@@ -343,9 +343,10 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
         backgroundColor: Colors.white,
         elevation: 1,
         centerTitle: true,
-        leading: IconButton(
-          icon: Icon(isArabic ? Icons.arrow_forward_ios : Icons.arrow_back, color: AppTheme.beepgoDarkNavy),
-          onPressed: () => Navigator.pop(context),
+        leadingWidth: 56,
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: Center(child: BgBackButton()),
         ),
         title: Column(
           children: [
