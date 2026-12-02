@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ezbusdriver/gui/screens/forget_password_screen.dart';
 import 'package:ezbusdriver/utils/keyboard.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
+import 'package:ezbusdriver/utils/auth_error_messages.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../connection/utils.dart';
@@ -337,7 +338,7 @@ class SignInWithEmailPasswordFormState extends State<SignInWithEmailPasswordForm
                             } else {
                               if (thisAppModel.signInLoadingState!.loadError == 1) {
                                 errors.clear();
-                                final friendlyErr = ApiErrorMapper.toFriendlyMessage(thisAppModel.signInLoadingState!.error);
+                                final friendlyErr = authErrorToArabic(thisAppModel.signInLoadingState!.error);
                                 addError(error: friendlyErr);
                               }
                             }

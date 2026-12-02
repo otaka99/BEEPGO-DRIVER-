@@ -90,19 +90,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> with SingleTicker
                       ],
                     ),
                     SizedBox(height: 16.h),
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primary,
-                        minimumSize: Size(double.infinity, 46.h),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                        elevation: 0,
-                      ),
+                    BgPrimaryButton(
+                      label: loc?.startNewConversation ?? "بدء محادثة جديدة",
+                      icon: Icons.add_comment_outlined,
                       onPressed: () => _openNewConversationSheet(context),
-                      icon: const Icon(Icons.add_comment_outlined, color: Colors.white, size: 18),
-                      label: Text(
-                        loc?.startNewConversation ?? "بدء محادثة جديدة",
-                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, color: Colors.white),
-                      ),
                     ),
                   ],
                 ),

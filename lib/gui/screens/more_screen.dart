@@ -14,7 +14,7 @@ import '../../connection/utils.dart';
 import 'my_profile_screen.dart';
 import 'wallet_screen.dart';
 import 'terms_conditions_screen.dart';
-import 'forget_password_screen.dart';
+import 'change_password_screen.dart';
 import '../widgets/working_status_sheet.dart';
 import 'my_data_screen.dart';
 import 'faq_screen.dart';
@@ -351,15 +351,21 @@ class MoreScreenState extends State<MoreScreen> {
                 },
                 child: Stack(
                   children: [
-                    CircleAvatar(
-                      radius: 30.r,
-                      backgroundImage: vm.tempAvatarLocalPath != null
-                          ? FileImage(File(vm.tempAvatarLocalPath!))
-                          : (vm.currentUser?.avatar != null && vm.currentUser!.avatar!.isNotEmpty
-                              ? NetworkImage("${Config.serverUrl}${vm.currentUser!.avatar!}")
-                              : const AssetImage("assets/images/avatar.png")) as ImageProvider,
-                      backgroundColor: AppTheme.veryLightGrey,
-                    ),
+                    vm.tempAvatarLocalPath != null
+                        ? CircleAvatar(
+                            radius: 30.r,
+                            backgroundImage:
+                                FileImage(File(vm.tempAvatarLocalPath!)),
+                            backgroundColor: BgColors.bg,
+                          )
+                        : BgAvatar(
+                            avatarUrl: (vm.currentUser?.avatar != null &&
+                                    vm.currentUser!.avatar!.isNotEmpty)
+                                ? "${Config.serverUrl}${vm.currentUser!.avatar!}"
+                                : null,
+                            name: driverName,
+                            size: 60.r,
+                          ),
                     if (vm.uploadAvatarLoadingState.inLoading())
                       Positioned.fill(
                         child: Container(
@@ -790,17 +796,6 @@ class MoreScreenState extends State<MoreScreen> {
         child: Column(
           children: [
             _buildSettingRow(
-              icon: Icons.person_outline,
-              title: "تعديل البيانات",
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const MyProfileScreen()),
-                );
-              },
-            ),
-            const Divider(color: Color(0xFFE2E8F0), thickness: 1, height: 1),
-            _buildSettingRow(
               icon: Icons.badge_outlined,
               title: "بياناتي",
               onTap: () {
@@ -839,7 +834,7 @@ class MoreScreenState extends State<MoreScreen> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const ForgetPasswordScreen(null)),
+                  MaterialPageRoute(builder: (context) => const ChangePasswordScreen()),
                 );
               },
             ),

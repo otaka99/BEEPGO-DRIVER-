@@ -196,13 +196,19 @@ class BeepGoPrimaryButton extends StatelessWidget {
                     icon!,
                     SizedBox(width: 8.w),
                   ],
-                  Text(
-                    text,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontFamily: 'Cairo',
-                      fontWeight: FontWeight.bold,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        text,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontFamily: 'Cairo',
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -248,13 +254,19 @@ class BeepGoSecondaryButton extends StatelessWidget {
               icon!,
               SizedBox(width: 8.w),
             ],
-            Text(
-              text,
-              style: const TextStyle(
-                color: AppTheme.beepgoDarkNavy,
-                fontSize: 16,
-                fontFamily: 'Cairo',
-                fontWeight: FontWeight.bold,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    color: AppTheme.beepgoDarkNavy,
+                    fontSize: 16,
+                    fontFamily: 'Cairo',
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
           ],

@@ -18,6 +18,7 @@ import '../../utils/config.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../languages/l10n/app_localizations.dart';
 import '../design/bg_design.dart';
+import 'help_support_screen.dart';
 
 class MyDataScreen extends StatefulWidget {
   final int? initialDocumentId;
@@ -226,6 +227,24 @@ class _MyDataScreenState extends State<MyDataScreen> {
                       _buildInfoRow("البريد الإلكتروني", currentUser?.email ?? driverData.email, fallback: "غير متوفر"),
                       _buildInfoRow("رقم الهاتف", driverData.phoneNumber ?? currentUser?.telNumber, fallback: "غير متوفر"),
                     ]),
+                    SizedBox(height: 12.h),
+                    const BgInfoBanner(
+                      variant: BgBannerVariant.info,
+                      message: "لتعديل بياناتك (الاسم، الهاتف، المستندات) تواصل مع فريق الدعم، وسيتم تحديثها بعد المراجعة.",
+                    ),
+                    SizedBox(height: 10.h),
+                    BgSecondaryButton(
+                      label: "تواصل مع الدعم",
+                      icon: Icons.headset_mic_outlined,
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const HelpSupportScreen(),
+                          ),
+                        );
+                      },
+                    ),
                     SizedBox(height: 20.h),
 
                     // Assigned Vehicle Card
@@ -390,10 +409,11 @@ class _MyDataScreenState extends State<MyDataScreen> {
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: AppTheme.beepgoAccentYellow,
                                         elevation: 0,
+                                        minimumSize: Size(0, 42.h),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(8.r),
+                                          borderRadius: BorderRadius.circular(10.r),
                                         ),
-                                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                                       ),
                                       onPressed: () => _viewDocument(doc.documentRemoteFilePath),
                                       icon: const Icon(Icons.open_in_new, size: 14, color: Colors.white),
@@ -512,8 +532,9 @@ class _MyDataScreenState extends State<MyDataScreen> {
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
                                   side: const BorderSide(color: AppTheme.primary),
+                                  minimumSize: Size(0, 42.h),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-                                  padding: EdgeInsets.symmetric(vertical: 8.h),
+                                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                                 ),
                                 onPressed: () => _openUpdateDocumentSheet(context, doc, name, vm),
                                 icon: const Icon(Icons.upload_file_outlined, color: AppTheme.primary, size: 18),

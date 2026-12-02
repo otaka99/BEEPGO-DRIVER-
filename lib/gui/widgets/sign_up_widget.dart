@@ -3,6 +3,7 @@ import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:ezbusdriver/gui/widgets/form_error.dart';
 import 'package:ezbusdriver/services/service_locator.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
+import 'package:ezbusdriver/utils/auth_error_messages.dart';
 import 'package:ezbusdriver/utils/keyboard.dart';
 import 'package:ezbusdriver/view_models/this_application_view_model.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -296,7 +297,11 @@ class SignUpFormState extends State<SignUpForm> {
                           } else {
                             if (thisAppModel.signUpLoadingState!.loadError == 1) {
                               errors.clear();
-                              addError(error: thisAppModel.signUpLoadingState!.error);
+                              addError(
+                                error: authErrorToArabic(
+                                  thisAppModel.signUpLoadingState!.error,
+                                ),
+                              );
                             }
                           }
                         });

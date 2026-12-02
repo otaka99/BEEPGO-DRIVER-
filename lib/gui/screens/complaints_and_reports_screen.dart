@@ -286,15 +286,18 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                "إرفاق صور (اختياري - حد أقصى 5)",
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Cairo',
-                  color: Colors.black87,
+              Expanded(
+                child: Text(
+                  "إرفاق صور (اختياري - حد أقصى 5)",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Cairo',
+                    color: Colors.black87,
+                  ),
                 ),
               ),
+              SizedBox(width: 8.w),
               if (list.length < 5)
                 InkWell(
                   onTap: () => _pickAttachment(isComplaint),
@@ -1309,29 +1312,23 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
     required Widget inputWidget,
     bool alignStart = false,
   }) {
-    return Row(
-      crossAxisAlignment: alignStart ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: inputWidget),
-        SizedBox(width: 12.w),
-        SizedBox(
-          width: 80.w,
-          child: Padding(
-            padding: EdgeInsets.only(top: alignStart ? 8.h : 0),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: AppTheme.beepgoDarkNavy,
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Cairo',
-                ),
-              ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: BgColors.navy,
+              fontSize: 13.sp,
+              fontWeight: FontWeight.bold,
+              fontFamily: BgText.fontFamily,
             ),
           ),
         ),
+        SizedBox(height: 6.h),
+        inputWidget,
       ],
     );
   }
