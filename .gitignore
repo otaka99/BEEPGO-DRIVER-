@@ -51,3 +51,6 @@ app.*.map.json
 # Signing properties and keystores
 android/key.properties
 *.jks
+
+# FVM
+.fvm/
