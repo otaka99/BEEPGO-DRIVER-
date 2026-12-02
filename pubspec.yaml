@@ -31,9 +31,6 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2
   firebase_core: ^3.4.0
   intl: any
   timezone: ^0.10.0
@@ -51,58 +48,31 @@ dependencies:
   shared_preferences: ^2.1.1
   device_info_plus: ^11.0.0
   fluttertoast: ^8.2.2
-  badges: ^3.1.1
-  bottom_navy_bar: ^6.0.0
   overlay_support: ^2.1.0
   provider: ^6.0.5
-  shimmer: ^3.0.0
-  flutter_signin_button: ^2.0.0
   firebase_auth: ^5.2.0
   firebase_messaging: ^15.1.0
   animated_splash_screen: ^1.3.0
   google_maps_flutter: ^2.2.8
   google_navigation_flutter: ^0.10.0
   geocoding: ^3.0.0
-  google_api_headers: ^4.2.3
-  ticket_widget: ^1.0.2
   font_awesome_flutter: ^9.0.0
-  qr_flutter: ^4.1.0
-  flutter_dash: ^1.0.0
   timeline_tile: ^2.0.0
-  im_stepper:
-    git:
-      url: https://github.com/EmyDevWork/package_im_stepper.git
-      ref: master # branch name
   image_picker: ^1.0.1
   permission_handler: ^11.3.1
   path_provider: ^2.0.15
   path: ^1.8.3
-  just_audio: ^0.9.34
-  google_mlkit_barcode_scanning: ^0.13.0
-  mobile_scanner: ^6.0.2
-  camera: ^0.11.0+2
-  simple_gradient_text: ^1.2.4
-  flutter_svg: ^2.0.9
-  dotted_line: ^3.2.2
-  simple_shadow: ^0.3.1
-  unicons: ^3.0.0
-  icon_badge: ^1.0.0
-  ionicons: ^0.2.2
-  transparent_pointer: ^1.0.0
   flutter_screenutil: ^5.8.4
-  flutter_native_splash: ^2.3.4
   flutter_html: ^3.0.0-alpha.3
   flutter_localizations:
     sdk: flutter
-  flutter_polyline_points: ^2.1.0
-  wakelock_plus: ^1.1.4
-  flutter_ringtone_player: ^4.0.0+3
   pin_code_fields: ^8.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_launcher_icons: ^0.14.1
+  flutter_native_splash: ^2.3.4
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
   # activated in the `analysis_options.yaml` file located at the root of your
@@ -159,9 +129,6 @@ flutter:
           weight: 800
         - asset: assets/fonts/Cairo-Black.ttf
           weight: 900
-    - family: icomoon
-      fonts:
-        - asset: assets/fonts/icomoon.ttf
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 
