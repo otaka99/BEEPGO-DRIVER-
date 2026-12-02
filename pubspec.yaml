@@ -108,7 +108,6 @@ flutter:
     - assets/
     - assets/images/
     - assets/icons/
-    - assets/audios/
     - assets/ca/zerossl_rsa_dv_ssl_ca_2.crt
     - google_fonts/
   fonts:
