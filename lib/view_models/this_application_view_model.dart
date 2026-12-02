@@ -6,7 +6,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:crypto/crypto.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:ezbusdriver/model/driver_data.dart';
@@ -41,10 +40,8 @@ import 'package:ezbusdriver/services/trip_readiness_alarm_service.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
 import 'package:ezbusdriver/utils/tools.dart';
 import 'package:ezbusdriver/utils/auth.dart';
-import 'package:ezbusdriver/utils/twitter_auth.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../connection/response/update_bus_location_response.dart';
 import '../model/payment_info.dart';
@@ -938,151 +935,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     });
     if (token != null) {
       await authWithOurServer(name, token, false);
-    }
-    await isUserLoggedIn();
-    return apiToken;
-  }
-
-  Future<String?> authWithFacebook(bool signIn) async {
-    signIn
-        ? signInLoadingState?.setError(null)
-        : signUpLoadingState?.setError(null);
-    apiToken = null;
-    signIn
-        ? signInLoadingState?.setLoadingStatus(ScreenState.LOADING, this)
-        : signUpLoadingState?.setLoadingStatus(ScreenState.LOADING, this);
-
-    UserCredential? userCredential =
-        await auth.signInWithFacebook().catchError((e) async {
-      await onError(e, signIn ? signInLoadingState! : signUpLoadingState!);
-      return null;
-    });
-    if (userCredential != null) {
-      String? token = await userCredential.user?.getIdToken(true);
-      await authWithOurServer(
-          userCredential.additionalUserInfo!.profile!["name"], token!, signIn);
-    }
-    await isUserLoggedIn();
-    return apiToken;
-  }
-
-  Future<String?> authWithTwitter(bool signIn) async {
-    signIn
-        ? signInLoadingState?.setError(null)
-        : signUpLoadingState?.setError(null);
-    apiToken = null;
-    signIn
-        ? signInLoadingState?.setLoadingStatus(ScreenState.LOADING, this)
-        : signUpLoadingState?.setLoadingStatus(ScreenState.LOADING, this);
-    UserCredential? userCredential =
-        await signInWithTwitter().catchError((e) async {
-      await onError(e, signIn ? signInLoadingState! : signUpLoadingState!);
-      return null;
-    });
-    if (userCredential != null) {
-      String? token = await userCredential.user?.getIdToken(true);
-      await authWithOurServer(
-          userCredential.additionalUserInfo?.profile!["name"], token!, signIn);
-    }
-    await isUserLoggedIn();
-    return apiToken;
-  }
-
-  /// Generates a cryptographically secure random nonce, to be included in a
-  /// credential request.
-  String generateNonce([int length = 32]) {
-    const charset =
-        '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
-    final random = Random.secure();
-    return List.generate(length, (_) => charset[random.nextInt(charset.length)])
-        .join();
-  }
-
-  /// Returns the sha256 hash of [input] in hex notation.
-  String sha256ofString(String input) {
-    final bytes = utf8.encode(input);
-    final digest = sha256.convert(bytes);
-    return digest.toString();
-  }
-
-  Future<UserCredential?> signInWithApple() async {
-    // To prevent replay attacks with the credential returned from Apple, we
-    // include a nonce in the credential request. When signing in with
-    // Firebase, the nonce in the id token returned by Apple, is expected to
-    // match the sha256 hash of `rawNonce`.
-    final rawNonce = generateNonce();
-    final nonce = sha256ofString(rawNonce);
-
-    // Request credential for the currently signed in Apple account.
-    final appleCredential = await SignInWithApple.getAppleIDCredential(
-      scopes: [
-        AppleIDAuthorizationScopes.email,
-        AppleIDAuthorizationScopes.fullName,
-      ],
-      nonce: nonce,
-    );
-
-    // Create an `OAuthCredential` from the credential returned by Apple.
-    final oauthCredential = OAuthProvider("apple.com").credential(
-      idToken: appleCredential.identityToken,
-      rawNonce: rawNonce,
-    );
-
-    // Sign in the user with Firebase. If the nonce we generated earlier does
-    // not match the nonce in `appleCredential.identityToken`, sign in will fail.
-    return await FirebaseAuth.instance.signInWithCredential(oauthCredential);
-  }
-
-  Future<String?> authWithApple(bool signIn) async {
-    signIn
-        ? signInLoadingState?.setError(null)
-        : signUpLoadingState?.setError(null);
-    apiToken = null;
-    signIn
-        ? signInLoadingState?.setLoadingStatus(ScreenState.LOADING, this)
-        : signUpLoadingState?.setLoadingStatus(ScreenState.LOADING, this);
-    UserCredential? userCredential =
-        await signInWithApple().catchError((e) async {
-      await onError(e, signIn ? signInLoadingState! : signUpLoadingState!);
-      return null;
-    });
-    if(userCredential != null) {
-      String? token = await userCredential.user?.getIdToken(true);
-      String name = "";
-      if (userCredential.additionalUserInfo?.profile!["name"] != null) {
-        name = userCredential.additionalUserInfo?.profile!["name"];
-      } else {
-        String email = userCredential.additionalUserInfo?.profile!["email"];
-        final startIndex = email.indexOf('@');
-        name = email.substring(0, startIndex);
-      }
-      await authWithOurServer(name, token!, signIn);
-      await isUserLoggedIn();
-      return apiToken;
-    }
-    else {
-      return null;
-    }
-
-  }
-
-  Future<String?> authWithGoogle(bool signIn) async {
-    signIn
-        ? signInLoadingState?.setError(null)
-        : signUpLoadingState?.setError(null);
-    apiToken = null;
-    signIn
-        ? signInLoadingState?.setLoadingStatus(ScreenState.LOADING, this)
-        : signUpLoadingState?.setLoadingStatus(ScreenState.LOADING, this);
-    UserCredential? userCredential =
-        await auth.signInWithGoogle().catchError((e) async {
-      await onError(e, signIn ? signInLoadingState! : signUpLoadingState!);
-      return null;
-    });
-    if (userCredential != null) {
-      String? token = await userCredential.user?.getIdToken(true);
-      await authWithOurServer(
-          userCredential.additionalUserInfo?.profile!["name"], token!, signIn);
     }
     await isUserLoggedIn();
     return apiToken;
