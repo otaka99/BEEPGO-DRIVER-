@@ -118,7 +118,7 @@ class WalletScreenState extends State<WalletScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                    valueColor: AlwaysStoppedAnimation<Color>(BgColors.navy),
                   ),
                   SizedBox(height: 16.h),
                   const Text(
@@ -158,7 +158,7 @@ class WalletScreenState extends State<WalletScreen> {
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primary,
+                        backgroundColor: BgColors.navy,
                         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8.r),
@@ -176,7 +176,7 @@ class WalletScreenState extends State<WalletScreen> {
 
           return RefreshIndicator(
             onRefresh: _refreshData,
-            color: AppTheme.primary,
+            color: BgColors.navy,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: Padding(
@@ -219,7 +219,7 @@ class WalletScreenState extends State<WalletScreen> {
                             title: "الرصيد الحالي",
                             value: _formatCurrency(summary.balance),
                             icon: Icons.account_balance_wallet_outlined,
-                            iconColor: AppTheme.primary,
+                            iconColor: BgColors.navy,
                             bgColor: Colors.white,
                             textColor: AppTheme.beepgoDarkNavy,
                           ),

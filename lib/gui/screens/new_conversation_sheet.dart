@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../../utils/app_theme.dart';
+import '../design/bg_design.dart';
 import '../languages/l10n/app_localizations.dart';
 
 class NewConversationSheet extends StatefulWidget {
@@ -122,7 +123,7 @@ class _NewConversationSheetState extends State<NewConversationSheet> {
               // Submit Button
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
+                  backgroundColor: BgColors.navy,
                   padding: EdgeInsets.symmetric(vertical: 14.h),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 ),

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../model/trip.dart';
 import '../../services/trip_readiness_alarm_service.dart';
 import '../../utils/tools.dart';
+import '../design/bg_design.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../languages/l10n/app_localizations.dart';
 import 'current_trip_screen.dart';
@@ -71,7 +72,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
       case 'ready_to_move':
       case 'scheduled':
       default:
-        return const Color(0xFFF5A114);
+        return BgColors.orange;
     }
   }
 
@@ -345,7 +346,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                     child: Text(
                       isArabic ? "العودة للأسبوع الحالي" : "Back to current week",
                       style: TextStyle(
-                        color: const Color(0xFFF5A114),
+                        color: BgColors.orange,
                         fontSize: 11.sp,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'Cairo',
@@ -418,7 +419,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                   border: Border.all(
                     color: isSelected
                         ? const Color(0xFF082C69)
-                        : (isToday ? const Color(0xFFF5A114).withValues(alpha: 0.6) : const Color(0xFFE2E8F0)),
+                        : (isToday ? BgColors.orange.withValues(alpha: 0.6) : const Color(0xFFE2E8F0)),
                     width: isSelected || isToday ? 1.5 : 1.0,
                   ),
                   boxShadow: [
@@ -480,7 +481,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                       width: 5.w,
                       height: 5.w,
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFFF5A114) : Colors.transparent,
+                        color: isSelected ? BgColors.orange : Colors.transparent,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -512,13 +513,13 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
           Container(
             padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
-              color: const Color(0xFFF5A114).withValues(alpha: 0.12),
+              color: BgColors.orange.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10.r),
             ),
             child: const Icon(
               Icons.calendar_today_rounded,
               size: 18,
-              color: Color(0xFFF5A114),
+              color: BgColors.orange,
             ),
           ),
           SizedBox(width: 10.w),
@@ -546,7 +547,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                       Container(
                         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5A114).withValues(alpha: 0.15),
+                          color: BgColors.orange.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6.r),
                         ),
                         child: Text(
@@ -628,7 +629,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
-          color: isExpanded ? const Color(0xFFF5A114) : const Color(0xFFE2E8F0),
+          color: isExpanded ? BgColors.orange : const Color(0xFFE2E8F0),
           width: isExpanded ? 1.5 : 1.2,
         ),
         boxShadow: [
@@ -748,7 +749,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                           Icon(
                             Icons.access_time_rounded,
                             size: 14.w,
-                            color: const Color(0xFFF5A114),
+                            color: BgColors.orange,
                           ),
                           SizedBox(width: 6.w),
                           Text(
@@ -830,7 +831,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                               width: 8.w,
                               height: 8.w,
                               decoration: const BoxDecoration(
-                                color: Color(0xFFF5A114),
+                                color: BgColors.orange,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -899,7 +900,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                     height: 48.h,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF5A114),
+                        backgroundColor: BgColors.orange,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(

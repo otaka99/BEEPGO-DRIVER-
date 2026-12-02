@@ -304,19 +304,19 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                     decoration: BoxDecoration(
-                      color: AppTheme.primary.withOpacity(0.1),
+                      color: BgColors.navy.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.add_photo_alternate_outlined, size: 16.w, color: AppTheme.primary),
+                        Icon(Icons.add_photo_alternate_outlined, size: 16.w, color: BgColors.navy),
                         SizedBox(width: 4.w),
                         Text(
                           "إضافة صورة",
                           style: TextStyle(
                             fontSize: 11.sp,
                             fontFamily: 'Cairo',
-                            color: AppTheme.primary,
+                            color: BgColors.navy,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

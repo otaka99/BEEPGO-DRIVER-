@@ -7,6 +7,7 @@ import 'package:pin_code_fields/pin_code_fields.dart';
 import '../../main.dart';
 import '../../services/service_locator.dart';
 import '../../utils/app_theme.dart';
+import '../design/bg_design.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../languages/language_constants.dart';
 
@@ -198,7 +199,7 @@ class _PinCodeVerificationScreenState extends State<PinCodeVerificationScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      side: const BorderSide(color: AppTheme.primary, width: 2),
+                      side: const BorderSide(color: BgColors.navy, width: 2),
                       padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 10),
                     ),
                     child: Text(
@@ -252,7 +253,7 @@ class _PinCodeVerificationScreenState extends State<PinCodeVerificationScreen> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primary,
+                      backgroundColor: BgColors.navy,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:ezbusdriver/model/trip.dart';
 import 'package:ezbusdriver/utils/tools.dart';
+import '../design/bg_design.dart';
 import 'package:ezbusdriver/utils/time_utils.dart';
 import 'package:ezbusdriver/utils/navigation_launcher_helper.dart';
 import 'package:ezbusdriver/view_models/this_application_view_model.dart';
@@ -186,7 +187,7 @@ class DriverUpcomingTripCard extends StatelessWidget {
                         padding: EdgeInsets.symmetric(
                             horizontal: 8.w, vertical: 4.h),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5A114),
+                          color: BgColors.orange,
                           borderRadius: BorderRadius.circular(6.r),
                         ),
                         child: Text(
@@ -336,7 +337,7 @@ class DriverUpcomingTripCard extends StatelessWidget {
                                   width: 8,
                                   height: 8,
                                   decoration: const BoxDecoration(
-                                    color: Color(0xFFF5A114),
+                                    color: BgColors.orange,
                                     shape: BoxShape.circle,
                                   ),
                                 ),

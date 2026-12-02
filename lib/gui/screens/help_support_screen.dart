@@ -71,10 +71,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> with SingleTicker
                         Container(
                           padding: EdgeInsets.all(10.w),
                           decoration: BoxDecoration(
-                            color: AppTheme.primary.withOpacity(0.1),
+                            color: BgColors.navy.withOpacity(0.1),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.support_agent, color: AppTheme.primary, size: 28),
+                          child: const Icon(Icons.support_agent, color: BgColors.navy, size: 28),
                         ),
                         SizedBox(width: 12.w),
                         Expanded(
@@ -105,8 +105,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> with SingleTicker
               color: Colors.white,
               child: TabBar(
                 controller: _tabController,
-                indicatorColor: AppTheme.primary,
-                labelColor: AppTheme.primary,
+                indicatorColor: BgColors.navy,
+                labelColor: BgColors.navy,
                 unselectedLabelColor: AppTheme.normalGrey,
                 labelStyle: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, fontFamily: 'Cairo'),
                 tabs: [

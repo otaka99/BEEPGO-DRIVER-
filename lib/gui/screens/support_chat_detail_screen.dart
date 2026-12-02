@@ -200,13 +200,13 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
                 SizedBox(height: 8.h),
                 ListTile(
                   key: const Key('support_pick_camera'),
-                  leading: const Icon(Icons.camera_alt_outlined, color: AppTheme.primary),
+                  leading: const Icon(Icons.camera_alt_outlined, color: BgColors.navy),
                   title: Text("التقاط بالكاميرا", style: TextStyle(fontFamily: 'Cairo', fontSize: 14.sp)),
                   onTap: () => Navigator.pop(ctx, ImageSource.camera),
                 ),
                 ListTile(
                   key: const Key('support_pick_gallery'),
-                  leading: const Icon(Icons.photo_library_outlined, color: AppTheme.primary),
+                  leading: const Icon(Icons.photo_library_outlined, color: BgColors.navy),
                   title: Text("اختيار من المعرض", style: TextStyle(fontFamily: 'Cairo', fontSize: 14.sp)),
                   onTap: () => Navigator.pop(ctx, ImageSource.gallery),
                 ),
@@ -581,11 +581,11 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
                                 key: const Key('support_sending_indicator'),
                                 width: 24.w,
                                 height: 24.h,
-                                child: const CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primary),
+                                child: const CircularProgressIndicator(strokeWidth: 2, color: BgColors.navy),
                               )
                             : IconButton(
                                 key: const Key('support_send_button'),
-                                icon: const Icon(Icons.send, color: AppTheme.primary),
+                                icon: const Icon(Icons.send, color: BgColors.navy),
                                 onPressed: () => _handleSend(loc),
                               ),
                       ],
@@ -664,12 +664,12 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!isDriver) ...[
-                  const Icon(Icons.admin_panel_settings, size: 14, color: AppTheme.primary),
+                  const Icon(Icons.admin_panel_settings, size: 14, color: BgColors.navy),
                   SizedBox(width: 4.w),
                   Text(
                     "الدعم الفني",
                     style: TextStyle(
-                      color: AppTheme.primary,
+                      color: BgColors.navy,
                       fontSize: 10.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Cairo',

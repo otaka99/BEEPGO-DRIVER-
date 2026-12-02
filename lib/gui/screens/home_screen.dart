@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:ezbusdriver/services/service_locator.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
+import '../design/bg_design.dart';
 import 'package:ezbusdriver/utils/tools.dart';
 import 'package:ezbusdriver/view_models/this_application_view_model.dart';
 import 'package:ezbusdriver/model/trip.dart';
@@ -272,7 +273,7 @@ class HomeTabState extends State<HomeTab> {
           SizedBox(height: 24.h),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF5A114),
+              backgroundColor: BgColors.orange,
               minimumSize: Size(double.infinity, 48.h),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.r),

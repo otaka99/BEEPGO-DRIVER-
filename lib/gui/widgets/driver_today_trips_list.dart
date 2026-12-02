@@ -2,6 +2,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:ezbusdriver/model/trip.dart';
 import 'package:ezbusdriver/utils/tools.dart';
+import '../design/bg_design.dart';
 import 'package:ezbusdriver/view_models/this_application_view_model.dart';
 import '../screens/current_trip_screen.dart';
 
@@ -159,7 +160,7 @@ class DriverTodayTripsList extends StatelessWidget {
       statusColor = const Color(0xFF00C853);
       statusText = "مكتملة";
     } else if (isMoving) {
-      statusColor = const Color(0xFFF5A114);
+      statusColor = BgColors.orange;
       statusText = "جارية";
     }
 

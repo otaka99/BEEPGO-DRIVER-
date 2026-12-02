@@ -331,7 +331,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(16.r),
                           border: isFocusedDoc
-                              ? Border.all(color: AppTheme.primary, width: 2)
+                              ? Border.all(color: BgColors.navy, width: 2)
                               : null,
                           boxShadow: [
                             BoxShadow(
@@ -475,7 +475,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
                                         child: Text(
                                           loc?.viewPendingVersion ?? "عرض النسخة قيد المراجعة",
                                           style: const TextStyle(
-                                            color: AppTheme.primary,
+                                            color: BgColors.navy,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 12,
                                             decoration: TextDecoration.underline,
@@ -531,19 +531,19 @@ class _MyDataScreenState extends State<MyDataScreen> {
                               SizedBox(height: 12.h),
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: AppTheme.primary),
+                                  side: const BorderSide(color: BgColors.navy),
                                   minimumSize: Size(0, 42.h),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
                                   padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                                 ),
                                 onPressed: () => _openUpdateDocumentSheet(context, doc, name, vm),
-                                icon: const Icon(Icons.upload_file_outlined, color: AppTheme.primary, size: 18),
+                                icon: const Icon(Icons.upload_file_outlined, color: BgColors.navy, size: 18),
                                 label: Text(
                                   (doc.latestRejectedReason != null && doc.latestRejectedReason!.isNotEmpty)
                                       ? (loc?.reuploadDocument ?? "إعادة رفع المستند")
                                       : (loc?.updateDocument ?? "تحديث المستند"),
                                   style: const TextStyle(
-                                    color: AppTheme.primary,
+                                    color: BgColors.navy,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
                                     fontFamily: 'Cairo',
@@ -849,7 +849,7 @@ class _DocumentUpdateBottomSheetState extends State<_DocumentUpdateBottomSheet> 
                       color: AppTheme.beepgoBackground,
                       borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(
-                        color: _selectedImagePath == null ? AppTheme.primary.withOpacity(0.4) : Colors.green,
+                        color: _selectedImagePath == null ? BgColors.navy.withOpacity(0.4) : Colors.green,
                         width: 1.5,
                       ),
                     ),
@@ -972,7 +972,7 @@ class _DocumentUpdateBottomSheetState extends State<_DocumentUpdateBottomSheet> 
 
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
+                    backgroundColor: BgColors.navy,
                     padding: EdgeInsets.symmetric(vertical: 14.h),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                     elevation: 0,
