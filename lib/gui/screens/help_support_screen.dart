@@ -41,25 +41,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> with SingleTicker
     final loc = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        leadingWidth: 56,
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: Center(child: BgBackButton()),
-        ),
-        title: Text(
-          loc?.helpAndSupport ?? "المساعدة والدعم",
-          style: TextStyle(
-            color: AppTheme.beepgoDarkNavy,
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'Cairo',
-          ),
-        ),
+      backgroundColor: BgColors.bg,
+      appBar: BgAppBar(
+        title: loc?.helpAndSupport ?? "المساعدة والدعم",
       ),
       body: SafeArea(
         child: Column(

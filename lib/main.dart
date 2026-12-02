@@ -1123,21 +1123,17 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
             ),
           ),
           bottomNavigationBar: Container(
-            height: 84.h,
+            height: 76.h,
             decoration: const BoxDecoration(
-              color: Color(0xFF060B1E), // Very dark navy
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 10,
-                  offset: Offset(0, -2),
-                )
-              ],
+              color: Color(0xFFFFFFFF),
+              border: Border(
+                top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+              ),
             ),
             child: SafeArea(
               bottom: true,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: List.generate(
@@ -1168,53 +1164,49 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
                       ];
                       final tab = navigationTabs[index];
                       final isActive = _currentIndex == index;
-                      
+
                       Widget tabIcon = Icon(
                         isActive ? tab['activeIcon'] : tab['icon'],
-                        color: isActive ? const Color(0xFF060B1E) : const Color(0xFF8E9BAE),
-                        size: 20.w,
+                        color: isActive
+                            ? const Color(0xFFFF9F1C)
+                            : const Color(0xFF64748B),
+                        size: 22.w,
                       );
 
                       return Expanded(
                         child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: () {
                             setState(() {
                               _currentIndex = index;
                             });
                             _pageController?.jumpToPage(index);
                           },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            margin: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
-                            padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 2.h),
-                            decoration: isActive
-                                ? BoxDecoration(
-                                    color: const Color(0xFFFF9F1C),
-                                    borderRadius: BorderRadius.circular(12.r),
-                                  )
-                                : null,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                tabIcon,
-                                SizedBox(height: 1.h),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    tab['label'],
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: isActive ? const Color(0xFF060B1E) : const Color(0xFF8E9BAE),
-                                      fontSize: 10.sp,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'Cairo',
-                                    ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              tabIcon,
+                              SizedBox(height: 2.h),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  tab['label'],
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: isActive
+                                        ? const Color(0xFF0B1E43)
+                                        : const Color(0xFF64748B),
+                                    fontSize: 10.sp,
+                                    fontWeight: isActive
+                                        ? FontWeight.bold
+                                        : FontWeight.w500,
+                                    fontFamily: 'Cairo',
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       );

@@ -488,121 +488,52 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
     final vm = Provider.of<ThisApplicationViewModel>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF060B1E), 
+      backgroundColor: BgColors.bg,
+      appBar: BgAppBar(
+        title: "الشكاوى والبلاغات",
+        trailing: IconButton(
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  "سيتم إتاحة الدعم المباشر قريباً",
+                  style: TextStyle(fontFamily: 'Cairo'),
+                ),
+                backgroundColor: BgColors.orange,
+              ),
+            );
+          },
+          icon: const Icon(
+            Icons.headset_mic_outlined,
+            color: BgColors.navy,
+            size: 20,
+          ),
+        ),
+      ),
       body: Column(
         children: [
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.only(bottom: 28.h),
-            decoration: const BoxDecoration(
-              color: Color(0xFF060B1E),
-            ),
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildHeaderCircleButton(
-                      icon: Icons.headset_mic_outlined,
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("سيتم إتاحة الدعم المباشر قريباً", style: TextStyle(fontFamily: 'Cairo')),
-                            backgroundColor: Color(0xFFFF9F1C),
-                          ),
-                        );
-                      },
-                    ),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            "الشكاوى والبلاغات",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Cairo',
-                            ),
-                          ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            "نساعدك في حل مشكلتك بسرعة",
-                            style: TextStyle(
-                              color: const Color(0xFF8E9BAE),
-                              fontSize: 11.sp,
-                              fontFamily: 'Cairo',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const BgBackButton(),
-                  ],
-                ),
-              ),
+          Padding(
+            padding: EdgeInsets.only(top: 12.h, left: 16.w, right: 16.w),
+            child: _buildTabsBar(),
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: 8.h, left: 16.w, right: 16.w),
+            child: Text(
+              "نساعدك في حل مشكلتك بسرعة",
+              style: BgText.caption12Muted.copyWith(fontSize: 11.sp),
             ),
           ),
-
           Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC), 
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(top: 20.h, left: 16.w, right: 16.w),
-                      child: _buildTabsBar(),
-                    ),
-                    
-                    Expanded(
-                      child: TabBarView(
-                        controller: _tabController,
-                        children: [
-                          _buildOpenComplaintTab(vm),
-                          _buildSubmitReportTab(vm),
-                          _buildMyRequestsTab(vm),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildOpenComplaintTab(vm),
+                _buildSubmitReportTab(vm),
+                _buildMyRequestsTab(vm),
+              ],
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildHeaderCircleButton({
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20.r),
-      child: Container(
-        width: 38.w,
-        height: 38.w,
-        decoration: BoxDecoration(
-          color: const Color(0xFF131A30),
-          shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFFF9F1C), width: 1.5),
-        ),
-        child: Icon(
-          icon,
-          color: const Color(0xFFFF9F1C),
-          size: 18.w,
-        ),
       ),
     );
   }

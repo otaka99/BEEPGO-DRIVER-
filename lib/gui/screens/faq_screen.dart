@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../utils/app_theme.dart';
 import '../../view_models/this_application_view_model.dart';
-import '../widgets/app_bar.dart';
+import '../design/bg_design.dart';
 
 class FaqScreen extends StatefulWidget {
   const FaqScreen({super.key});
@@ -25,8 +25,8 @@ class _FaqScreenState extends State<FaqScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.beepgoBackground,
-      appBar: buildAppBar(context, "الأسئلة الشائعة"),
+      backgroundColor: BgColors.bg,
+      appBar: const BgAppBar(title: "الأسئلة الشائعة"),
       body: Consumer<ThisApplicationViewModel>(
         builder: (context, vm, child) {
           if (vm.faqLoadingState.inLoading()) {

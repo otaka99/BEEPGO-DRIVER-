@@ -103,25 +103,9 @@ class WalletScreenState extends State<WalletScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        leadingWidth: 56,
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: Center(child: BgBackButton()),
-        ),
-        title: Text(
-          translation(context)?.wallet ?? "المحفظة والمدفوعات",
-          style: const TextStyle(
-            color: AppTheme.beepgoDarkNavy,
-            fontSize: 20,
-            fontFamily: 'Cairo',
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+      backgroundColor: BgColors.bg,
+      appBar: BgAppBar(
+        title: translation(context)?.wallet ?? "المحفظة والمدفوعات",
       ),
       body: Consumer<ThisApplicationViewModel>(
         builder: (context, thisApplicationViewModel, child) {

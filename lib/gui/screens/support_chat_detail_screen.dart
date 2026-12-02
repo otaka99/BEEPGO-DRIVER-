@@ -338,32 +338,39 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
     final displayCode = _ticket?.displayCode ?? 'DRV-${widget.ticketId.toString().padLeft(6, '0')}';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: BgColors.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 1,
+        backgroundColor: BgColors.card,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         leadingWidth: 56,
         leading: const Padding(
           padding: EdgeInsetsDirectional.only(start: 12),
           child: Center(child: BgBackButton()),
         ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: BgColors.border),
+        ),
         title: Column(
           children: [
             Text(
               "$displayTitle ($displayCode)",
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: AppTheme.beepgoDarkNavy,
+                color: BgColors.navy,
                 fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
-                fontFamily: 'Cairo',
+                fontFamily: BgText.fontFamily,
               ),
             ),
             SizedBox(height: 2.h),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
               decoration: BoxDecoration(
-                color: statusColor.withOpacity(0.1),
+                color: statusColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(6.r),
               ),
               child: Text(
@@ -372,7 +379,7 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
                   color: statusColor,
                   fontSize: 11.sp,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Cairo',
+                  fontFamily: BgText.fontFamily,
                 ),
               ),
             ),

@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../services/service_locator.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../../widgets.dart';
-import '../widgets/app_bar.dart';
+import '../design/bg_design.dart';
 
 class TermsConditionsScreen extends StatefulWidget {
   const TermsConditionsScreen({super.key});
@@ -64,8 +64,8 @@ class TermsConditionsScreenState extends State<TermsConditionsScreen> {
     return Consumer<ThisApplicationViewModel>(
       builder: (context, thisApplicationViewModel, child) {
         return Scaffold(
-          backgroundColor: AppTheme.backgroundColor,
-            appBar: buildAppBar(context, ''),
+          backgroundColor: BgColors.bg,
+          appBar: const BgAppBar(title: ''),
             body: displayHtml(thisApplicationViewModel)
         );
       },

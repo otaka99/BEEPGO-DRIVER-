@@ -17,7 +17,7 @@ import '../../utils/app_theme.dart';
 import '../../utils/config.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../languages/l10n/app_localizations.dart';
-import '../widgets/app_bar.dart';
+import '../design/bg_design.dart';
 
 class MyDataScreen extends StatefulWidget {
   final int? initialDocumentId;
@@ -183,8 +183,8 @@ class _MyDataScreenState extends State<MyDataScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppTheme.beepgoBackground,
-      appBar: buildAppBar(context, "بياناتي"),
+      backgroundColor: BgColors.bg,
+      appBar: const BgAppBar(title: "بياناتي"),
       body: Consumer<ThisApplicationViewModel>(
         builder: (context, vm, child) {
           final driverData = vm.driverData;

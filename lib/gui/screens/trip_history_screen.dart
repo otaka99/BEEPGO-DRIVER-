@@ -190,26 +190,8 @@ class _TripHistoryScreenState extends State<TripHistoryScreen> {
     final vm = Provider.of<ThisApplicationViewModel>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        leadingWidth: 56,
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: Center(child: BgBackButton()),
-        ),
-        title: Text(
-          "BeepGo",
-          style: TextStyle(
-            color: AppTheme.beepgoDarkNavy,
-            fontWeight: FontWeight.w900,
-            fontSize: 22.sp,
-            fontFamily: 'Cairo',
-          ),
-        ),
-      ),
+      backgroundColor: BgColors.bg,
+      appBar: const BgAppBar(title: "BeepGo"),
       body: Directionality(
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         child: RefreshIndicator(

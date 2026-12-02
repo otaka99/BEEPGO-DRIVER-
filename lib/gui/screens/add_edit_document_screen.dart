@@ -77,23 +77,8 @@ class AddEditDocumentScreenState extends State<AddEditDocumentScreen> {
   @override
   Widget build(BuildContext context) {
     return BeepGoAuthScaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leadingWidth: 56,
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: Center(child: BgBackButton()),
-        ),
-        title: Text(
-          widget.document == null ? 'إضافة مستند' : 'تعديل مستند',
-          style: const TextStyle(
-            color: AppTheme.beepgoDarkNavy,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'Cairo',
-          ),
-        ),
-        centerTitle: true,
+      appBar: BgAppBar(
+        title: widget.document == null ? 'إضافة مستند' : 'تعديل مستند',
       ),
       child: Form(
         key: _formKey,

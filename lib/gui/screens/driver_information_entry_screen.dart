@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -173,18 +174,9 @@ class DriverInformationEntryScreenState extends State<DriverInformationEntryScre
           }
         }
         return BeepGoAuthScaffold(
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            title: const Text(
-              "بيانات السائق",
-              style: TextStyle(
-                color: AppTheme.beepgoDarkNavy,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Cairo',
-              ),
-            ),
-            centerTitle: true,
+          appBar: BgAppBar(
+            title: "بيانات السائق",
+            showBack: Navigator.canPop(context),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

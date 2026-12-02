@@ -57,15 +57,7 @@ class SignUpFormState extends State<SignUpForm> {
   @override
   Widget build(BuildContext context) {
     return BeepGoAuthScaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leadingWidth: 56,
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: Center(child: BgBackButton()),
-        ),
-      ),
+      appBar: const BgAppBar(title: "إنشاء حساب جديد"),
       child: Form(
         key: _formKey,
         child: Column(
