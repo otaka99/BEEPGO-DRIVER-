@@ -1,8 +1,5 @@
 
 
-// ignore: unused_import
-import 'package:ezbusdriver/model/device.dart';
-
 import '../../model/reservation.dart';
 import '../../model/stop.dart';
 
