@@ -2685,8 +2685,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   }
 
   /////////////////////////////UserPublicProfile///////////////////////////////
-
-  LoadingState updateProfileLoadingState = LoadingState();
   ///////////////////////////////////////////////////////////////
 
   int nameTextFieldMaxLength = 30;

@@ -59,8 +59,6 @@
 		<string>Capture photos to update profile picture</string>
 		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 		<string>The app needs to access location to share it with customers who want to track the bus</string>
-		<key>NSMicrophoneUsageDescription</key>
-		<string>Announce directions such as bus arrived at stop</string>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 	</dict>

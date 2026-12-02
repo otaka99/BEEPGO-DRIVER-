@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../model/loading_state.dart';
 import '../../services/service_locator.dart';
 import '../../utils/app_theme.dart';
 import '../../view_models/this_application_view_model.dart';
@@ -19,30 +18,14 @@ class MyProfileScreen extends StatefulWidget {
 
 class MyProfileScreenState extends State<MyProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  bool buttonPressed = true;
-
-  String errorMessage = '';
-  List<String> errors = [];
 
   ThisApplicationViewModel thisAppModel = serviceLocator<
       ThisApplicationViewModel>();
 
   @override
-  void initState(){
-    super.initState();
-
-    errorMessage = '';
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Consumer<ThisApplicationViewModel>(
         builder: (context, thisAppModel, child) {
-          if(thisAppModel.updateProfileLoadingState.error != null) {
-            errors.clear();
-            errors.add(
-                thisAppModel.updateProfileLoadingState.error!);
-          }
           return Scaffold(
             appBar: buildAppBar(context, translation(context)?.basicInformation ?? 'Basic information'),
             body: _drawField(thisAppModel),
@@ -93,12 +76,6 @@ class MyProfileScreenState extends State<MyProfileScreen> {
           ),
         ),
       );
-  }
-
-  @override
-  void dispose() {
-    thisAppModel.updateProfileLoadingState = LoadingState();
-    super.dispose();
   }
 
   String hintMessage() {
