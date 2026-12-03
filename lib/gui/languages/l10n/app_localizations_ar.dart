@@ -78,7 +78,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareApp => 'مشاركة التطبيق';
 
   @override
-  String get basicInformation => 'معلومات اساسية';
+  String get basicInformation => 'معلومات أساسية';
 
   @override
   String get accountInformation => 'معلومات الحساب';
