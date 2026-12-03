@@ -1,10 +1,13 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 
 class DriverTodaySummary extends StatelessWidget {
   final int todayTripsCount;
   final double todayCash;
   final double? totalRevenue;
+  final double? ratingAverage;
+  final VoidCallback? onRatingTap;
   final String currency;
 
   const DriverTodaySummary({
@@ -12,6 +15,8 @@ class DriverTodaySummary extends StatelessWidget {
     required this.todayTripsCount,
     required this.todayCash,
     required this.totalRevenue,
+    this.ratingAverage,
+    this.onRatingTap,
     this.currency = "ج.م",
   });
 
@@ -29,162 +34,159 @@ class DriverTodaySummary extends StatelessWidget {
     final tripsCountDisplay = todayTripsCount.toString();
     final cashDisplay = _formatAmount(todayCash);
     final revenueDisplay = _formatAmount(revenue);
+    final ratingDisplay =
+        ratingAverage != null ? ratingAverage!.toStringAsFixed(1) : "—";
+
+    final cards = [
+      _SummaryCardData(
+        icon: Icons.directions_bus_outlined,
+        iconColor: BgColors.navy,
+        iconBgColor: BgColors.infoSoft,
+        value: tripsCountDisplay,
+        label: "رحلات اليوم",
+      ),
+      _SummaryCardData(
+        icon: Icons.payments_outlined,
+        iconColor: BgColors.success,
+        iconBgColor: BgColors.successSoft,
+        value: "$cashDisplay $currency",
+        label: "كاش اليوم",
+        valueColor: BgColors.success,
+      ),
+      _SummaryCardData(
+        icon: Icons.account_balance_wallet_outlined,
+        iconColor: const Color(0xFFD97706),
+        iconBgColor: BgColors.orangeSoft,
+        value: "$revenueDisplay $currency",
+        label: "الإيرادات",
+      ),
+      _SummaryCardData(
+        icon: Icons.star_rounded,
+        iconColor: BgColors.orange,
+        iconBgColor: BgColors.orangeSoft,
+        value: ratingDisplay,
+        label: "تقييمي",
+        onTap: onRatingTap,
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section Title
         Align(
           alignment: Alignment.centerRight,
           child: Text(
             "ملخص اليوم",
-            style: TextStyle(
-              color: const Color(0xFF082C69),
-              fontSize: 16.sp,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Cairo',
-            ),
+            style: BgText.section16Bold,
           ),
         ),
         SizedBox(height: 10.h),
-
-        // 3 Cards Row
         Directionality(
           textDirection: TextDirection.rtl,
-          child: Row(
-            children: [
-              // Card 1: رحلات اليوم
-              Expanded(
-                child: _buildSummaryCard(
-                  icon: Icons.directions_bus_outlined,
-                  iconColor: const Color(0xFF082C69),
-                  iconBgColor: const Color(0xFFEBF3FF),
-                  value: tripsCountDisplay,
-                  unit: "رحلة",
-                  label: "رحلات اليوم",
-                ),
-              ),
-              SizedBox(width: 8.w),
-
-              // Card 2: كاش اليوم
-              Expanded(
-                child: _buildSummaryCard(
-                  icon: Icons.payments_outlined,
-                  iconColor: const Color(0xFF059669),
-                  iconBgColor: const Color(0xFFECFDF5),
-                  value: cashDisplay,
-                  unit: currency,
-                  label: "كاش اليوم",
-                  valueColor: const Color(0xFF059669),
-                ),
-              ),
-              SizedBox(width: 8.w),
-
-              // Card 3: إجمالي الإيرادات
-              Expanded(
-                child: _buildSummaryCard(
-                  icon: Icons.account_balance_wallet_outlined,
-                  iconColor: const Color(0xFFD97706),
-                  iconBgColor: const Color(0xFFFFFBEB),
-                  value: revenueDisplay,
-                  unit: currency,
-                  label: "إجمالي الإيرادات",
-                  valueColor: const Color(0xFF082C69),
-                ),
-              ),
-            ],
+          child: SizedBox(
+            height: 76,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: cards.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) => _buildSummaryCard(cards[index]),
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSummaryCard({
-    required IconData icon,
-    required Color iconColor,
-    required Color iconBgColor,
-    required String value,
-    required String unit,
-    required String label,
-    Color? valueColor,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 12.h),
+  Widget _buildSummaryCard(_SummaryCardData data) {
+    final card = Container(
+      width: 140,
+      height: 72,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.015),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: BgColors.card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: BgColors.border),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Row(
         children: [
-          // Icon Container
           Container(
-            padding: EdgeInsets.all(7.w),
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
-              color: iconBgColor,
-              shape: BoxShape.circle,
+              color: data.iconBgColor,
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: iconColor, size: 20.sp),
+            child: Icon(data.icon, color: data.iconColor, size: 18),
           ),
-          SizedBox(height: 8.h),
-
-          // Value and Unit
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  value,
-                  style: TextStyle(
-                    color: valueColor ?? const Color(0xFF082C69),
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Cairo',
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    data.value,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: data.valueColor ?? BgColors.navy,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: BgText.fontFamily,
+                      height: 1.1,
+                    ),
                   ),
                 ),
-                SizedBox(width: 3.w),
+                const SizedBox(height: 2),
                 Text(
-                  unit,
-                  style: TextStyle(
-                    color: const Color(0xFF64748B),
-                    fontSize: 10.sp,
+                  data.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: BgColors.muted,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    fontFamily: 'Cairo',
+                    fontFamily: BgText.fontFamily,
+                    height: 1.1,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 4.h),
-
-          // Label
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              style: TextStyle(
-                color: const Color(0xFF64748B),
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Cairo',
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
         ],
       ),
     );
+
+    if (data.onTap == null) return card;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: data.onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: card,
+      ),
+    );
   }
+}
+
+class _SummaryCardData {
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBgColor;
+  final String value;
+  final String label;
+  final Color? valueColor;
+  final VoidCallback? onTap;
+
+  const _SummaryCardData({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBgColor,
+    required this.value,
+    required this.label,
+    this.valueColor,
+    this.onTap,
+  });
 }

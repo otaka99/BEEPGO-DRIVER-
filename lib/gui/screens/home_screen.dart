@@ -12,6 +12,7 @@ import '../widgets/beepgo_header.dart';
 import '../widgets/working_status_sheet.dart';
 import '../widgets/location_gps_warning_card.dart';
 import '../widgets/driver_upcoming_trip_card.dart';
+import '../widgets/driver_performance_bottom_sheet.dart';
 import '../widgets/driver_today_summary.dart';
 import '../widgets/driver_today_trips_list.dart';
 
@@ -179,11 +180,15 @@ class HomeTabState extends State<HomeTab> {
                             ),
                             SizedBox(height: 18.h),
 
-                            // 3. Today's Summary Section (3 Cards: رحلات اليوم, كاش اليوم, إجمالي الإيرادات)
+                            // 3. Today's Summary Section (Horizontal Cards)
                             DriverTodaySummary(
                               todayTripsCount: todayTripsCount,
                               todayCash: todayCash,
                               totalRevenue: totalRevenue,
+                              ratingAverage:
+                                  vm.driverPerformance?.ratingAverage,
+                              onRatingTap: () =>
+                                  showDriverPerformanceBottomSheet(context, vm),
                             ),
                             SizedBox(height: 20.h),
 
