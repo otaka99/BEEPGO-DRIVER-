@@ -150,77 +150,56 @@ class MoreScreenState extends State<MoreScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = Provider.of<ThisApplicationViewModel>(context);
-    return Scaffold(
-      backgroundColor: AppTheme.beepgoBackground,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: Text(
-          "BeepGo",
-          style: TextStyle(
-            color: AppTheme.beepgoDarkNavy,
-            fontWeight: FontWeight.w900,
-            fontSize: 22.sp,
-            fontFamily: 'Cairo',
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: BgColors.bg,
+        appBar: AppBar(
+          backgroundColor: BgColors.card,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          automaticallyImplyLeading: false,
+          centerTitle: false,
+          titleSpacing: 16.w,
+          title: Image.asset(
+            'assets/images/logo.png',
+            height: 28,
           ),
-        ),
-        centerTitle: true,
-        leading: Padding(
-          padding: EdgeInsets.all(10.w),
-          child: Container(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFFE2E8F0),
-            ),
-            child: const Icon(Icons.person, color: AppTheme.beepgoDarkNavy, size: 20),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(1),
+            child: Divider(height: 1, thickness: 1, color: BgColors.border),
           ),
-        ),
-        actions: [
-          GestureDetector(
-            onTap: () {
-              if (vm.isDriverActive()) {
-                showWorkingStatusBottomSheet(context, vm);
-              } else {
-                vm.updateDriverWorkingStatus('active', context: context);
-              }
-            },
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                decoration: BoxDecoration(
-                  color: vm.isDriverActive() ? const Color(0xFFE8F8F0) : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: vm.isDriverActive() ? const Color(0xFF00C853) : const Color(0xFF64748B),
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                    Text(
-                      vm.isDriverActive() ? "نشط" : "غير نشط",
-                      style: TextStyle(
-                        color: vm.isDriverActive() ? const Color(0xFF00C853) : const Color(0xFF64748B),
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Cairo',
-                      ),
-                    ),
-                  ],
+          actions: [
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: 16.w),
+              child: Center(
+                child: BgStatusIndicator(
+                  isActive: vm.isDriverActive(),
+                  onTap: () {
+                    if (vm.isDriverActive()) {
+                      if (!vm.canGoInactive) {
+                        final msg = vm.inactiveBlockReason ??
+                            "لا يمكنك تغيير حالتك إلى غير نشط لوجود رحلة مجدولة لك اليوم.";
+                        Fluttertoast.showToast(
+                          msg: msg,
+                          toastLength: Toast.LENGTH_LONG,
+                          gravity: ToastGravity.BOTTOM,
+                          backgroundColor: BgColors.navy,
+                          textColor: Colors.white,
+                        );
+                        return;
+                      }
+                      showWorkingStatusBottomSheet(context, vm);
+                    } else {
+                      vm.updateDriverWorkingStatus('active', context: context);
+                    }
+                  },
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-      body: SafeArea(
+          ],
+        ),
+        body: SafeArea(
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
             : Consumer<ThisApplicationViewModel>(
@@ -304,8 +283,9 @@ class MoreScreenState extends State<MoreScreen> {
                 },
               ),
         ),
-      );
-    }
+      ),
+    );
+  }
 
   Widget _buildTopProfileCard(BuildContext context, ThisApplicationViewModel vm) {
     final driverName = vm.currentUser?.name ?? 
