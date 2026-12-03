@@ -48,12 +48,17 @@ class BgAvatar extends StatelessWidget {
     if (!hasUrl) return fallback();
 
     return ClipOval(
-      child: SizedBox(
+      child: Container(
         width: size,
         height: size,
+        color: BgColors.navy,
         child: Image.network(
           url,
           fit: BoxFit.cover,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return fallback();
+          },
           errorBuilder: (_, __, ___) => fallback(),
         ),
       ),
