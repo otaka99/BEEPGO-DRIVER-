@@ -23,6 +23,24 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
   DateTime? _selectedDay;
   final ScrollController _dayScrollController = ScrollController();
   final Set<int> _expandedTripIds = {};
+  final List<GlobalKey> _dayKeys = List.generate(7, (_) => GlobalKey());
+  bool _pendingScrollToSelected = true;
+
+  void _scheduleScrollToSelected(int selectedIndex) {
+    if (selectedIndex < 0 || selectedIndex >= _dayKeys.length) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = _dayKeys[selectedIndex].currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          alignment: 0.5,
+        );
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -232,6 +250,14 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
             return dtA.compareTo(dtB);
           });
 
+          if (_pendingScrollToSelected) {
+            _pendingScrollToSelected = false;
+            final selectedIndex = days.indexWhere(
+              (d) => Tools.isSameLocalDate(d, activeSelectedDay),
+            );
+            _scheduleScrollToSelected(selectedIndex);
+          }
+
           return RefreshIndicator(
             color: const Color(0xFF082C69),
             onRefresh: () async => vm.getDriverTripsEndpoint(),
@@ -305,6 +331,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
             splashRadius: 20.r,
             icon: Icon(
               isArabic ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
+              textDirection: TextDirection.ltr,
               color: const Color(0xFF082C69),
               size: 26.w,
             ),
@@ -313,6 +340,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
               setState(() {
                 _weekOffset--;
                 _selectedDay = null;
+                _pendingScrollToSelected = true;
               });
             },
           ),
@@ -341,6 +369,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                       setState(() {
                         _weekOffset = 0;
                         _selectedDay = null;
+                        _pendingScrollToSelected = true;
                       });
                     },
                     child: Text(
@@ -364,6 +393,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
             splashRadius: 20.r,
             icon: Icon(
               isArabic ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+              textDirection: TextDirection.ltr,
               color: const Color(0xFF082C69),
               size: 26.w,
             ),
@@ -372,6 +402,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
               setState(() {
                 _weekOffset++;
                 _selectedDay = null;
+                _pendingScrollToSelected = true;
               });
             },
           ),
@@ -393,7 +424,8 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.symmetric(horizontal: 14.w),
       child: Row(
-        children: days.map((day) {
+        children: List.generate(days.length, (index) {
+          final day = days[index];
           final isSelected = Tools.isSameLocalDate(day, selectedDay);
           final isToday = Tools.isSameLocalDate(day, now);
 
@@ -402,6 +434,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
           final monthName = DateFormat('MMM', localeStr).format(day);
 
           return Padding(
+            key: _dayKeys[index],
             padding: EdgeInsets.symmetric(horizontal: 4.w),
             child: GestureDetector(
               onTap: () {
