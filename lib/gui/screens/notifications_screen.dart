@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
-import 'package:ezbusdriver/utils/tools.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:ezbusdriver/model/my_notification.dart';
-import '../widgets/beepgo_header.dart';
+import 'package:ezbusdriver/utils/notification_time.dart';
+import 'package:ezbusdriver/view_models/this_application_view_model.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -15,50 +14,24 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class NotificationsScreenState extends State<NotificationsScreen> {
-  // Local list to support seen state toggles for mocks
-  List<MyNotification> _localMockNotifications = [];
+  static const Color _orangeDark = Color(0xFFB45309);
 
   @override
   void initState() {
     super.initState();
-    _initMocks();
     final vm = Provider.of<ThisApplicationViewModel>(context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       vm.getNotificationsEndpoint();
     });
   }
 
-  void _initMocks() {
-    _localMockNotifications = [
-      MyNotification(
-        id: 1,
-        seen: 0,
-        message: "رحلتك من ميدان لبنان إلى جامعة القاهرة تبدأ بعد ٣٠ دقيقة.",
-        createdAt: "منذ ٥ دقائق",
-      ),
-      MyNotification(
-        id: 2,
-        seen: 0,
-        message: "يرجى بدء التحرك إلى نقطة الانطلاق: ميدان لبنان.",
-        createdAt: "منذ ١٥ دقيقة",
-      ),
-      MyNotification(
-        id: 3,
-        seen: 1,
-        message: "تم تعديل موعد رحلة محطة مترو الجيزة إلى الهرم.",
-        createdAt: "منذ ساعتين",
-      ),
-      MyNotification(
-        id: 4,
-        seen: 1,
-        message: "تم تسجيل ٤ ركاب كاش في الرحلة BG-842.",
-        createdAt: "أمس",
-      ),
-    ];
-  }
-
   String _getNotificationTitle(String message) {
-    if (message.contains("تبدأ بعد")) {
+    if (message.contains("رخصة") ||
+        message.contains("مستند") ||
+        message.contains("وثيقة") ||
+        message.contains("المستندات")) {
+      return "تنبيه المستندات";
+    } else if (message.contains("تبدأ بعد")) {
       return "اقترب موعد الرحلة";
     } else if (message.contains("التحرك") || message.contains("نقطة الانطلاق")) {
       return "تذكير بالتحرك";
@@ -70,217 +43,334 @@ class NotificationsScreenState extends State<NotificationsScreen> {
     return "تنبيه جديد";
   }
 
-  Widget _getNotificationIcon(String message, bool isFirst) {
+  Widget _getNotificationIcon(String message) {
     IconData iconData;
     Color iconColor;
-    Color circleColor;
+    Color boxColor;
 
-    if (message.contains("تبدأ بعد")) {
+    if (message.contains("رخصة") ||
+        message.contains("مستند") ||
+        message.contains("وثيقة") ||
+        message.contains("المستندات")) {
+      iconData = Icons.badge_outlined;
+      iconColor = _orangeDark;
+      boxColor = BgColors.orangeSoft;
+    } else if (message.contains("تبدأ بعد")) {
       iconData = Icons.access_time_filled;
-      iconColor = const Color(0xFF0284C7); // Blue
-      circleColor = const Color(0xFFE0F2FE);
+      iconColor = const Color(0xFF0284C7);
+      boxColor = const Color(0xFFE0F2FE);
     } else if (message.contains("التحرك") || message.contains("نقطة الانطلاق")) {
       iconData = Icons.directions_bus_filled;
-      iconColor = const Color(0xFF64748B); // Grey/Slate
-      circleColor = const Color(0xFFF1F5F9);
+      iconColor = BgColors.muted;
+      boxColor = const Color(0xFFF1F5F9);
     } else if (message.contains("تعديل") || message.contains("موعد")) {
       iconData = Icons.update;
-      iconColor = const Color(0xFF64748B);
-      circleColor = const Color(0xFFF1F5F9);
+      iconColor = BgColors.muted;
+      boxColor = const Color(0xFFF1F5F9);
     } else if (message.contains("كاش") || message.contains("BG-")) {
       iconData = Icons.monetization_on_outlined;
-      iconColor = const Color(0xFF00C853); // Green
-      circleColor = const Color(0xFFE8F8F0);
+      iconColor = BgColors.success;
+      boxColor = BgColors.successSoft;
     } else {
-      iconData = Icons.notifications;
-      iconColor = const Color(0xFF64748B);
-      circleColor = const Color(0xFFF1F5F9);
+      iconData = Icons.notifications_outlined;
+      iconColor = BgColors.muted;
+      boxColor = const Color(0xFFF1F5F9);
     }
 
     return Container(
-      width: 48.w,
-      height: 48.h,
+      width: 36,
+      height: 36,
       decoration: BoxDecoration(
-        color: circleColor,
-        shape: BoxShape.circle,
+        color: boxColor,
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Center(
-        child: Icon(iconData, color: iconColor, size: 24),
+        child: Icon(iconData, color: iconColor, size: 20),
       ),
+    );
+  }
+
+  Widget _buildNotificationRow(
+    ThisApplicationViewModel vm,
+    MyNotification item,
+    int originalIndex,
+  ) {
+    final isUnseen = item.seen == 0;
+    final message = item.message ?? "";
+    final title = _getNotificationTitle(message);
+
+    return InkWell(
+      onTap: () {
+        if (item.seen == 0 && item.id != null) {
+          vm.markNotificationEndpoint(originalIndex, item.id!);
+        }
+      },
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: BgSpacing.cardPad.w,
+          vertical: 12.h,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _getNotificationIcon(message),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      if (isUnseen) ...[
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: const BoxDecoration(
+                            color: BgColors.orange,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        SizedBox(width: 6.w),
+                      ],
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: BgColors.navy,
+                            fontSize: 14.sp,
+                            fontWeight:
+                                isUnseen ? FontWeight.bold : FontWeight.w600,
+                            fontFamily: BgText.fontFamily,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    message,
+                    style: TextStyle(
+                      color: BgColors.muted,
+                      fontSize: 13.sp,
+                      fontFamily: BgText.fontFamily,
+                    ),
+                  ),
+                  if ((item.createdAt ?? '').trim().isNotEmpty) ...[
+                    SizedBox(height: 6.h),
+                    buildNotificationTimeText(
+                      item.createdAt,
+                      TextStyle(
+                        color: BgColors.muted2,
+                        fontSize: 11.sp,
+                        fontFamily: BgText.fontFamily,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGroupedList(
+    ThisApplicationViewModel vm,
+    List<MyNotification> notifications,
+  ) {
+    final parsedEntries = notifications
+        .asMap()
+        .entries
+        .map((e) => (
+              index: e.key,
+              item: e.value,
+              group: NotificationTimeHelper.groupFor(
+                NotificationTimeHelper.parse(e.value.createdAt),
+              ),
+            ))
+        .toList();
+
+    final anyParsed = parsedEntries.any((e) => e.group != null);
+
+    if (!anyParsed) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(
+          horizontal: BgSpacing.screenH.w,
+          vertical: 16.h,
+        ),
+        children: [
+          BgCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (int i = 0; i < notifications.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, thickness: 1, color: BgColors.border),
+                  _buildNotificationRow(vm, notifications[i], i),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    final Map<NotificationTimeGroup, List<({int index, MyNotification item})>>
+        grouped = {
+      NotificationTimeGroup.today: [],
+      NotificationTimeGroup.yesterday: [],
+      NotificationTimeGroup.older: [],
+    };
+
+    for (final entry in parsedEntries) {
+      final g = entry.group ?? NotificationTimeGroup.older;
+      grouped[g]!.add((index: entry.index, item: entry.item));
+    }
+
+    final children = <Widget>[];
+    for (final group in NotificationTimeGroup.values) {
+      final items = grouped[group]!;
+      if (items.isEmpty) continue;
+      if (children.isNotEmpty) {
+        children.add(SizedBox(height: 16.h));
+      }
+      children.add(
+        Padding(
+          padding: EdgeInsets.only(bottom: 8.h, right: 4.w),
+          child: Text(
+            NotificationTimeHelper.groupLabel(group),
+            style: BgText.section16Bold.copyWith(fontSize: 14.sp),
+          ),
+        ),
+      );
+      children.add(
+        BgCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (int i = 0; i < items.length; i++) ...[
+                if (i > 0)
+                  const Divider(height: 1, thickness: 1, color: BgColors.border),
+                _buildNotificationRow(vm, items[i].item, items[i].index),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.symmetric(
+        horizontal: BgSpacing.screenH.w,
+        vertical: 16.h,
+      ),
+      children: children,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.beepgoBackground,
-      body: SafeArea(
-        child: Consumer<ThisApplicationViewModel>(
-          builder: (context, vm, child) {
-            // Use real notifications if present, else fallback to mock list
-            final apiNotifications = vm.notificationsList;
-            final notifications = apiNotifications.isNotEmpty 
-                ? apiNotifications 
-                : _localMockNotifications;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Consumer<ThisApplicationViewModel>(
+        builder: (context, vm, child) {
+          final notifications = vm.notificationsList;
+          final isLoading =
+              vm.notificationsLoadingState.inLoading() && notifications.isEmpty;
+          final isError =
+              vm.notificationsLoadingState.loadError == 1 && notifications.isEmpty;
 
-            return Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Redesigned Header
-                  BeepgoHeader(vm: vm),
-                  SizedBox(height: 24.h),
-
-                  // Title and "Mark all as read" button
-                  Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          "التنبيهات",
-                          style: TextStyle(
-                            color: AppTheme.beepgoDarkNavy,
-                            fontSize: 22.sp,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Cairo',
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              for (var item in _localMockNotifications) {
-                                item.seen = 1;
-                              }
-                            });
-                            vm.markAllNotificationsAsReadEndpoint();
-                          },
-                          child: Text(
-                            "تحديد الكل كمقروء",
-                            style: TextStyle(
-                              color: const Color(0xFFFF9F1C),
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Cairo',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+          return Scaffold(
+            backgroundColor: BgColors.bg,
+            appBar: BgAppBar(
+              title: "التنبيهات",
+              trailing: TextButton(
+                onPressed: vm.unseenNotificationsCount == 0
+                    ? null
+                    : () => vm.markAllNotificationsAsReadEndpoint(),
+                child: Text(
+                  "قراءة الكل",
+                  style: TextStyle(
+                    color: vm.unseenNotificationsCount == 0
+                        ? BgColors.muted2
+                        : BgColors.navy,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: BgText.fontFamily,
                   ),
-                  SizedBox(height: 12.h),
-
-                  // Notifications list
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: () async {
-                        vm.getNotificationsEndpoint();
-                      },
-                      child: ListView.builder(
-                        itemCount: notifications.length,
-                        itemBuilder: (context, index) {
-                          final item = notifications[index];
-                          final isFirst = index == 0;
-                          final isUnseen = item.seen == 0;
-                          final title = _getNotificationTitle(item.message ?? "");
-
-                          return Padding(
-                            padding: EdgeInsets.only(bottom: 12.h),
-                            child: Directionality(
-                              textDirection: TextDirection.rtl,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: isFirst ? const Color(0xFFFFFBF0) : Colors.white,
-                                  borderRadius: BorderRadius.circular(16.r),
-                                  border: isFirst 
-                                      ? Border(
-                                          right: BorderSide(
-                                            color: const Color(0xFFFF9F1C), 
-                                            width: 4.w,
-                                          ),
-                                        )
-                                      : null,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.02),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 4),
-                                    )
-                                  ],
-                                ),
-                                child: ListTile(
-                                  contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                                  leading: _getNotificationIcon(item.message ?? "", isFirst),
-                                  title: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        title,
-                                        style: TextStyle(
-                                          color: AppTheme.beepgoDarkNavy,
-                                          fontSize: 16.sp,
-                                          fontWeight: FontWeight.bold,
-                                          fontFamily: 'Cairo',
-                                        ),
-                                      ),
-                                      if (isUnseen)
-                                        Container(
-                                          width: 8,
-                                          height: 8,
-                                          decoration: const BoxDecoration(
-                                            color: Color(0xFFFF9F1C),
-                                            shape: BoxShape.circle,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  subtitle: Padding(
-                                    padding: EdgeInsets.only(top: 8.h),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          item.message ?? "",
-                                          style: TextStyle(
-                                            color: const Color(0xFF64748B),
-                                            fontSize: 14.sp,
-                                            fontFamily: 'Cairo',
-                                          ),
-                                        ),
-                                        SizedBox(height: 8.h),
-                                        Text(
-                                          item.createdAt ?? "",
-                                          style: TextStyle(
-                                            color: const Color(0xFF94A3B8),
-                                            fontSize: 11.sp,
-                                            fontFamily: 'Cairo',
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  onTap: () {
-                                    setState(() {
-                                      item.seen = 1;
-                                    });
-                                    if (apiNotifications.isNotEmpty && item.id != null) {
-                                      vm.markNotificationEndpoint(index, item.id!);
-                                    }
-                                  },
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            );
-          },
-        ),
+            ),
+            body: RefreshIndicator(
+              color: BgColors.navy,
+              onRefresh: () async {
+                vm.getNotificationsEndpoint();
+              },
+              child: isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(color: BgColors.navy),
+                    )
+                  : isError
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 24.w,
+                            vertical: 48.h,
+                          ),
+                          children: [
+                            const Icon(
+                              Icons.error_outline_rounded,
+                              size: 48,
+                              color: BgColors.muted2,
+                            ),
+                            SizedBox(height: 12.h),
+                            Text(
+                              "تعذّر تحميل التنبيهات",
+                              textAlign: TextAlign.center,
+                              style: BgText.section16Bold,
+                            ),
+                            SizedBox(height: 16.h),
+                            BgSecondaryButton(
+                              label: "إعادة المحاولة",
+                              onPressed: () => vm.getNotificationsEndpoint(),
+                            ),
+                          ],
+                        )
+                      : notifications.isEmpty
+                          ? ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 24.w,
+                                vertical: 64.h,
+                              ),
+                              children: [
+                                const Icon(
+                                  Icons.notifications_none_rounded,
+                                  size: 56,
+                                  color: BgColors.muted2,
+                                ),
+                                SizedBox(height: 12.h),
+                                Text(
+                                  "لا توجد تنبيهات حالياً",
+                                  textAlign: TextAlign.center,
+                                  style: BgText.section16Bold,
+                                ),
+                                SizedBox(height: 6.h),
+                                Text(
+                                  "هنبلّغك هنا بأي تحديث في رحلاتك أو مستنداتك",
+                                  textAlign: TextAlign.center,
+                                  style: BgText.caption12Muted
+                                      .copyWith(fontSize: 13.sp),
+                                ),
+                              ],
+                            )
+                          : _buildGroupedList(vm, notifications),
+            ),
+          );
+        },
       ),
     );
   }

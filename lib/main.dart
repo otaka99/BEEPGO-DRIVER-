@@ -824,6 +824,9 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       thisAppModel.getDriverDataFromServer();
       thisAppModel.onAppResumed();
+      if (thisAppModel.isLoggedIn == true) {
+        thisAppModel.getNotificationsEndpoint();
+      }
     }
   }
 
