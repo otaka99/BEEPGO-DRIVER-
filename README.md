@@ -27,7 +27,7 @@ Always use `fvm flutter ...`. `.metadata` says 3.35.3 but is stale.
 | Firebase (Android) | `android/app/google-services.json` | Committed |
 | Firebase (iOS) | `ios/Runner/GoogleService-Info.plist` | **Not committed.** Get it from the Firebase console |
 | Google Maps key (Android) | `android/app/src/main/AndroidManifest.xml` | `com.google.android.geo.API_KEY` |
-| Google Maps key (iOS) | `ios/Runner/AppDelegate.swift` | ⚠️ Still `"YOUR-API-KEY"`, so maps won't work on iOS until it's set |
+| Google Maps key (iOS) | `ios/Runner/AppDelegate.swift` | `GMSServices.provideAPIKey(...)` |
 | Release signing | `android/key.properties` + `.jks` | Gitignored. Debug builds work without them; release fails with a clear message |
 
 ```properties
@@ -114,7 +114,7 @@ docs/                        UI spec (ui-proposal.html)
 
 ```bash
 fvm flutter analyze                    # expect 0 errors
-fvm flutter test                       # expect all pass except 2 known (below)
+fvm flutter test                       # all tests must pass
 fvm flutter gen-l10n                   # after editing .arb files
 fvm flutter build apk --debug
 fvm flutter build apk --release        # needs android/key.properties
@@ -122,13 +122,5 @@ cd ios && pod install --repo-update && cd .. && fvm flutter build ios --no-codes
 ```
 
 ---
-
-## Known issues
-
-- `test/fp1_alarm_service_test.dart`: 2 tests fail (`handleTripPushEvent ...` and `syncAlarmsForTrips ...`, a `flutter_local_notifications` init issue in tests). This predates the cleanup.
-- `font_awesome_flutter 9.x` doesn't compile on newer Dart (3.14+). Upgrade it before moving past Flutter 3.41.
-- iOS Google Maps key is a placeholder (see Configuration).
-- `main.dart` force-unwraps the FCM token (`token!`). It can crash on startup if the token is null.
-- Implemented but not wired to any screen yet: delete account, late-start request status, skip requests list, resubmit documents.
 
 History of changes: [`CHANGELOG.md`](CHANGELOG.md).
