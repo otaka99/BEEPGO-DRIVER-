@@ -1,0 +1,38 @@
+
+import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+
+class Auth {
+  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+
+  Future<String?> signIn(String email, String password) async {
+    UserCredential userCredential = await _firebaseAuth
+        .signInWithEmailAndPassword(email: email, password: password);
+    String? token = await userCredential.user?.getIdToken(true);
+    return token;
+  }
+
+  Future<String?> createUser(String? email, String? password) async {
+    UserCredential userCredential = await _firebaseAuth
+        .createUserWithEmailAndPassword(email: email!, password: password!);
+    String? token = await userCredential.user?.getIdToken(true);
+    return token;
+  }
+
+  Future<String?> currentUser() async {
+    User? userCredential = _firebaseAuth.currentUser;
+    return (userCredential != null)
+        ? userCredential.uid
+        : null;
+  }
+
+  Future<void> signOut() async {
+    return _firebaseAuth.signOut();
+  }
+
+  Future<void> sendPasswordResetEmail(String email) {
+    return _firebaseAuth.sendPasswordResetEmail(email: email);
+  }
+
+}
