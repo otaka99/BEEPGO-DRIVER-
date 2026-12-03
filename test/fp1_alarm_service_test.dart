@@ -2,8 +2,47 @@ import 'package:ezbusdriver/model/stop.dart';
 import 'package:ezbusdriver/model/trip.dart';
 import 'package:ezbusdriver/model/trip_details.dart';
 import 'package:ezbusdriver/services/trip_readiness_alarm_service.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:timezone/timezone.dart' as tz_tz;
+
+class _FakeLocalNotificationsPlugin implements FlutterLocalNotificationsPlugin {
+  @override
+  Future<bool?> initialize(
+    InitializationSettings initializationSettings, {
+    DidReceiveNotificationResponseCallback? onDidReceiveNotificationResponse,
+    DidReceiveBackgroundNotificationResponseCallback?
+        onDidReceiveBackgroundNotificationResponse,
+  }) async {
+    return true;
+  }
+
+  @override
+  Future<void> zonedSchedule(
+    int id,
+    String? title,
+    String? body,
+    tz_tz.TZDateTime scheduledDate,
+    NotificationDetails notificationDetails, {
+    required AndroidScheduleMode androidScheduleMode,
+    String? payload,
+    DateTimeComponents? matchDateTimeComponents,
+  }) async {}
+
+  @override
+  Future<void> cancel(int id, {String? tag}) async {}
+
+  @override
+  T? resolvePlatformSpecificImplementation<
+      T extends FlutterLocalNotificationsPlatform>() {
+    return null;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -15,8 +54,20 @@ void main() {
   group('WP-H: TripReadinessAlarmService (D-27, O-14, O-17)', () {
     late TripReadinessAlarmService alarmService;
 
-    setUp(() {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
       alarmService = TripReadinessAlarmService();
+      await alarmService.resetForTesting();
+      alarmService.clock = () => DateTime(2026, 11, 25, 6, 0, 0);
+      await alarmService.initialize(
+        plugin: _FakeLocalNotificationsPlugin(),
+        forceReinitialize: true,
+      );
+    });
+
+    tearDown(() async {
+      alarmService.clock = DateTime.now;
+      await alarmService.resetForTesting();
     });
 
     test('getTripScheduledStartTime parses plannedDate and plannedTimeStamp correctly', () {
