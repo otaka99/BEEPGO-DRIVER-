@@ -18,7 +18,6 @@ class ChangePasswordScreen extends StatefulWidget {
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final ThisApplicationViewModel _thisAppModel =
       serviceLocator<ThisApplicationViewModel>();
-  bool _submitted = false;
 
   @override
   void initState() {
@@ -74,7 +73,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             final hasEmail = email.isNotEmpty;
             final isLoading = vm.resetPasswordLoadingState.inLoading();
             final hasError = vm.resetPasswordLoadingState.loadError == 1;
-            final isSent = _submitted && !isLoading && !hasError;
 
             return SingleChildScrollView(
               padding: EdgeInsets.symmetric(
@@ -171,23 +169,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     SizedBox(height: 16.h),
                   ],
-                  if (isSent) ...[
-                    const BgInfoBanner(
-                      variant: BgBannerVariant.success,
-                      message:
-                          "تم إرسال الرابط — لو ما وصلش خلال دقيقتين اتأكد من مجلد Spam.",
-                    ),
-                    SizedBox(height: 16.h),
-                  ],
                   BgPrimaryButton(
                     label: "إرسال الرابط",
                     icon: Icons.send_rounded,
                     isLoading: isLoading,
                     onPressed: hasEmail
-                        ? () {
-                            setState(() => _submitted = true);
-                            vm.resetPassword(email, context);
-                          }
+                        ? () => vm.resetPassword(email, context)
                         : null,
                   ),
                 ],

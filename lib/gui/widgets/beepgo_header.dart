@@ -6,7 +6,7 @@ import 'package:ezbusdriver/view_models/this_application_view_model.dart';
 import 'working_status_sheet.dart';
 import 'driver_performance_bottom_sheet.dart';
 import '../screens/notifications_screen.dart';
-import '../screens/my_profile_screen.dart';
+import '../screens/my_data_screen.dart';
 
 class BeepgoHeader extends StatelessWidget {
   final ThisApplicationViewModel vm;
@@ -16,7 +16,6 @@ class BeepgoHeader extends StatelessWidget {
   String _greeting() {
     final hour = DateTime.now().hour;
     if (hour < 12) return "صباح الخير";
-    if (hour < 17) return "مساء النور";
     return "مساء الخير";
   }
 
@@ -37,13 +36,13 @@ class BeepgoHeader extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Row(
         children: [
-          // Right side (in RTL): Avatar + Greeting & Driver Name + optional Rating
+          // Right side (in RTL): Avatar + Greeting & Driver Name + Rating
           GestureDetector(
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const MyProfileScreen(),
+                  builder: (context) => const MyDataScreen(),
                 ),
               );
             },
@@ -76,40 +75,40 @@ class BeepgoHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (ratingAvg != null) ...[
-                      SizedBox(width: 6.w),
-                      GestureDetector(
-                        onTap: () =>
-                            showDriverPerformanceBottomSheet(context, vm),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 6.w, vertical: 2.h),
-                          decoration: BoxDecoration(
-                            color: BgColors.orangeSoft,
-                            borderRadius: BorderRadius.circular(8.r),
-                            border: Border.all(
-                                color: const Color(0xFFFFE082), width: 1),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.star_rounded,
-                                  color: BgColors.orange, size: 14.r),
-                              SizedBox(width: 2.w),
-                              Text(
-                                ratingAvg.toStringAsFixed(1),
-                                style: TextStyle(
-                                  color: BgColors.navy,
-                                  fontSize: 11.sp,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: BgText.fontFamily,
-                                ),
+                    SizedBox(width: 6.w),
+                    GestureDetector(
+                      onTap: () =>
+                          showDriverPerformanceBottomSheet(context, vm),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 6.w, vertical: 2.h),
+                        decoration: BoxDecoration(
+                          color: BgColors.orangeSoft,
+                          borderRadius: BorderRadius.circular(8.r),
+                          border: Border.all(
+                              color: const Color(0xFFFFE082), width: 1),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.star_rounded,
+                                color: BgColors.orange, size: 14.r),
+                            SizedBox(width: 2.w),
+                            Text(
+                              ratingAvg != null
+                                  ? ratingAvg.toStringAsFixed(1)
+                                  : "تقييمي",
+                              style: TextStyle(
+                                color: BgColors.navy,
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: BgText.fontFamily,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ],

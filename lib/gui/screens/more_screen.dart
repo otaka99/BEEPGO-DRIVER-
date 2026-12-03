@@ -11,7 +11,6 @@ import 'package:ezbusdriver/services/service_locator.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
 import 'package:ezbusdriver/view_models/this_application_view_model.dart';
 import '../../connection/utils.dart';
-import 'my_profile_screen.dart';
 import 'wallet_screen.dart';
 import 'terms_conditions_screen.dart';
 import 'change_password_screen.dart';
@@ -319,7 +318,7 @@ class MoreScreenState extends State<MoreScreen> {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const MyProfileScreen()),
+          MaterialPageRoute(builder: (context) => const MyDataScreen()),
         );
       },
       borderRadius: BorderRadius.circular(16.r),
