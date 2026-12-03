@@ -23,9 +23,8 @@ fvm flutter pub get
 ## Firebase & Signing Configuration
 
 ### Firebase (required to build)
-Ensure the Firebase configuration files are present locally before building:
-- Android: `android/app/google-services.json`
-- iOS: `ios/Runner/GoogleService-Info.plist`
+- Android: `android/app/google-services.json` is committed in the repo.
+- iOS: `ios/Runner/GoogleService-Info.plist` is **not** in the repo — download it from the Firebase console (project owner) and place it locally before building iOS. Do **not** commit it.
 
 **Never commit new secrets or credentials.**
 
