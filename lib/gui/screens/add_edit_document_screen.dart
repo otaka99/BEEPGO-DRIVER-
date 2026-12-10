@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../model/driver_document.dart';
+import '../../utils/support_attachment_helper.dart';
 import '../widgets/beepgo_auth_widgets.dart';
 
 class AddEditDocumentScreen extends StatefulWidget {
@@ -458,6 +459,23 @@ class AddEditDocumentScreenState extends State<AddEditDocumentScreen> {
     );
 
     if (pickedFile == null) return;
+
+    final int bytes = await pickedFile.length();
+    final validation = SupportAttachmentHelper.validateImage(
+      filePath: pickedFile.path,
+      sizeBytes: bytes,
+    );
+    if (!validation.isValid) {
+      if (!mounted) return;
+      final msg = validation.errorMessage ?? "صيغة أو حجم الصورة غير مدعوم";
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg, style: const TextStyle(fontFamily: 'Cairo')),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
 
     // copy image to app persistent directory
     String folder = await createFolder('driver_documents');
