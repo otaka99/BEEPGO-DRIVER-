@@ -35,6 +35,7 @@ import 'package:ezbusdriver/model/emergency_reason.dart';
 import 'package:ezbusdriver/model/passenger_manifest.dart';
 import 'package:ezbusdriver/model/stop_skip_request.dart';
 import 'package:ezbusdriver/services/service_locator.dart';
+import 'package:ezbusdriver/services/token_storage.dart';
 import 'package:ezbusdriver/services/trip_readiness_alarm_service.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
 import 'package:ezbusdriver/utils/tools.dart';
@@ -631,14 +632,17 @@ class ThisApplicationViewModel extends ChangeNotifier {
     await prefs.setBool('otpRequired', otpRequired);
   }
 
+  TokenStorage get _tokenStorage => serviceLocator.isRegistered<TokenStorage>()
+      ? serviceLocator<TokenStorage>()
+      : TokenStorage();
+
   Future<String?> getApiToken() async {
     bool otpRequired = await getOtpRequired() ?? false;
     if(otpRequired) {
       return null;
     }
     if (apiToken == null) {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      apiToken = prefs.getString('apiToken');
+      apiToken = await _tokenStorage.readToken();
     }
     return apiToken;
   }
@@ -665,8 +669,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
   Future<void> getDriverDataFromServer() async {
     if (apiToken == null) {
       try {
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        apiToken = prefs.getString('apiToken');
+        apiToken = await _tokenStorage.readToken();
       } catch (_) {}
     }
     if (apiToken != null) {
@@ -736,8 +739,8 @@ class ThisApplicationViewModel extends ChangeNotifier {
     apiToken = null;
     currentUser = null;
     try {
+      await _tokenStorage.deleteToken();
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.remove('apiToken');
       await prefs.remove('currentUser');
       await prefs.remove('otpRequired');
       await isUserLoggedIn();
@@ -812,9 +815,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     }
 
     if (apiToken != null && currentUser != null) {
-      //save to shared pref here
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setString('apiToken', apiToken!);
+      await _tokenStorage.writeToken(apiToken!);
       //check if otp is required
       if (authResponse != null && authResponse.settings != null) {
         settings ??= Setting();
@@ -1570,8 +1571,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
   Future<TripHistoryResponse> getTripHistoryEndpoint(String type) async {
     if (apiToken == null) {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      apiToken = prefs.getString('apiToken');
+      apiToken = await _tokenStorage.readToken();
     }
     if (apiToken == null) throw Exception("unauthenticated");
 
