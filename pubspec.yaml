@@ -45,6 +45,7 @@ dependencies:
   share_extend:
     git:
       url: https://github.com/cjltgb520/ShareExtend.git
+      ref: 1de2ab8d24290370e1f476ad381a753d2913f9b4
   shared_preferences: ^2.1.1
   device_info_plus: ^11.0.0
   fluttertoast: ^8.2.2

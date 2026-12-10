@@ -1009,7 +1009,7 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: HEAD
+      ref: "1de2ab8d24290370e1f476ad381a753d2913f9b4"
       resolved-ref: "1de2ab8d24290370e1f476ad381a753d2913f9b4"
       url: "https://github.com/cjltgb520/ShareExtend.git"
     source: git
