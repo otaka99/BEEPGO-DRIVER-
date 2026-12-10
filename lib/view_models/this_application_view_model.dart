@@ -14,6 +14,7 @@ import 'package:ezbusdriver/model/driver_document.dart';
 import 'package:ezbusdriver/model/trip_history_item.dart';
 import 'package:ezbusdriver/model/driver_performance.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -78,7 +79,7 @@ class MapData{
 
 class ThisApplicationViewModel extends ChangeNotifier {
   final AllApis _apiService;
-  late String firebaseToken;
+  String? firebaseToken;
   bool isActionLoading = false;
 
   MapData? mapData;
@@ -750,12 +751,25 @@ class ThisApplicationViewModel extends ChangeNotifier {
     return null;
   }
 
+  Future<String> _resolveFcmToken() async {
+    if (firebaseToken != null && firebaseToken!.isNotEmpty) {
+      return firebaseToken!;
+    }
+    try {
+      firebaseToken = await FirebaseMessaging.instance
+          .getToken()
+          .timeout(const Duration(seconds: 3));
+    } catch (_) {}
+    return firebaseToken ?? '';
+  }
+
   Future<void> authWithOurServer(String? name, String token, bool signIn) async {
     AuthResponse? authResponse;
+    final fcmToken = await _resolveFcmToken();
     if (signIn) {
       signInLoadingState?.setError(null);
       authResponse = await _apiService
-          .loginViaToken(token, deviceData["model"], firebaseToken)
+          .loginViaToken(token, deviceData["model"], fcmToken)
           .catchError((e) async {
         await onError(e, signInLoadingState!); return null;
       });
@@ -792,7 +806,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       //sign up
       signUpLoadingState?.setError(null);
       authResponse = await _apiService
-          .createUser(name!, token, deviceData["model"], firebaseToken)
+          .createUser(name!, token, deviceData["model"], fcmToken)
           .catchError((e) async {
         await onError(e, signUpLoadingState!);
         return null;
