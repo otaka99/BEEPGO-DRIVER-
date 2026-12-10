@@ -6,6 +6,7 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/service_locator.dart';
+import '../../utils/safe_url_launcher.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../../widgets.dart';
 import '../design/bg_design.dart';
@@ -54,6 +55,9 @@ class TermsConditionsScreenState extends State<TermsConditionsScreen> {
         return SingleChildScrollView(
             child: Html(
               data: thisApplicationViewModel.terms ?? '',
+              onLinkTap: (url, _, __) {
+                launchSafeExternalUrl(url);
+              },
             )
         );
       }

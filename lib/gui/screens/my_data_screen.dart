@@ -9,12 +9,12 @@ import 'package:path/path.dart' hide context;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../model/driver_document.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/config.dart';
+import '../../utils/safe_url_launcher.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../languages/l10n/app_localizations.dart';
 import '../design/bg_design.dart';
@@ -155,14 +155,8 @@ class _MyDataScreenState extends State<MyDataScreen> {
       fullUrl = "$base${fullUrl.startsWith("/") ? "" : "/"}$fullUrl";
     }
 
-    try {
-      final uri = Uri.parse(fullUrl);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        Fluttertoast.showToast(msg: "تعذر فتح المستند");
-      }
-    } catch (_) {
+    final launched = await launchSafeExternalUrl(fullUrl);
+    if (!launched) {
       Fluttertoast.showToast(msg: "تعذر فتح المستند");
     }
   }

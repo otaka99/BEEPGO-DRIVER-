@@ -3,6 +3,7 @@ import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../utils/safe_url_launcher.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../utils/app_theme.dart';
 import '../../model/service_item.dart';
@@ -218,14 +219,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
   Future<void> _openMap(DriverServiceItem item) async {
     if (item.locationUrl != null && item.locationUrl!.isNotEmpty) {
-      final Uri url = Uri.parse(item.locationUrl!);
-      try {
-        if (await canLaunchUrl(url)) {
-          await launchUrl(url, mode: LaunchMode.externalApplication);
-        } else {
-          _showToast("تعذر فتح الرابط");
-        }
-      } catch (e) {
+      final launched = await launchSafeExternalUrl(item.locationUrl);
+      if (!launched) {
         _showToast("تعذر فتح الرابط");
       }
     } else if (item.latitude != null && item.longitude != null) {
