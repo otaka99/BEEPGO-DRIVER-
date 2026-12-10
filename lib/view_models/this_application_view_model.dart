@@ -828,6 +828,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         }
       }
       String currentUserString = jsonEncode(currentUser?.toJson());
+      SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString('currentUser', currentUserString);
       signInLoadingState?.setError(null);
     }
