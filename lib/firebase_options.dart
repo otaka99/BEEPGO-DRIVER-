@@ -59,14 +59,4 @@ class DefaultFirebaseOptions {
     projectId: 'beepgo-a50d4',
     storageBucket: 'beepgo-a50d4.firebasestorage.app',
   );
-
-  // static const FirebaseOptions android = FirebaseOptions(
-  //   apiKey: 'AIzaSyC5FVRGL7Wo4d8cTilFecaNQbWsHVzTLqc',
-  //   appId: '1:187998321614:android:f3f7fe81d148d50c28899f',
-  //   messagingSenderId: '187998321614',
-  //   projectId: 'ezbus-813ac',
-  //   storageBucket: 'ezbus-813ac.appspot.com',
-  // );
-
-
 }
