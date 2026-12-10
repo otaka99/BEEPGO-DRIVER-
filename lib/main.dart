@@ -1074,18 +1074,14 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
     return Consumer<ThisApplicationViewModel>(
       builder: (context, thisApplicationViewModel, child) {
-        return Consumer<ThisApplicationViewModel>(
-          builder: (context, thisApplicationViewModel, child) {
-            if (thisApplicationViewModel.isLoggedIn!=null && thisApplicationViewModel.isLoggedIn == true) {
-              // Bypassed old RunningTripScreen redirect to keep redesigned Home / Details UI active.
-              // Background tracking and API requests are handled directly inside the redesign buttons.
-              return _buildFirstScreen(context, thisApplicationViewModel);
-            }
-            else {
-              return SignInScreen(widget);
-            }
-          },
-        );
+        if (thisApplicationViewModel.isLoggedIn!=null && thisApplicationViewModel.isLoggedIn == true) {
+          // Bypassed old RunningTripScreen redirect to keep redesigned Home / Details UI active.
+          // Background tracking and API requests are handled directly inside the redesign buttons.
+          return _buildFirstScreen(context, thisApplicationViewModel);
+        }
+        else {
+          return SignInScreen(widget);
+        }
       },
     );
   }
