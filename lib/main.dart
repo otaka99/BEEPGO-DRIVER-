@@ -193,12 +193,24 @@ Future<void> main() async {
   ThisApplicationViewModel thisAppModel =
   serviceLocator<ThisApplicationViewModel>();
 
-  String? token = await FirebaseMessaging.instance.getToken();
+  String? token;
+  try {
+    token = await FirebaseMessaging.instance
+        .getToken()
+        .timeout(const Duration(seconds: 3), onTimeout: () => null);
+  } catch (e) {
+    if (kDebugMode) {
+      debugPrint('FCM getToken failed at startup: $e');
+    }
+  }
   if (token != null) {
     thisAppModel.firebaseToken = token;
   } else if (kDebugMode) {
     debugPrint('FCM token is null at startup; continuing without token.');
   }
+  FirebaseMessaging.instance.onTokenRefresh.listen(
+    (t) => thisAppModel.firebaseToken = t,
+  );
 
   LicenseRegistry.addLicense(() async* {
     final license = await rootBundle.loadString('google_fonts/OFL.txt');
