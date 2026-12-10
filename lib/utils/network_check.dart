@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -12,7 +13,7 @@ class NetworkCheck {
         try {
             result = await _connectivity.checkConnectivity();
         } on PlatformException catch (e) {
-            print('Couldn\'t check connectivity status: ${e.toString()}');
+            logDebug('Couldn\'t check connectivity status: ${e.toString()}');
             return null;
         }
 

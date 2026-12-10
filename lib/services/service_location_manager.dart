@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -123,7 +124,7 @@ class ServiceLocationManager {
       }
     } catch (e) {
       if (kDebugMode) {
-        print("[ServiceLocationManager] Reverse geocoding error: $e");
+        logDebug("[ServiceLocationManager] Reverse geocoding error: $e");
       }
     }
     return null;
@@ -214,7 +215,7 @@ class ServiceLocationManager {
       }
     } catch (e) {
       if (kDebugMode) {
-        print("[ServiceLocationManager] Google Directions API error: $e");
+        logDebug("[ServiceLocationManager] Google Directions API error: $e");
       }
     }
     return null;

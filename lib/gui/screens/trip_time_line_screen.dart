@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 
 import 'package:ezbusdriver/services/service_locator.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
@@ -41,12 +42,12 @@ class TripTimelineScreenState extends State<TripTimelineScreen> {
     }
     else if (thisAppModel.plannedTripDetailsLoadingState.loadingFinished()) {
       if (kDebugMode) {
-        print("network call finished");
+        logDebug("network call finished");
       }
       //network call finished.
       if (thisAppModel.plannedTripDetailsLoadingState.loadError != null) {
         if (kDebugMode) {
-          print("page loading error. Display the error");
+          logDebug("page loading error. Display the error");
         }
         // page loading error. Display the error
         return failedScreen(context,

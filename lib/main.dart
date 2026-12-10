@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:animated_splash_screen/animated_splash_screen.dart';
@@ -95,7 +96,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   if (kDebugMode) {
-    print("Handling a background message: ${message.data["body"]}");
+    logDebug("Handling a background message: ${message.data["body"]}");
   }
 
   const AndroidNotificationDetails androidPlatformChannelSpecifics =
@@ -296,7 +297,7 @@ class _MainAppState extends State<MainApp> {
     getLocale().then((locale) {
       setState(() {
         if (kDebugMode) {
-          print("locale ${locale.languageCode}");
+          logDebug("locale ${locale.languageCode}");
         }
         _locale = locale;
       });
@@ -391,7 +392,7 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     initAndRegisterNotification();
     _pageController = PageController();
     if (kDebugMode) {
-      print("loading ...");
+      logDebug("loading ...");
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       setState(() {

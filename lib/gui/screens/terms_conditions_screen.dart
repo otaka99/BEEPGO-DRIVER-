@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -38,12 +39,12 @@ class TermsConditionsScreenState extends State<TermsConditionsScreen> {
     }
     else {
       if (kDebugMode) {
-        print("network call finished");
+        logDebug("network call finished");
       }
       //network call finished.
       if (thisApplicationViewModel.termsLoadingState.loadError != null) {
         if (kDebugMode) {
-          print("page loading error. Display the error");
+          logDebug("page loading error. Display the error");
         }
         // page loading error. Display the error
         return failedScreen(context,

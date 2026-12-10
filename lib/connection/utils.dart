@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -49,7 +50,7 @@ void callEndpoint(Future<dynamic> apiCall,
 onError(e, LoadingState loadState) async {
   List<ConnectivityResult>? connectivityResult = await NetworkCheck().initConnectivity();
   if (kDebugMode) {
-    print("API CALL ERROR: $e");
+    logDebug("API CALL ERROR: $e");
   }
 
   loadState.loadError = 1;
@@ -129,11 +130,11 @@ Future<LocationServicesStatus> checkLocationService(BuildContext context) async 
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
         if (kDebugMode) {
-          print('Location permissions are denied');
+          logDebug('Location permissions are denied');
         }
       } else if (permission == LocationPermission.deniedForever) {
         if (kDebugMode) {
-          print("'Location permissions are permanently denied");
+          logDebug("'Location permissions are permanently denied");
         }
       } else {
         return LocationServicesStatus.enabled;
@@ -145,7 +146,7 @@ Future<LocationServicesStatus> checkLocationService(BuildContext context) async 
   } else {
     //display dialog to turn on location
     if (kDebugMode) {
-      print('Location services are disabled.');
+      logDebug('Location services are disabled.');
     }
     if(context.mounted) {
       showTurnOnLocationDialog(context);

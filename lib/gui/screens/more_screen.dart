@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -123,7 +124,7 @@ class MoreScreenState extends State<MoreScreen> {
       return newImage.path;
     } catch (e) {
       if (kDebugMode) {
-        print("Error picking profile image: $e");
+        logDebug("Error picking profile image: $e");
       }
       return null;
     }

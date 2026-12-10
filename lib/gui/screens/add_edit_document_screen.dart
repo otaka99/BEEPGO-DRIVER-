@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -466,7 +467,7 @@ class AddEditDocumentScreenState extends State<AddEditDocumentScreen> {
 
     setState(() {
       if (kDebugMode) {
-        print(newImage.path);
+        logDebug(newImage.path);
       }
       documentFileName = newImage.path;
     });

@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 
 
 import 'dart:async';
@@ -451,7 +452,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
     } catch (e) {
       if (kDebugMode) {
-        print("Error uploading avatar: $e");
+        logDebug("Error uploading avatar: $e");
       }
       uploadAvatarLoadingState.loadError = 1;
       uploadAvatarLoadingState.error = e.toString();
@@ -578,7 +579,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
       catch (e) {
         if (kDebugMode) {
-          print("verifyUser non-fatal error: $e");
+          logDebug("verifyUser non-fatal error: $e");
         }
         bool isUnauthenticated = false;
         if (e is ApiException && e.statusCode == 401) {
@@ -687,7 +688,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
             try {
               currentUser = resp.user;
               if (kDebugMode) {
-                print("[Assigned Bus Debug] getDriverDataFromServer returned bus: ${currentUser?.bus}");
+                logDebug("[Assigned Bus Debug] getDriverDataFromServer returned bus: ${currentUser?.bus}");
               }
               if (resp.driverData != null) {
                 driverData = resp.driverData!;
@@ -991,7 +992,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
     } catch (e) {
       if (kDebugMode) {
-        print("getDriverWalletPaymentsEndpoint error: $e");
+        logDebug("getDriverWalletPaymentsEndpoint error: $e");
       }
       walletPaymentsLoadingState.setError(1);
       walletPaymentsLoadingState.error = "تعذر تحميل بيانات المحفظة، حاول مرة أخرى";
@@ -1102,7 +1103,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       if (kDebugMode) {
-        print("Error updating working status: $e");
+        logDebug("Error updating working status: $e");
       }
       
       String errMsg = e.toString();
@@ -1258,7 +1259,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     }
     if (_streamRecoveryAttempts >= _maxStreamRecoveryAttempts) {
       if (kDebugMode) {
-        print("[Tracking Recovery] Max recovery attempts reached for trip $tripId; awaiting resume/service event.");
+        logDebug("[Tracking Recovery] Max recovery attempts reached for trip $tripId; awaiting resume/service event.");
       }
       return;
     }
@@ -1270,7 +1271,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     _streamRecoveryAttempts++;
 
     if (kDebugMode) {
-      print("[Tracking Recovery] Scheduling restart #$_streamRecoveryAttempts in ${delaySeconds}s for trip $tripId");
+      logDebug("[Tracking Recovery] Scheduling restart #$_streamRecoveryAttempts in ${delaySeconds}s for trip $tripId");
     }
 
     _streamRecoveryTimer = Timer(Duration(seconds: delaySeconds), () {
@@ -1321,7 +1322,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
       if (!isLocationServiceEnabled) {
         if (kDebugMode) {
-          print("[Tracking] Location services disabled.");
+          logDebug("[Tracking] Location services disabled.");
         }
         isGpsBlocked = true;
         notifyListeners();
@@ -1337,7 +1338,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         }
         if (locationPermissionStatus == LocationPermission.denied) {
           if (kDebugMode) {
-            print("[Tracking] Location permission denied.");
+            logDebug("[Tracking] Location permission denied.");
           }
           isGpsBlocked = true;
           notifyListeners();
@@ -1347,7 +1348,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
       if (locationPermissionStatus == LocationPermission.deniedForever) {
         if (kDebugMode) {
-          print("[Tracking] Location permission permanently denied.");
+          logDebug("[Tracking] Location permission permanently denied.");
         }
         isGpsBlocked = true;
         notifyListeners();
@@ -1358,7 +1359,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       notifyListeners();
 
       if (kDebugMode) {
-        print("[Tracking] Starting background location tracking for trip ID: $tripId (isRecovery: $isRecovery)");
+        logDebug("[Tracking] Starting background location tracking for trip ID: $tripId (isRecovery: $isRecovery)");
       }
 
       // Seed fast last-known position if no recent position is cached yet
@@ -1382,14 +1383,14 @@ class ThisApplicationViewModel extends ChangeNotifier {
           return;
         }
         if (kDebugMode) {
-          print("[Tracking Initial Position] planned_trip_id=$tripId lat=${initialPos.latitude} lng=${initialPos.longitude}");
+          logDebug("[Tracking Initial Position] planned_trip_id=$tripId lat=${initialPos.latitude} lng=${initialPos.longitude}");
         }
         recordObservedPosition(initialPos);
         _lastGpsUploadTime = DateTime.now();
         updateBusLocationEndpoint(tripId, initialPos.latitude, initialPos.longitude, initialPos.speed);
       } catch (e) {
         if (kDebugMode) {
-          print("[Tracking Initial Position Error] $e");
+          logDebug("[Tracking Initial Position Error] $e");
         }
       }
 
@@ -1412,7 +1413,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
           }
           _streamRecoveryAttempts = 0;
           if (kDebugMode) {
-            print("[Tracking Update] planned_trip_id=$tripId lat=${position.latitude} lng=${position.longitude} speed=${position.speed}");
+            logDebug("[Tracking Update] planned_trip_id=$tripId lat=${position.latitude} lng=${position.longitude} speed=${position.speed}");
           }
           recordObservedPosition(position);
           _lastGpsUploadTime = DateTime.now();
@@ -1420,7 +1421,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         },
         onError: (err) {
           if (kDebugMode) {
-            print("[Tracking Error] $err");
+            logDebug("[Tracking Error] $err");
           }
           if (sessionNonce != _trackingSessionNonce) return;
           final sub = _backgroundTrackingStream;
@@ -1430,7 +1431,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         },
         onDone: () {
           if (kDebugMode) {
-            print("[Tracking Stream Done] trip=$tripId expected=$_isTrackingExpectedForActiveTrip");
+            logDebug("[Tracking Stream Done] trip=$tripId expected=$_isTrackingExpectedForActiveTrip");
           }
           if (sessionNonce != _trackingSessionNonce) return;
           _backgroundTrackingStream = null;
@@ -1474,12 +1475,12 @@ class ThisApplicationViewModel extends ChangeNotifier {
           recordObservedPosition(freshPos);
           _lastGpsUploadTime = DateTime.now();
           if (kDebugMode) {
-            print("[Stationary Heartbeat] planned_trip_id=$tripId lat=${freshPos.latitude} lng=${freshPos.longitude}");
+            logDebug("[Stationary Heartbeat] planned_trip_id=$tripId lat=${freshPos.latitude} lng=${freshPos.longitude}");
           }
           updateBusLocationEndpoint(tripId, freshPos.latitude, freshPos.longitude, freshPos.speed);
         } catch (e) {
           if (kDebugMode) {
-            print("[Stationary Heartbeat Error] $e");
+            logDebug("[Stationary Heartbeat Error] $e");
           }
         }
       });
@@ -1512,7 +1513,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     }
     if (_backgroundTrackingStream != null) {
       if (kDebugMode) {
-        print("[Tracking] Stopping background location tracking (preserveState: $preserveTrackingState).");
+        logDebug("[Tracking] Stopping background location tracking (preserveState: $preserveTrackingState).");
       }
       final sub = _backgroundTrackingStream;
       _backgroundTrackingStream = null;
@@ -1526,8 +1527,8 @@ class ThisApplicationViewModel extends ChangeNotifier {
     isActionLoading = true;
     notifyListeners();
     if (kDebugMode) {
-      print("[StartTrip UI] loading=true");
-      print("[StartTrip API] calling api/planned-trips/start-stop mode=1");
+      logDebug("[StartTrip UI] loading=true");
+      logDebug("[StartTrip API] calling api/planned-trips/start-stop mode=1");
     }
 
     try {
@@ -1542,27 +1543,27 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
 
       if (kDebugMode) {
-        print("[StartTrip API Success] planned_trip_id=$tripId response=success");
-        print("[StartTrip UI] set status=moving_to_stop");
+        logDebug("[StartTrip API Success] planned_trip_id=$tripId response=success");
+        logDebug("[StartTrip UI] set status=moving_to_stop");
       }
 
       // Start tracking location (Non-blocking)
       if (kDebugMode) {
-        print("[Tracking] starting non-blocking");
+        logDebug("[Tracking] starting non-blocking");
       }
       startBackgroundTracking(tripId);
       
       return true;
     } catch (e) {
       if (kDebugMode) {
-        print("[Trip Action Start Error] planned_trip_id=$tripId error=$e");
+        logDebug("[Trip Action Start Error] planned_trip_id=$tripId error=$e");
       }
       rethrow;
     } finally {
       isActionLoading = false;
       notifyListeners();
       if (kDebugMode) {
-        print("[StartTrip UI] loading=false");
+        logDebug("[StartTrip UI] loading=false");
       }
     }
   }
@@ -1583,8 +1584,8 @@ class ThisApplicationViewModel extends ChangeNotifier {
     isActionLoading = true;
     notifyListeners();
     if (kDebugMode) {
-      print("[EndTrip UI] loading=true");
-      print("[EndTrip API] calling api/planned-trips/start-stop mode=0");
+      logDebug("[EndTrip UI] loading=true");
+      logDebug("[EndTrip API] calling api/planned-trips/start-stop mode=0");
     }
 
     try {
@@ -1599,13 +1600,13 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
 
       if (kDebugMode) {
-        print("[EndTrip API Success] planned_trip_id=$tripId response=success");
-        print("[EndTrip UI] set status=completed");
+        logDebug("[EndTrip API Success] planned_trip_id=$tripId response=success");
+        logDebug("[EndTrip UI] set status=completed");
       }
 
       // Stop tracking location (Non-blocking)
       if (kDebugMode) {
-        print("[Tracking] stopping non-blocking");
+        logDebug("[Tracking] stopping non-blocking");
       }
       stopBackgroundTracking();
 
@@ -1617,14 +1618,14 @@ class ThisApplicationViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       if (kDebugMode) {
-        print("[Trip Action End Error] planned_trip_id=$tripId error=$e");
+        logDebug("[Trip Action End Error] planned_trip_id=$tripId error=$e");
       }
       return false;
     } finally {
       isActionLoading = false;
       notifyListeners();
       if (kDebugMode) {
-        print("[EndTrip UI] loading=false");
+        logDebug("[EndTrip UI] loading=false");
       }
     }
   }
@@ -1632,7 +1633,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
   void updateBusLocationEndpoint(int? tripId, double? lat, double? lng, double? speed) {
     if (apiToken == null || tripId == null || lat == null || lng == null || speed == null) return;
     if (kDebugMode) {
-      print("[Tracking Send Location] planned_trip_id=$tripId lat=$lat lng=$lng speed=$speed");
+      logDebug("[Tracking Send Location] planned_trip_id=$tripId lat=$lat lng=$lng speed=$speed");
     }
 
     // Coalesce to the LATEST position so connectivity outages never lose or replay stale locations
@@ -1654,7 +1655,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (_pendingUploadRetryTimer?.isActive ?? false) return;
     if (_uploadRetryAttempts >= _maxUploadRetryAttempts) {
       if (kDebugMode) {
-        print("[Tracking Upload] Max retry attempts reached; will flush on next GPS/connectivity/resume event.");
+        logDebug("[Tracking Upload] Max retry attempts reached; will flush on next GPS/connectivity/resume event.");
       }
       return;
     }
@@ -1666,7 +1667,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     _uploadRetryAttempts++;
 
     if (kDebugMode) {
-      print("[Tracking Upload] Scheduling pending location retry #$_uploadRetryAttempts in ${delaySeconds}s");
+      logDebug("[Tracking Upload] Scheduling pending location retry #$_uploadRetryAttempts in ${delaySeconds}s");
     }
 
     _pendingUploadRetryTimer = Timer(Duration(seconds: delaySeconds), () {
@@ -1706,7 +1707,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
       updateBusLocationResponse = resp;
       if (kDebugMode) {
-        print("[Tracking API Response] planned_trip_id=${pending.tripId} success=${resp.success} distanceToNextStop=${resp.distanceToNextStop} nextStop=${resp.nextStop?.name}");
+        logDebug("[Tracking API Response] planned_trip_id=${pending.tripId} success=${resp.success} distanceToNextStop=${resp.distanceToNextStop} nextStop=${resp.nextStop?.name}");
       }
       if (resp.nextStop != null) {
         if (previousReportedNextStop != null && previousReportedNextStop!.id != resp.nextStop!.id) {
@@ -1717,7 +1718,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       updateBusLocationLoadingState.setError(null);
     } catch (e) {
       if (kDebugMode) {
-        print("[Tracking Upload Error] planned_trip_id=${pending.tripId} error=$e");
+        logDebug("[Tracking Upload Error] planned_trip_id=${pending.tripId} error=$e");
       }
       final LocationUploadException? terminatedLocErr = e is LocationUploadException &&
               (e.code == 'TRIP_CANCELLED' ||
@@ -1789,7 +1790,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
               element.status == 'cancelled';
           
           if (isDeletedField) {
-            print("[Filtered Deleted Trip] id=${element.id} planned_date=${element.plannedDate} status=${element.status} deleted_at=${element.deletedAt} reason=API marked deleted/cancelled");
+            logDebug("[Filtered Deleted Trip] id=${element.id} planned_date=${element.plannedDate} status=${element.status} deleted_at=${element.deletedAt} reason=API marked deleted/cancelled");
           }
           return !isDeletedField;
         }).toList();
@@ -1827,7 +1828,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
           // No active running trip
         }
 
-        print("[Trips Refresh Check] apiReturnedCount=$apiReturnedCount afterDeletedFilterCount=$afterDeletedFilterCount visibleTripsCount=${myTrips.length} deletedTripsFilteredCount=$deletedTripsFilteredCount source=api/vm.myTrips containsDeletedTrips=${deletedTripsFilteredCount > 0}");
+        logDebug("[Trips Refresh Check] apiReturnedCount=$apiReturnedCount afterDeletedFilterCount=$afterDeletedFilterCount visibleTripsCount=${myTrips.length} deletedTripsFilteredCount=$deletedTripsFilteredCount source=api/vm.myTrips containsDeletedTrips=${deletedTripsFilteredCount > 0}");
 
         if (apiToken != null) {
           TripReadinessAlarmService().setApiService(
@@ -2211,7 +2212,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
           notifyListeners();
         }
         if (kDebugMode) {
-          print("Error quietly fetching planned trip details: $e");
+          logDebug("Error quietly fetching planned trip details: $e");
         }
         return null;
       }
@@ -2750,7 +2751,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       faqLoadingState.setError(1);
       faqLoadingState.error = "تعذر تحميل الأسئلة الشائعة، حاول مرة أخرى";
       if (kDebugMode) {
-        print("Error fetching faqs: $e");
+        logDebug("Error fetching faqs: $e");
       }
     } finally {
       faqLoadingState.setLoadingStatus(ScreenState.FINISH, this);
@@ -2783,7 +2784,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       towingServicesLoadingState.setError(1);
       towingServicesLoadingState.error = "تعذر تحميل الخدمات، حاول مرة أخرى";
       if (kDebugMode) {
-        print("Error fetching towing services: $e");
+        logDebug("Error fetching towing services: $e");
       }
     } finally {
       towingServicesLoadingState.setLoadingStatus(ScreenState.FINISH, this);
@@ -2810,7 +2811,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       repairCentersLoadingState.setError(1);
       repairCentersLoadingState.error = "تعذر تحميل الخدمات، حاول مرة أخرى";
       if (kDebugMode) {
-        print("Error fetching repair centers: $e");
+        logDebug("Error fetching repair centers: $e");
       }
     } finally {
       repairCentersLoadingState.setLoadingStatus(ScreenState.FINISH, this);
@@ -2842,7 +2843,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       complaintSuggestionsLoadingState.setError(1);
       complaintSuggestionsLoadingState.error = "تعذر تحميل المقترحات، حاول مرة أخرى";
       if (kDebugMode) {
-        print("Error fetching complaint suggestions: $e");
+        logDebug("Error fetching complaint suggestions: $e");
       }
     } finally {
       complaintSuggestionsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
@@ -2875,7 +2876,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       mySupportTicketsLoadingState.setError(1);
       mySupportTicketsLoadingState.error = "تعذر تحميل الطلبات، حاول مرة أخرى";
       if (kDebugMode) {
-        print("Error fetching support tickets: $e");
+        logDebug("Error fetching support tickets: $e");
       }
     } finally {
       mySupportTicketsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
@@ -2897,7 +2898,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     } catch (e) {
       submitTicketLoadingState.setError(1);
       if (kDebugMode) {
-        print("Error creating support ticket: $e");
+        logDebug("Error creating support ticket: $e");
       }
       return false;
     } finally {
@@ -2917,7 +2918,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     } catch (e) {
       supportTicketDetailsLoadingState.setError(1);
       if (kDebugMode) {
-        print("Error fetching support ticket details: $e");
+        logDebug("Error fetching support ticket details: $e");
       }
       return null;
     } finally {
@@ -3072,7 +3073,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     } catch (e) {
       emergencyReasonsLoadingState.setError(1);
       if (kDebugMode) {
-        print("Error fetching emergency reasons: $e");
+        logDebug("Error fetching emergency reasons: $e");
       }
       return [];
     } finally {
@@ -3100,7 +3101,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     } catch (e) {
       sendEmergencyRequestLoadingState.setError(1);
       if (kDebugMode) {
-        print("Error sending emergency end request: $e");
+        logDebug("Error sending emergency end request: $e");
       }
       rethrow;
     } finally {
@@ -3147,7 +3148,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     } catch (e) {
       documentReplacementLoadingState.setError(1);
       if (kDebugMode) {
-        print("Error sending document replacement request: $e");
+        logDebug("Error sending document replacement request: $e");
       }
       rethrow;
     } finally {

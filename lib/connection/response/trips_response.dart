@@ -1,3 +1,4 @@
+import 'package:ezbusdriver/utils/log.dart';
 import 'package:ezbusdriver/model/trip.dart';
 
 class TripsResponse {
@@ -36,7 +37,7 @@ class TripsResponse {
             
             final anyTimeFieldFound = item['start_time'] ?? item['planned_time'] ?? item['time'];
             
-            print("[Assigned Trip Diagnostic] id=$id | trip_id=$tripId | planned_date=$plannedDate | started_at=$startedAt | ended_at=$endedAt | bus_id=$busId | driver_id=$driverId | route_id=$routeId | route_keys=$routeKeys | planned_trip_detail_keys=$plannedTripDetailKeys | bus_keys=$busKeys | bus_license=$busLicense | effective_date=$effectiveDate | repeated_every_days=$repeatedEveryDays | arrival_time_at_first_stop=$arrivalTimeAtFirstStop | any_time_field_found=$anyTimeFieldFound");
+            logDebug("[Assigned Trip Diagnostic] id=$id | trip_id=$tripId | planned_date=$plannedDate | started_at=$startedAt | ended_at=$endedAt | bus_id=$busId | driver_id=$driverId | route_id=$routeId | route_keys=$routeKeys | planned_trip_detail_keys=$plannedTripDetailKeys | bus_keys=$busKeys | bus_license=$busLicense | effective_date=$effectiveDate | repeated_every_days=$repeatedEveryDays | arrival_time_at_first_stop=$arrivalTimeAtFirstStop | any_time_field_found=$anyTimeFieldFound");
           }
         }
         
@@ -63,10 +64,10 @@ class TripsResponse {
             licenseValue = firstItem['plate_number']?.toString();
           }
           
-          print("[Bus License Source] tripId=$id | busId=$busId | hasBus=$hasBus | licenseSource=$licenseSource | licenseValue=$licenseValue");
+          logDebug("[Bus License Source] tripId=$id | busId=$busId | hasBus=$hasBus | licenseSource=$licenseSource | licenseValue=$licenseValue");
         }
       } catch (e) {
-        print("[Assigned Trip Diagnostic Print Error] $e");
+        logDebug("[Assigned Trip Diagnostic Print Error] $e");
       }
     }
     return TripsResponse(
