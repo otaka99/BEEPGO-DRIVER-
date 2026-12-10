@@ -1689,7 +1689,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
     _pendingLocationUpdate = null;
     _isLocationUploadInFlight = true;
-    updateBusLocationLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    updateBusLocationLoadingState.loadState = ScreenState.LOADING;
 
     bool uploadSucceeded = false;
     try {
