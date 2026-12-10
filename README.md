@@ -117,9 +117,11 @@ fvm flutter analyze                    # expect 0 errors
 fvm flutter test                       # all tests must pass
 fvm flutter gen-l10n                   # after editing .arb files
 fvm flutter build apk --debug
-fvm flutter build apk --release        # needs android/key.properties
+fvm flutter build apk --release --obfuscate --split-debug-info=build/symbols   # needs android/key.properties
 cd ios && pod install --repo-update && cd .. && fvm flutter build ios --no-codesign   # macOS
 ```
+
+> **Debug symbols (`build/symbols/`):** Archive `build/symbols/` for each release build — these symbol files are required to de-obfuscate crash stack traces from production.
 
 ---
 
