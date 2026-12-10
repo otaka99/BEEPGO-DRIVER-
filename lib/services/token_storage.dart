@@ -51,9 +51,9 @@ class TokenStorage {
 
   Future<void> writeToken(String token) async {
     try {
+      await _secureStorage.write(key: tokenKey, value: token);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(installedFlagKey, true);
-      await _secureStorage.write(key: tokenKey, value: token);
       await prefs.remove(tokenKey);
     } catch (_) {
       // Swallow: token stays in memory for this session.

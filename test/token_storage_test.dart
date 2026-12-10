@@ -146,6 +146,18 @@ void main() {
       expect(prefs.getString(TokenStorage.tokenKey), equals('legacy-keep-me'));
     });
 
+    test('fresh install (flag absent) -> writeToken(\'t\') -> readToken() returns \'t\'',
+        () async {
+      final fake = _FakeSecureStorage();
+      final storage = TokenStorage(secureStorage: fake);
+
+      await storage.writeToken('t');
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(TokenStorage.installedFlagKey), isTrue);
+      expect(await storage.readToken(), equals('t'));
+    });
+
     test('writeToken stores in secure storage and removes prefs copy', () async {
       SharedPreferences.setMockInitialValues({'apiToken': 'old-prefs-tok'});
       final fake = _FakeSecureStorage();
