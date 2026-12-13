@@ -1045,5 +1045,39 @@ void main() {
         );
       },
     );
+    test(
+      '15. [Trial] Trip moved later after it was first seen (04:50 -> 16:50): no_response follows the NEW time, never the old one',
+      () async {
+        // First seen at 04:50 -> its old no_response cutoff would be 03:56
+        serverTripsPayload = [
+          _tripJson(id: 995, plannedDate: '2026-11-25', startTime: '04:50:00'),
+        ];
+        fakeNow = DateTime(2026, 11, 25, 2, 0, 0);
+        await vm.getDriverTripsEndpoint();
+        await vm.onAppResumed();
+
+        // Operations moves the trip to 16:50 before the old readiness time
+        serverTripsPayload = [
+          _tripJson(id: 995, plannedDate: '2026-11-25', startTime: '16:50:00'),
+        ];
+        await vm.getDriverTripsEndpoint();
+
+        // 04:00 is past the old cutoff (03:56) but hours before the new rings (15:50)
+        fakeNow = DateTime(2026, 11, 25, 4, 0, 0);
+        await vm.onAppResumed();
+        expect(
+          readinessApiCalls.where((c) => c['status'] == 'no_response'),
+          isEmpty,
+        );
+
+        // After the new rings (cutoff 15:56) it is reported once
+        fakeNow = DateTime(2026, 11, 25, 15, 57, 0);
+        await vm.onAppResumed();
+        expect(
+          readinessApiCalls.where((c) => c['status'] == 'no_response').length,
+          equals(1),
+        );
+      },
+    );
   });
 }
