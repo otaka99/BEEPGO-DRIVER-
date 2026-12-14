@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
+import 'package:ezbusdriver/services/app_cache_service.dart';
 import 'package:ezbusdriver/services/service_locator.dart';
 import 'package:ezbusdriver/utils/app_theme.dart';
 import 'package:ezbusdriver/view_models/this_application_view_model.dart';
@@ -38,11 +39,14 @@ class MoreScreen extends StatefulWidget {
 class MoreScreenState extends State<MoreScreen> {
   bool isLoading = true;
   ThisApplicationViewModel thisAppModel = serviceLocator<ThisApplicationViewModel>();
+  final AppCacheService _cacheService = AppCacheService();
+  int? _cacheSizeBytes;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshCacheSize();
       thisAppModel.isUserLoggedIn().then((_) {
         if (mounted) {
           setState(() {
@@ -51,6 +55,84 @@ class MoreScreenState extends State<MoreScreen> {
         }
       });
     });
+  }
+
+  Future<void> _refreshCacheSize() async {
+    final bytes = await _cacheService.sizeBytes();
+    if (mounted) {
+      setState(() {
+        _cacheSizeBytes = bytes;
+      });
+    }
+  }
+
+  Future<void> _confirmAndClearCache(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+          title: Text(
+            "مسح الملفات المؤقتة",
+            style: TextStyle(
+              color: AppTheme.beepgoDarkNavy,
+              fontSize: 16.sp,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Cairo',
+            ),
+          ),
+          content: Text(
+            "هيتم مسح الصور والملفات المؤقتة فقط. بياناتك ورحلاتك مش هتتأثر.",
+            style: TextStyle(
+              color: BgColors.muted,
+              fontSize: 14.sp,
+              fontFamily: 'Cairo',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text(
+                "إلغاء",
+                style: TextStyle(color: BgColors.muted, fontFamily: 'Cairo'),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text(
+                "مسح",
+                style: TextStyle(
+                  color: BgColors.navy,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final bytesBefore = await _cacheService.sizeBytes();
+    await _cacheService.clear();
+    final formatted = AppCacheService.formatBytes(bytesBefore);
+
+    if (!mounted) return;
+    await _refreshCacheSize();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          "تم مسح $formatted",
+          style: const TextStyle(fontFamily: 'Cairo'),
+        ),
+      ),
+    );
   }
 
   final ImagePicker _imagePicker = ImagePicker();
@@ -819,6 +901,26 @@ class MoreScreenState extends State<MoreScreen> {
               },
             ),
             const Divider(color: Color(0xFFE2E8F0), thickness: 1, height: 1),
+            Builder(
+              builder: (context) {
+                final hasRunningTrip = vm.myTrips.any(
+                  (t) => t.startedAt != null && t.endedAt == null,
+                );
+                final subtitle = hasRunningTrip
+                    ? "غير متاح أثناء الرحلة"
+                    : (_cacheSizeBytes != null
+                        ? AppCacheService.formatBytes(_cacheSizeBytes!)
+                        : null);
+                return _buildSettingRow(
+                  icon: Icons.cleaning_services_outlined,
+                  title: "مسح الملفات المؤقتة",
+                  subtitle: subtitle,
+                  enabled: !hasRunningTrip,
+                  onTap: () => _confirmAndClearCache(context),
+                );
+              },
+            ),
+            const Divider(color: Color(0xFFE2E8F0), thickness: 1, height: 1),
             _buildSettingRow(
               icon: Icons.help_outline,
               title: "المساعدة والدعم",
@@ -872,22 +974,36 @@ class MoreScreenState extends State<MoreScreen> {
   Widget _buildSettingRow({
     required IconData icon,
     required String title,
+    String? subtitle,
+    bool enabled = true,
     required VoidCallback onTap,
   }) {
+    final textColor = enabled ? AppTheme.beepgoDarkNavy : BgColors.muted2;
     return ListTile(
       contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 2.h),
-      leading: Icon(icon, color: AppTheme.beepgoDarkNavy),
+      enabled: enabled,
+      leading: Icon(icon, color: textColor),
       title: Text(
         title,
         style: TextStyle(
-          color: AppTheme.beepgoDarkNavy,
+          color: textColor,
           fontSize: 15.sp,
           fontWeight: FontWeight.w600,
           fontFamily: 'Cairo',
         ),
       ),
+      subtitle: subtitle != null
+          ? Text(
+              subtitle,
+              style: TextStyle(
+                color: BgColors.muted,
+                fontSize: 12.sp,
+                fontFamily: 'Cairo',
+              ),
+            )
+          : null,
       trailing: const BgListChevron(),
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
     );
   }
 
