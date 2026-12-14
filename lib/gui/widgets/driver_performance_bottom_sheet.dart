@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -72,7 +73,7 @@ class DriverPerformanceBottomSheet extends StatelessWidget {
                     child: CircleAvatar(
                       radius: 24.r,
                       backgroundImage: (vm.currentUser?.avatar != null && vm.currentUser!.avatar!.isNotEmpty
-                          ? NetworkImage("${Config.serverUrl}${vm.currentUser!.avatar!}")
+                          ? CachedNetworkImageProvider("${Config.serverUrl}${vm.currentUser!.avatar!}")
                           : const AssetImage("assets/images/avatar.png")) as ImageProvider,
                       backgroundColor: AppTheme.veryLightGrey,
                     ),

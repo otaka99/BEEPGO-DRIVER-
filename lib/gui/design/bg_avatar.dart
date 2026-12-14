@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'bg_tokens.dart';
 
@@ -52,14 +53,11 @@ class BgAvatar extends StatelessWidget {
         width: size,
         height: size,
         color: BgColors.navy,
-        child: Image.network(
-          url,
+        child: CachedNetworkImage(
+          imageUrl: url,
           fit: BoxFit.cover,
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return fallback();
-          },
-          errorBuilder: (_, __, ___) => fallback(),
+          placeholder: (_, __) => fallback(),
+          errorWidget: (_, __, ___) => fallback(),
         ),
       ),
     );

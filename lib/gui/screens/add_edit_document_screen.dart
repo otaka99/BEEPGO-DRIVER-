@@ -1,6 +1,7 @@
 import 'package:ezbusdriver/utils/log.dart';
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ezbusdriver/gui/design/bg_design.dart';
@@ -355,10 +356,10 @@ class AddEditDocumentScreenState extends State<AddEditDocumentScreen> {
                           PositionExpanded(
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(16),
-                              child: Image.network(
-                                widget.document!.documentRemoteFilePath!,
+                              child: CachedNetworkImage(
+                                imageUrl: widget.document!.documentRemoteFilePath!,
                                 fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) => const Center(
+                                errorWidget: (context, url, error) => const Center(
                                   child: Icon(Icons.broken_image, size: 48, color: Colors.grey),
                                 ),
                               ),

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -1028,7 +1029,7 @@ class StationPassengersWidget extends StatelessWidget {
                 radius: 18.r,
                 backgroundColor: AppTheme.beepgoDarkNavy.withValues(alpha: 0.08),
                 backgroundImage: (item.customer.avatarUrl != null && item.customer.avatarUrl!.isNotEmpty)
-                    ? NetworkImage(item.customer.avatarUrl!)
+                    ? CachedNetworkImageProvider(item.customer.avatarUrl!)
                     : null,
                 child: (item.customer.avatarUrl == null || item.customer.avatarUrl!.isEmpty)
                     ? Icon(Icons.person_rounded, size: 20.sp, color: AppTheme.beepgoDarkNavy)

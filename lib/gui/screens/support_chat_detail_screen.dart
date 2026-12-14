@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:ezbusdriver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -762,23 +763,20 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
       if (resolvedUrl.isEmpty) {
         return _buildImageErrorPlaceholder(isDriver);
       }
-      return Image.network(
-        resolvedUrl,
+      return CachedNetworkImage(
+        imageUrl: resolvedUrl,
         fit: fit,
-        headers: (authToken != null && authToken.isNotEmpty)
+        httpHeaders: (authToken != null && authToken.isNotEmpty)
             ? {'Authorization': 'Bearer $authToken'}
             : null,
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return Container(
-            width: 190.w,
-            height: 140.h,
-            alignment: Alignment.center,
-            color: isDriver ? Colors.white10 : const Color(0xFFF1F5F9),
-            child: const CircularProgressIndicator(strokeWidth: 2),
-          );
-        },
-        errorBuilder: (_, __, ___) => _buildImageErrorPlaceholder(isDriver),
+        placeholder: (context, url) => Container(
+          width: 190.w,
+          height: 140.h,
+          alignment: Alignment.center,
+          color: isDriver ? Colors.white10 : const Color(0xFFF1F5F9),
+          child: const CircularProgressIndicator(strokeWidth: 2),
+        ),
+        errorWidget: (_, __, ___) => _buildImageErrorPlaceholder(isDriver),
       );
     }
 
@@ -850,13 +848,13 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
                 maxScale: 4.0,
                 child: widget.attachmentImageBuilder != null
                     ? widget.attachmentImageBuilder!(ctx, att, resolvedUrl, authToken)
-                    : Image.network(
-                        resolvedUrl,
+                    : CachedNetworkImage(
+                        imageUrl: resolvedUrl,
                         fit: BoxFit.contain,
-                        headers: (authToken != null && authToken.isNotEmpty)
+                        httpHeaders: (authToken != null && authToken.isNotEmpty)
                             ? {'Authorization': 'Bearer $authToken'}
                             : null,
-                        errorBuilder: (_, __, ___) => _buildImageErrorPlaceholder(true),
+                        errorWidget: (_, __, ___) => _buildImageErrorPlaceholder(true),
                       ),
               ),
             ),
