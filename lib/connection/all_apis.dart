@@ -143,6 +143,8 @@ dynamic parseJsonResponse(http.Response resp) {
       msg = "الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.";
     } else if (resp.statusCode == 401) {
       msg = "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى.";
+    } else if (resp.statusCode == 429) {
+      msg = "طلبات كتير، استنى دقيقة وحاول تاني.";
     }
 
     throw ApiException(msg, code: code, statusCode: resp.statusCode, body: decoded);
