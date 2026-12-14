@@ -244,6 +244,7 @@ void main() {
               'is_cash': true,
               'amount_due': 0,
               'trip_price': 60,
+              'cash_collected_amount': 60,
               'cash_collected': true,
             },
             'actions': {'can_mark_boarded': false, 'can_mark_no_show': false, 'can_collect_cash': false},

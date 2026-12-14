@@ -273,7 +273,7 @@ String formatPaymentBadgeLabel(PaymentSemanticInfo payment) {
   final type = payment.type.toLowerCase();
   if (payment.isCash || type == 'cash') {
     if (payment.cashCollected) {
-      final paidAmt = payment.tripPrice > 0 ? payment.tripPrice : payment.amountDue;
+      final paidAmt = payment.cashCollectedAmount > 0 ? payment.cashCollectedAmount : payment.amountDue;
       if (paidAmt > 0) {
         return 'نقدي — تم التحصيل (${formatStationAmount(paidAmt, currency: payment.currency)})';
       }

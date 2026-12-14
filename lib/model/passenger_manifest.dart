@@ -392,6 +392,7 @@ class PaymentSemanticInfo {
   final bool isCash;
   final double amountDue;
   final double tripPrice;
+  final double cashCollectedAmount;
   final String currency;
   final bool cashCollected;
 
@@ -403,6 +404,7 @@ class PaymentSemanticInfo {
     required this.isCash,
     required this.amountDue,
     this.tripPrice = 0.0,
+    this.cashCollectedAmount = 0.0,
     this.currency = 'ج.م',
     required this.cashCollected,
   });
@@ -416,6 +418,7 @@ class PaymentSemanticInfo {
       isCash: false,
       amountDue: 0.0,
       tripPrice: 0.0,
+      cashCollectedAmount: 0.0,
       currency: 'ج.م',
       cashCollected: false,
     );
@@ -426,6 +429,10 @@ class PaymentSemanticInfo {
     final double amount = (numRaw is num) ? numRaw.toDouble() : double.tryParse(numRaw?.toString() ?? '0') ?? 0.0;
     final priceRaw = json['trip_price'];
     final double tripPrice = (priceRaw is num) ? priceRaw.toDouble() : double.tryParse(priceRaw?.toString() ?? '0') ?? amount;
+    final collectedRaw = json['cash_collected_amount'] ?? json['paid_price'] ?? json['amount_due'];
+    final double cashCollectedAmount = (collectedRaw is num)
+        ? collectedRaw.toDouble()
+        : double.tryParse(collectedRaw?.toString() ?? '0') ?? amount;
     final int? methodCode = json['method_code'] != null
         ? int.tryParse(json['method_code'].toString())
         : (json['payment_method'] != null ? int.tryParse(json['payment_method'].toString()) : null);
@@ -438,6 +445,7 @@ class PaymentSemanticInfo {
       isCash: json['is_cash'] == true,
       amountDue: amount,
       tripPrice: tripPrice,
+      cashCollectedAmount: cashCollectedAmount,
       currency: (json['currency']?.toString().trim().isNotEmpty ?? false)
           ? json['currency'].toString().trim()
           : 'ج.م',
