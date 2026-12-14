@@ -683,6 +683,14 @@ class StationPassengersWidget extends StatelessWidget {
                       fontFamily: 'Cairo',
                     ),
                   ),
+                if (item.isChild || item.infantCount > 0) ...[
+                  SizedBox(height: 4.h),
+                  Wrap(
+                    spacing: 6.w,
+                    runSpacing: 4.h,
+                    children: _buildRiderBadges(item.isChild, item.infantCount, isArabic),
+                  ),
+                ],
               ],
             ),
           ),
@@ -1090,6 +1098,7 @@ class StationPassengersWidget extends StatelessWidget {
                           ),
 
                         _buildPaymentBadge(item.payment, isArabic),
+                        ..._buildRiderBadges(item.isChild, item.infantCount, isArabic),
                       ],
                     ),
                   ],
@@ -1255,6 +1264,52 @@ class StationPassengersWidget extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Terms section 2 (children): a child (2-11) on this seat, and/or under-2s on the passenger's lap.
+  List<Widget> _buildRiderBadges(bool isChild, int infantCount, bool isArabic) {
+    Widget badge(IconData icon, String label, Color bg, Color fg) => Container(
+          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(6.r),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 12.sp, color: fg),
+              SizedBox(width: 3.w),
+              Text(
+                label,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return [
+      if (isChild)
+        badge(
+          Icons.child_care_rounded,
+          isArabic ? "طفل (2–11 سنة)" : "Child (2–11)",
+          const Color(0xFFF3E8FF),
+          const Color(0xFF7C3AED),
+        ),
+      if (infantCount > 0)
+        badge(
+          Icons.baby_changing_station_rounded,
+          isArabic
+              ? (infantCount == 1 ? "معه رضيع على الحجر" : "معه $infantCount رضّع على الحجر")
+              : (infantCount == 1 ? "Infant on lap" : "$infantCount infants on lap"),
+          const Color(0xFFFFEDD5),
+          const Color(0xFFC2410C),
+        ),
+    ];
   }
 
   Widget _buildPaymentBadge(PaymentSemanticInfo payment, bool isArabic) {
