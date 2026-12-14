@@ -11,7 +11,6 @@ import 'package:beepgo_driver/connection/all_apis.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../gui/languages/language_constants.dart';
-import '../utils/config.dart';
 
 enum ScreenState {
   LOADING,
@@ -112,70 +111,9 @@ showAlertLogoutDialog(BuildContext context, ThisApplicationViewModel thisApplica
   );
 }
 
-enum LocationServicesStatus{
-  disabled,
-  enabled,
-  denied,
-  deniedForever
-}
-
-Future<LocationServicesStatus> checkLocationService(BuildContext context) async {
-  LocationPermission permission;
-  bool serviceStatus = await Geolocator.isLocationServiceEnabled();
-  if (serviceStatus) {
-    permission = await Geolocator.checkPermission();
-
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        if (kDebugMode) {
-          print('Location permissions are denied');
-        }
-      } else if (permission == LocationPermission.deniedForever) {
-        if (kDebugMode) {
-          print("'Location permissions are permanently denied");
-        }
-      } else {
-        return LocationServicesStatus.enabled;
-      }
-      return LocationServicesStatus.denied;
-    } else {
-      return LocationServicesStatus.enabled;
-    }
-  } else {
-    //display dialog to turn on location
-    if (kDebugMode) {
-      print('Location services are disabled.');
-    }
-    if(context.mounted) {
-      showTurnOnLocationDialog(context);
-    }
-    return LocationServicesStatus.disabled;
-  }
-}
 Future<Position> getLocation() async {
   Position currentGPSLocation =
   await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
   return currentGPSLocation;
 }
 
-void showTurnOnLocationDialog(BuildContext context) {
-  showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Turn on location'),
-          content: const Text('Please turn on location to continue'),
-          actions: [
-            TextButton(
-              child: const Text('Ok'),
-              onPressed: () {
-                Navigator.of(context).pop();
-                //open location settings
-                Geolocator.openLocationSettings();
-              },
-            ),
-          ],
-        );
-      });
-}

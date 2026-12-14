@@ -253,9 +253,4 @@ class ServiceLocationManager {
     }
   }
 
-  /// Clear caches on pull-to-refresh or user action if explicitly required
-  void clearCache() {
-    _addressCache.clear();
-    _routeCache.clear();
-  }
 }

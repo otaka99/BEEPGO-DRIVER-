@@ -1,23 +1,12 @@
 
-import 'dart:io';
 import 'dart:math';
 import 'package:flutter/cupertino.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:share_extend/share_extend.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:beepgo_driver/model/trip.dart';
 import 'package:beepgo_driver/utils/time_utils.dart';
 
 
 class Tools {
-
-  static double getScreenWidth(BuildContext context) {
-    return MediaQuery
-        .of(context)
-        .size
-        .width;
-  }
 
   static double getScreenHeight(BuildContext context) {
     return MediaQuery
@@ -26,53 +15,7 @@ class Tools {
         .height;
   }
 
-  static double getActiveScreenHeight(BuildContext context) {
 
-    var padding = MediaQuery.of(context).padding;
-    double activeHeight = Tools.getScreenHeight(context) - padding.top - padding.bottom;
-
-    return activeHeight;
-  }
-
-
-
-  static String getFormattedDate(int dateTime) {
-    DateFormat newFormat = DateFormat("dd/MM/yy hh:mm");
-    return newFormat.format(DateTime.fromMillisecondsSinceEpoch(dateTime));
-  }
-
-  static String getFormattedDateOnly(int dateTime) {
-    DateFormat newFormat = DateFormat("dd MMM yy");
-    return newFormat.format(DateTime.fromMillisecondsSinceEpoch(dateTime));
-  }
-
-  static String getFormattedDateFull(int dateTime) {
-    DateFormat newFormat = DateFormat("dd MMM yyyy, hh:mm");
-    return newFormat.format(DateTime.fromMillisecondsSinceEpoch(dateTime));
-  }
-
-  static String getFormattedDateSimple(int dateTime) {
-    DateFormat newFormat = DateFormat("dd MMM yy hh:mm");
-    return newFormat.format(DateTime.fromMillisecondsSinceEpoch(dateTime));
-  }
-
-  static int getGridSpanCount(BuildContext context) {
-    double screenWidth = getScreenWidth(context);
-
-    double cellWidth = 150;
-    return (screenWidth / cellWidth).round();
-  }
-
-  static void methodShare(String filePath) async {
-    File testFile = File(filePath);
-    ShareExtend.share(testFile.path, "file");
-  }
-
-  static Future<bool> getDoNotShow() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    bool donotShow = (prefs.getBool('donotShow') ?? false);
-    return donotShow;
-  }
 
   static double calculateDistance(lat1, lon1, lat2, lon2){
     var p = 0.017453292519943295;
@@ -83,27 +26,10 @@ class Tools {
     return 12742 * asin(sqrt(a));
   }
 
-  static bool isNumeric(String? s) {
-    if (s == null) {
-      return false;
-    }
-    return double.tryParse(s) != null;
-  }
   
   static String formatDouble(double? n, {int fractionDigits=1}) {
     if(n == null) return "";
     return n.toStringAsFixed(n.truncateToDouble() == n ? 0 : fractionDigits);
-  }
-
-  static LatLngBounds createBounds(List<LatLng> positions) {
-    final southwestLat = positions.map((p) => p.latitude).reduce((value, element) => value < element ? value : element); // smallest
-    final southwestLon = positions.map((p) => p.longitude).reduce((value, element) => value < element ? value : element);
-    final northeastLat = positions.map((p) => p.latitude).reduce((value, element) => value > element ? value : element); // biggest
-    final northeastLon = positions.map((p) => p.longitude).reduce((value, element) => value > element ? value : element);
-    return LatLngBounds(
-        southwest: LatLng(southwestLat, southwestLon),
-        northeast: LatLng(northeastLat, northeastLon)
-    );
   }
 
   static DateTime? safeParseTripDateTime(String? dateStr, String? timeStr) {
@@ -137,26 +63,6 @@ class Tools {
     }
   }
 
-  static String formatTripDate(String? dateStr) {
-    final parsed = safeParseTripDateTime(dateStr, null);
-    if (parsed == null) {
-      return "--";
-    }
-    return DateFormat('yyyy-MM-dd').format(parsed);
-  }
-
-  static String formatTripDateTime(String? dateStr, String? timeStr) {
-    final parsed = safeParseTripDateTime(dateStr, timeStr);
-    if (parsed == null) {
-      return "--";
-    }
-    try {
-      return DateFormat('yyyy-MM-dd hh:mm a', 'ar').format(parsed);
-    } catch (_) {
-      return DateFormat('yyyy-MM-dd hh:mm a').format(parsed);
-    }
-  }
-
   static String formatTime(String? s) {
     if (s == null || s.isEmpty) return "";
     final parsed = safeParseTripDateTime(null, s);
@@ -168,11 +74,6 @@ class Tools {
     } catch (_) {
       return DateFormat('hh:mm a').format(parsed);
     }
-  }
-
-  static String formatPrice(dynamic thisApplicationViewModel, double price) {
-    String currency = (thisApplicationViewModel.settings != null ? thisApplicationViewModel.settings!.currencyCode! : "");
-    return "${price.toStringAsFixed(2)} $currency";
   }
 
   static String formatDurationArabic(int totalMinutes) {
@@ -241,10 +142,4 @@ class Tools {
     return d1.year == d2.year && d1.month == d2.month && d1.day == d2.day;
   }
 
-  static List<Trip> filterTripsForTab(List<Trip> trips, DateTime tabDate) {
-    return trips.where((trip) {
-      final tripDate = getTripLocalDate(trip);
-      return isSameLocalDate(tripDate, tabDate);
-    }).toList();
-  }
 }

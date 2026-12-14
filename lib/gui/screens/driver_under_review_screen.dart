@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../connection/utils.dart';
 import '../../services/service_locator.dart';
-import '../languages/language_constants.dart';
 import '../widgets/beepgo_auth_widgets.dart';
 
 class DriverUnderReviewScreen extends StatefulWidget {

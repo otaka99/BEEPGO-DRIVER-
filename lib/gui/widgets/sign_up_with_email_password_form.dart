@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:beepgo_driver/gui/widgets/sign_up_widget.dart';
 
 import '../../services/service_locator.dart';
-import '../../utils/app_theme.dart';
 import '../../view_models/this_application_view_model.dart';
 
 
@@ -18,7 +17,6 @@ class SignUpWithEmailPasswordForm extends StatefulWidget {
 class SignUpWithEmailPasswordFormState extends State<SignUpWithEmailPasswordForm> {
   String? email;
   String? password;
-  bool remember = false;
   bool isLoading = false;
   final List<String> errors = [];
 

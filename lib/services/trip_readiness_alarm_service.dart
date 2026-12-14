@@ -102,10 +102,6 @@ class TripReadinessAlarmService {
     _pendingLaunchResponse = response;
   }
 
-  void clearPendingLaunchResponse() {
-    _pendingLaunchResponse = null;
-  }
-
   /// R1: Process the stored cold-start notification response at most once.
   /// If the user is not logged in (or API token is not set), drops the response without executing it.
   Future<bool> consumeAndHandlePendingLaunchResponse({
@@ -147,20 +143,12 @@ class TripReadinessAlarmService {
     return id;
   }
 
-  void setNotificationsPlugin(FlutterLocalNotificationsPlugin plugin) {
-    _notificationsPlugin = plugin;
-  }
-
   void setApiService(AllApis apiService, String token, {int? driverId}) {
     _apiService = apiService;
     _authToken = token;
     if (driverId != null) {
       _currentDriverId = driverId;
     }
-  }
-
-  void setCurrentDriverId(int? driverId) {
-    _currentDriverId = driverId;
   }
 
   void clearAuth() {
@@ -553,12 +541,6 @@ class TripReadinessAlarmService {
   Future<bool> isReadinessSyncPending(int tripId) async {
     final state = await _loadTripReadinessState(tripId);
     return state?['sync_pending'] == true;
-  }
-
-  /// R3: Return a copy of the stored readiness state for a trip (used by tests & diagnostics).
-  Future<Map<String, dynamic>?> getTripReadinessState(int tripId) async {
-    final state = await _loadTripReadinessState(tripId);
-    return state != null ? Map<String, dynamic>.from(state) : null;
   }
 
   /// Schedule local alarms for a trip:

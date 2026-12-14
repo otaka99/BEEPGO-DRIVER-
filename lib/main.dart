@@ -362,22 +362,14 @@ class MyHomePage extends StatefulWidget {
 }
 
 class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
-  FirebaseMessaging? _messaging;
   ThisApplicationViewModel thisAppModel =
   serviceLocator<ThisApplicationViewModel>();
-  int notificationCounter = 1;
 
   final List<Widget> _children = [
     const HomeTab(),
     const WeeklyScheduleScreen(),
     const ServicesScreen(),
     const MoreScreen()
-  ];
-  final List<IconData> _tabIcons = [
-    Icons.account_tree_outlined,
-    Icons.credit_card,
-    Icons.notifications,
-    Icons.menu,
   ];
   PageController? _pageController;
 

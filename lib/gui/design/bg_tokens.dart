@@ -27,7 +27,6 @@ class BgSpacing {
   BgSpacing._();
 
   static const double screenH = 16.0;
-  static const double cardGap = 12.0;
   static const double cardPad = 14.0;
   static const double iconGap = 8.0;
 }

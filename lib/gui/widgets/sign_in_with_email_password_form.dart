@@ -7,7 +7,6 @@ import 'package:beepgo_driver/utils/auth_error_messages.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../connection/utils.dart';
-import '../../connection/all_apis.dart';
 import '../../main.dart';
 import '../../model/loading_state.dart';
 import '../../services/service_locator.dart';

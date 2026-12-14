@@ -12,13 +12,11 @@ import 'package:beepgo_driver/model/driver_data.dart';
 import 'package:beepgo_driver/model/driver_document.dart';
 import 'package:beepgo_driver/model/trip_history_item.dart';
 import 'package:beepgo_driver/model/driver_performance.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:beepgo_driver/utils/navigation_perf_metrics.dart';
 import 'package:beepgo_driver/utils/stop_progression_helper.dart';
 import 'package:beepgo_driver/connection/all_apis.dart';
@@ -32,7 +30,6 @@ import 'package:beepgo_driver/model/trip.dart';
 import 'package:beepgo_driver/model/user.dart';
 import 'package:beepgo_driver/model/emergency_reason.dart';
 import 'package:beepgo_driver/model/passenger_manifest.dart';
-import 'package:beepgo_driver/model/stop_skip_request.dart';
 import 'package:beepgo_driver/services/service_locator.dart';
 import 'package:beepgo_driver/services/trip_readiness_alarm_service.dart';
 import 'package:beepgo_driver/utils/app_theme.dart';
@@ -47,39 +44,14 @@ import '../model/driver_wallet_summary.dart';
 import '../model/driver_wallet_transaction_item.dart';
 import '../model/faq_item.dart';
 import '../model/stop.dart';
-import '../utils/config.dart';
 import '../model/driver_service_item.dart';
 import '../model/driver_complaint_suggestion_item.dart';
 import '../model/driver_support_ticket_item.dart';
-
-class MapData{
-  LatLng? _latLng;
-  String? _address;
-
-  LatLng? get currentLatLng => _latLng;
-  String? get currentAddress => _address;
-
-
-  set currentLatLng(LatLng? latLng) {
-    _latLng = latLng;
-  }
-
-  set currentAddress(String? address) {
-    _address = address;
-  }
-
-  void clear() {
-    _latLng = null;
-    _address = null;
-  }
-}
 
 class ThisApplicationViewModel extends ChangeNotifier {
   final AllApis _apiService;
   late String firebaseToken;
   bool isActionLoading = false;
-
-  MapData? mapData;
 
   // Phase 9: GPS Permission & Availability State
   bool isLocationServiceEnabled = true;
@@ -471,7 +443,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
   ////////////////////////////////////Airports/////////////////////////////////
 
-  GoogleMapController? mapController;
   /////////////////////////////////////////////Auth///////////////////////////
 
   Auth auth = serviceLocator<Auth>();
@@ -938,24 +909,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     return apiToken;
   }
 
-  ////////////////////////////////delete account///////////////////////////////
-  //requestDeleteAccount
-  LoadingState requestDeleteAccountLoadingState = LoadingState();
-  void requestDeleteAccountEndpoint() { // Requests to delete the account
-    if (apiToken == null) return;
-    callEndpoint(_apiService.requestDeleteAccount(apiToken!),
-        requestDeleteAccountLoadingState, this, (_) {
-          requestDeleteAccountLoadingState.setError(null);
-          Fluttertoast.showToast(
-              msg: 'Request sent successfully.',
-              toastLength: Toast.LENGTH_LONG,
-              gravity: ToastGravity.BOTTOM,
-              backgroundColor: AppTheme.normalGrey,
-              textColor: Colors.white);
-          signOut();
-        });
-  }
-
 
   /////////////////////////////////////////////Devices///////////////////////////
 
@@ -971,24 +924,19 @@ class ThisApplicationViewModel extends ChangeNotifier {
     walletPaymentsLoadingState.setLoadingStatus(ScreenState.LOADING, this);
     try {
       final resp = await _apiService.getDriverWalletPayments(apiToken!);
-      if (resp != null) {
-        driverWalletSummary = DriverWalletSummary.fromJson(resp);
-        
-        var list = resp['transactions'] as List?;
-        if (list != null) {
-          driverWalletTransactions = list
-              .map((p) => DriverWalletTransactionItem.fromJson(p))
-              .toList();
-        } else {
-          driverWalletTransactions = [];
-        }
-        
-        walletPaymentsLoadingState.setError(null);
-        walletPaymentsLoadingState.error = null;
+      driverWalletSummary = DriverWalletSummary.fromJson(resp);
+
+      var list = resp['transactions'] as List?;
+      if (list != null) {
+        driverWalletTransactions = list
+            .map((p) => DriverWalletTransactionItem.fromJson(p))
+            .toList();
       } else {
-        walletPaymentsLoadingState.setError(1);
-        walletPaymentsLoadingState.error = "تعذر تحميل بيانات المحفظة، حاول مرة أخرى";
+        driverWalletTransactions = [];
       }
+
+      walletPaymentsLoadingState.setError(null);
+      walletPaymentsLoadingState.error = null;
     } catch (e) {
       if (kDebugMode) {
         print("getDriverWalletPaymentsEndpoint error: $e");
@@ -1212,7 +1160,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   }
 
   LoadingState tripsLoadingState = LoadingState();
-  LoadingState tripSearchLoadingState = LoadingState();
 
   bool nextStopChanged = false;
   Stop? previousReportedNextStop;
@@ -2244,16 +2191,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     }
   }
 
-  Future<Map<String, dynamic>> checkLateStartRequestStatus(int plannedTripId) async {
-    if (apiToken == null) return {'success': false};
-    try {
-      final res = await _apiService.getLateStartRequestStatus(apiToken!, plannedTripId);
-      return res;
-    } catch (e) {
-      return {'success': false};
-    }
-  }
-
   Future<Map<String, dynamic>> confirmArrivalEndpoint(
     int plannedTripId,
     double lat,
@@ -2362,15 +2299,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     } finally {
       isActionLoading = false;
       notifyListeners();
-    }
-  }
-
-  Future<List<StopSkipRequest>> getSkipRequestsEndpoint(int plannedTripId) async {
-    if (apiToken == null) return [];
-    try {
-      return await _apiService.getSkipRequests(apiToken!, plannedTripId);
-    } catch (_) {
-      return [];
     }
   }
 
@@ -2549,8 +2477,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
       return false;
     }
   }
-  ///////////////////////Notifications//////////////////////////////////
-  MyNotification myNotifications = MyNotification();
 
   List<MyNotification> notificationsList = [];
 
@@ -2643,7 +2569,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   ///////////////////////Driver data//////////////////////////////////
 
   DriverData driverData = DriverData();
-  LoadingState driverDataLoadingState = LoadingState();
 
   //save driver data
   LoadingState saveDriverDataLoadingState = LoadingState();
@@ -2686,8 +2611,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
   /////////////////////////////UserPublicProfile///////////////////////////////
   ///////////////////////////////////////////////////////////////
-
-  int nameTextFieldMaxLength = 30;
 
   void saveEditDriverDocument(DriverDocument driverDocument, int? documentIndex) {
     driverData.documents ??= [];
@@ -3060,26 +2983,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   LoadingState sendEmergencyRequestLoadingState = LoadingState();
   List<EmergencyReason> emergencyReasons = [];
 
-  Future<List<EmergencyReason>> getEmergencyReasonsEndpoint() async {
-    if (apiToken == null) return [];
-    emergencyReasonsLoadingState.setError(null);
-    emergencyReasonsLoadingState.setLoadingStatus(ScreenState.LOADING, this);
-    try {
-      final res = await _apiService.getEmergencyReasons(apiToken!);
-      emergencyReasons = res;
-      emergencyReasonsLoadingState.setError(null);
-      return res;
-    } catch (e) {
-      emergencyReasonsLoadingState.setError(1);
-      if (kDebugMode) {
-        print("Error fetching emergency reasons: $e");
-      }
-      return [];
-    } finally {
-      emergencyReasonsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
-    }
-  }
-
   Future<Map<String, dynamic>?> sendEmergencyEndRequestEndpoint(
     int plannedTripId,
     String reason, {
@@ -3152,27 +3055,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
       rethrow;
     } finally {
       documentReplacementLoadingState.setLoadingStatus(ScreenState.FINISH, this);
-      notifyListeners();
-    }
-  }
-
-  LoadingState resubmitDocumentsLoadingState = LoadingState();
-  Future<Map<String, dynamic>> resubmitDocumentsEndpoint() async {
-    if (apiToken == null) throw Exception("unauthenticated");
-
-    resubmitDocumentsLoadingState.setError(null);
-    resubmitDocumentsLoadingState.setLoadingStatus(ScreenState.LOADING, this);
-
-    try {
-      final res = await _apiService.resubmitDocuments(apiToken!);
-      resubmitDocumentsLoadingState.setError(null);
-      await getDriverDataFromServer();
-      return res;
-    } catch (e) {
-      resubmitDocumentsLoadingState.setError(1);
-      rethrow;
-    } finally {
-      resubmitDocumentsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
       notifyListeners();
     }
   }
