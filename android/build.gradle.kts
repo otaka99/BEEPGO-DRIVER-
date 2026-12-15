@@ -31,13 +31,15 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Ensure all plugin subprojects compile against SDK 36 (required by transitive
+// plugins such as sqflite_android 2.4.2+3 which reference API 36 / BAKLAVA symbols).
 subprojects {
     if (project.name != "app") {
         afterEvaluate {
             val extension = project.extensions.findByName("android")
             if (extension != null) {
                 val android = extension as com.android.build.gradle.BaseExtension
-                android.compileSdkVersion(34)
+                android.compileSdkVersion(36)
                 android.defaultConfig {
                     targetSdk = 34
                 }
