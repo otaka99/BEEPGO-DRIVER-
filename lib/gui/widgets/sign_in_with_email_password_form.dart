@@ -286,6 +286,9 @@ class SignInWithEmailPasswordFormState extends State<SignInWithEmailPasswordForm
                         if (_formKey.currentState!.validate()) {
                           _formKey.currentState!.save();
                           KeyboardUtil.hideKeyboard(context);
+                          final pendingDeletionMsg =
+                              AppLocalizations.of(context)?.accountPendingDeletion ??
+                                  'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.';
                           setState(() {
                             isLoading = true;
                           });
@@ -341,8 +344,7 @@ class SignInWithEmailPasswordFormState extends State<SignInWithEmailPasswordForm
                                 errors.clear();
                                 final rawErr = thisAppModel.signInLoadingState!.error;
                                 final friendlyErr = rawErr == 'account_pending_deletion'
-                                    ? (AppLocalizations.of(context)?.accountPendingDeletion ??
-                                        'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.')
+                                    ? pendingDeletionMsg
                                     : authErrorToArabic(rawErr);
                                 addError(error: friendlyErr);
                               }
