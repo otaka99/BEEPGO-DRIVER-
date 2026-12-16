@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:beepgo_driver/gui/languages/l10n/app_localizations.dart';
 import 'package:beepgo_driver/gui/screens/forget_password_screen.dart';
 import 'package:beepgo_driver/utils/keyboard.dart';
 import 'package:beepgo_driver/utils/app_theme.dart';
@@ -338,7 +339,11 @@ class SignInWithEmailPasswordFormState extends State<SignInWithEmailPasswordForm
                             } else {
                               if (thisAppModel.signInLoadingState!.loadError == 1) {
                                 errors.clear();
-                                final friendlyErr = authErrorToArabic(thisAppModel.signInLoadingState!.error);
+                                final rawErr = thisAppModel.signInLoadingState!.error;
+                                final friendlyErr = rawErr == 'account_pending_deletion'
+                                    ? (AppLocalizations.of(context)?.accountPendingDeletion ??
+                                        'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.')
+                                    : authErrorToArabic(rawErr);
                                 addError(error: friendlyErr);
                               }
                             }

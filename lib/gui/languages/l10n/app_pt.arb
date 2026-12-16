@@ -2,7 +2,9 @@
   "myProfile": "Meu Perfil",
   "changeLanguage": "Mudar Idioma",
   "deleteAccount": "Excluir conta",
-  "deleteAccountWarning": "Sua conta e todos os dados associados serão excluídos permanentemente. Esta ação não pode ser desfeita.",
+  "deleteAccountWarning": "Sua conta será excluída permanentemente em até 3 dias. Você será desconectado agora e não poderá entrar novamente durante esse período.",
   "deleteAccountConfirm": "Excluir permanentemente",
-  "deleteAccountFailed": "Não foi possível excluir sua conta. Tente novamente."
+  "deleteAccountFailed": "Não foi possível excluir sua conta. Tente novamente.",
+  "deleteAccountSuccess": "Sua solicitação de exclusão foi enviada. Sua conta será excluída permanentemente em até 3 dias e você não poderá entrar durante esse período.",
+  "accountPendingDeletion": "This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days."
 }

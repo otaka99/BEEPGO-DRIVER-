@@ -771,7 +771,17 @@ class ThisApplicationViewModel extends ChangeNotifier {
       authResponse = await _apiService
           .loginViaToken(token, deviceData["model"], fcmToken)
           .catchError((e) async {
-        await onError(e, signInLoadingState!); return null;
+        if (e is ApiException && e.code == 'account_pending_deletion') {
+          try {
+            await auth.signOut();
+          } catch (_) {}
+          signInLoadingState?.setError(1);
+          signInLoadingState?.error = 'account_pending_deletion';
+          signInLoadingState?.setLoadingStatus(ScreenState.FINISH, this);
+          return null;
+        }
+        await onError(e, signInLoadingState!);
+        return null;
       });
       if (authResponse != null) {
         currentUser = authResponse.user;

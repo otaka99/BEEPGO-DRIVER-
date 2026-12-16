@@ -789,7 +789,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Tu cuenta y todos los datos asociados se eliminarán de forma permanente. Esta acción no se puede deshacer.';
+      'Tu cuenta se eliminará de forma permanente en un plazo de 3 días. Se cerrará tu sesión ahora y no podrás volver a iniciar sesión durante ese período.';
 
   @override
   String get deleteAccountConfirm => 'Eliminar permanentemente';
@@ -797,4 +797,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'No se pudo eliminar tu cuenta. Inténtalo de nuevo.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Se ha enviado la solicitud de eliminación. Tu cuenta se eliminará permanentemente en 3 días y no podrás iniciar sesión durante ese período.';
+
+  @override
+  String get accountPendingDeletion =>
+      'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.';
 }

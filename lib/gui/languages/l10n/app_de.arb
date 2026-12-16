@@ -84,7 +84,9 @@
   "lastActive": "Zuletzt aktiv ",
   "resetPassword": "Passwort zurücksetzen",
   "deleteAccount": "Konto löschen",
-  "deleteAccountWarning": "Ihr Konto und alle zugehörigen Daten werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+  "deleteAccountWarning": "Ihr Konto wird innerhalb von 3 Tagen dauerhaft gelöscht. Sie werden jetzt abgemeldet und können sich in diesem Zeitraum nicht erneut anmelden.",
   "deleteAccountConfirm": "Endgültig löschen",
-  "deleteAccountFailed": "Ihr Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut."
+  "deleteAccountFailed": "Ihr Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+  "deleteAccountSuccess": "Ihre Löschanfrage wurde gesendet. Ihr Konto wird innerhalb von 3 Tagen dauerhaft gelöscht und Sie können sich in diesem Zeitraum nicht anmelden.",
+  "accountPendingDeletion": "This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days."
 }

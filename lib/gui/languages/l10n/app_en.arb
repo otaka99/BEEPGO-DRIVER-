@@ -326,7 +326,9 @@
   "openSettings": "Open Settings",
   "locationRestored": "Location service restored",
   "deleteAccount": "Delete account",
-  "deleteAccountWarning": "Your account and all associated data will be permanently deleted. This action cannot be undone.",
+  "deleteAccountWarning": "Your account will be permanently deleted within 3 days. You will be signed out now and will not be able to sign in again during that period.",
   "deleteAccountConfirm": "Delete permanently",
-  "deleteAccountFailed": "Could not delete your account. Please try again."
+  "deleteAccountFailed": "Could not delete your account. Please try again.",
+  "deleteAccountSuccess": "Your account deletion request has been submitted. Your account will be permanently deleted within 3 days and you cannot sign in during that period.",
+  "accountPendingDeletion": "This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days."
 }

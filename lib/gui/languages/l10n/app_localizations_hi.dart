@@ -781,7 +781,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'आपका खाता और उससे जुड़ा सारा डेटा स्थायी रूप से हटा दिया जाएगा। इस क्रिया को पूर्ववत नहीं किया जा सकता।';
+      'आपका खाता 3 दिनों के भीतर स्थायी रूप से हटा दिया जाएगा। आपको अभी लॉग आउट कर दिया जाएगा और इस अवधि के दौरान आप फिर से साइन इन नहीं कर पाएंगे।';
 
   @override
   String get deleteAccountConfirm => 'स्थायी रूप से हटाएं';
@@ -789,4 +789,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'आपका खाता हटाया नहीं जा सका। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get deleteAccountSuccess =>
+      'आपका खाता हटाने का अनुरोध प्राप्त हो गया है। आपका खाता 3 दिनों के भीतर स्थायी रूप से हटा दिया जाएगा और इस अवधि में आप साइन इन नहीं कर पाएंगे।';
+
+  @override
+  String get accountPendingDeletion =>
+      'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.';
 }

@@ -84,7 +84,9 @@
   "lastActive": "Última Actividad ",
   "resetPassword": "Restablecer Contraseña",
   "deleteAccount": "Eliminar cuenta",
-  "deleteAccountWarning": "Tu cuenta y todos los datos asociados se eliminarán de forma permanente. Esta acción no se puede deshacer.",
+  "deleteAccountWarning": "Tu cuenta se eliminará de forma permanente en un plazo de 3 días. Se cerrará tu sesión ahora y no podrás volver a iniciar sesión durante ese período.",
   "deleteAccountConfirm": "Eliminar permanentemente",
-  "deleteAccountFailed": "No se pudo eliminar tu cuenta. Inténtalo de nuevo."
+  "deleteAccountFailed": "No se pudo eliminar tu cuenta. Inténtalo de nuevo.",
+  "deleteAccountSuccess": "Se ha enviado la solicitud de eliminación. Tu cuenta se eliminará permanentemente en 3 días y no podrás iniciar sesión durante ese período.",
+  "accountPendingDeletion": "This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days."
 }

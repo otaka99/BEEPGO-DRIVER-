@@ -790,7 +790,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Ihr Konto und alle zugehörigen Daten werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.';
+      'Ihr Konto wird innerhalb von 3 Tagen dauerhaft gelöscht. Sie werden jetzt abgemeldet und können sich in diesem Zeitraum nicht erneut anmelden.';
 
   @override
   String get deleteAccountConfirm => 'Endgültig löschen';
@@ -798,4 +798,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Ihr Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Ihre Löschanfrage wurde gesendet. Ihr Konto wird innerhalb von 3 Tagen dauerhaft gelöscht und Sie können sich in diesem Zeitraum nicht anmelden.';
+
+  @override
+  String get accountPendingDeletion =>
+      'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.';
 }

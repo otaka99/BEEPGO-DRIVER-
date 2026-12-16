@@ -774,11 +774,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'سيتم حذف حسابك وجميع بياناتك المرتبطة به نهائياً. لا يمكن التراجع عن هذا الإجراء.';
+      'سيتم حذف حسابك نهائياً خلال 3 أيام. سيتم تسجيل خروجك الآن ولن تتمكن من تسجيل الدخول مرة أخرى خلال هذه الفترة.';
 
   @override
   String get deleteAccountConfirm => 'حذف نهائياً';
 
   @override
   String get deleteAccountFailed => 'تعذّر حذف الحساب. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'تم استلام طلب حذف حسابك. سيتم حذفه نهائياً خلال 3 أيام ولن تتمكن من تسجيل الدخول خلال هذه الفترة.';
+
+  @override
+  String get accountPendingDeletion =>
+      'هذا الحساب قيد الحذف ولا يمكن تسجيل الدخول إليه. سيتم الحذف النهائي خلال 3 أيام.';
 }

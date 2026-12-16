@@ -790,7 +790,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Votre compte et toutes les données associées seront supprimés définitivement. Cette action est irréversible.';
+      'Votre compte sera supprimé définitivement sous 3 jours. Vous allez être déconnecté maintenant et ne pourrez pas vous reconnecter pendant cette période.';
 
   @override
   String get deleteAccountConfirm => 'Supprimer définitivement';
@@ -798,4 +798,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Impossible de supprimer votre compte. Veuillez réessayer.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Votre demande de suppression a été envoyée. Votre compte sera supprimé définitivement sous 3 jours et vous ne pourrez pas vous connecter pendant cette période.';
+
+  @override
+  String get accountPendingDeletion =>
+      'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.';
 }

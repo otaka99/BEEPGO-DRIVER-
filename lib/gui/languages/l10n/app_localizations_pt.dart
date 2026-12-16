@@ -781,7 +781,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Sua conta e todos os dados associados serão excluídos permanentemente. Esta ação não pode ser desfeita.';
+      'Sua conta será excluída permanentemente em até 3 dias. Você será desconectado agora e não poderá entrar novamente durante esse período.';
 
   @override
   String get deleteAccountConfirm => 'Excluir permanentemente';
@@ -789,4 +789,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Não foi possível excluir sua conta. Tente novamente.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Sua solicitação de exclusão foi enviada. Sua conta será excluída permanentemente em até 3 dias e você não poderá entrar durante esse período.';
+
+  @override
+  String get accountPendingDeletion =>
+      'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.';
 }

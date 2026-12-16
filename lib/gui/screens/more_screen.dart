@@ -1158,6 +1158,14 @@ class MoreScreenState extends State<MoreScreen> {
                         });
                         final ok = await vm.requestDeleteAccountEndpoint();
                         if (ok) {
+                          Fluttertoast.showToast(
+                            msg: loc?.deleteAccountSuccess ??
+                                'Your account deletion request has been submitted. Your account will be permanently deleted within 3 days and you cannot sign in during that period.',
+                            toastLength: Toast.LENGTH_LONG,
+                            gravity: ToastGravity.BOTTOM,
+                            backgroundColor: BgColors.navy,
+                            textColor: Colors.white,
+                          );
                           if (dialogContext.mounted) {
                             Navigator.of(dialogContext).pop();
                           }

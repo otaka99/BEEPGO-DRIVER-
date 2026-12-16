@@ -1601,7 +1601,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountWarning.
   ///
   /// In en, this message translates to:
-  /// **'Your account and all associated data will be permanently deleted. This action cannot be undone.'**
+  /// **'Your account will be permanently deleted within 3 days. You will be signed out now and will not be able to sign in again during that period.'**
   String get deleteAccountWarning;
 
   /// No description provided for @deleteAccountConfirm.
@@ -1615,6 +1615,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not delete your account. Please try again.'**
   String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account deletion request has been submitted. Your account will be permanently deleted within 3 days and you cannot sign in during that period.'**
+  String get deleteAccountSuccess;
+
+  /// No description provided for @accountPendingDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.'**
+  String get accountPendingDeletion;
 }
 
 class _AppLocalizationsDelegate

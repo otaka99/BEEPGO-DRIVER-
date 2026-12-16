@@ -781,7 +781,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Your account and all associated data will be permanently deleted. This action cannot be undone.';
+      'Your account will be permanently deleted within 3 days. You will be signed out now and will not be able to sign in again during that period.';
 
   @override
   String get deleteAccountConfirm => 'Delete permanently';
@@ -789,4 +789,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Could not delete your account. Please try again.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Your account deletion request has been submitted. Your account will be permanently deleted within 3 days and you cannot sign in during that period.';
+
+  @override
+  String get accountPendingDeletion =>
+      'This account is scheduled for deletion and cannot sign in. Permanent deletion completes within 3 days.';
 }
