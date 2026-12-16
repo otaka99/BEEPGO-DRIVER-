@@ -8,7 +8,7 @@ class Config {
   static String googleApikey = "AIzaSyCUTTM-LgpTOJcX9hcDzfC-Bkwg8bseGcY";
   static String systemName = "BeepGo Driver";
   static String systemVersion = "1.0.0";
-  static String systemCompany = "CreativeApps";
+  static String systemCompany = "BeepGo";
   static String developerInfo = "Developed by $systemCompany";
 
   static String shareText = "Let's go anywhere with our smart bus system $systemName! It's simple, easy and secure app.";
