@@ -54,3 +54,7 @@ android/key.properties
 
 # FVM
 .fvm/
+
+# iOS secrets (never commit)
+ios/Runner/GoogleService-Info.plist
+ios/Flutter/Secrets.xcconfig
