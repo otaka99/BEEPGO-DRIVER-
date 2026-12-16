@@ -2,10 +2,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
-import 'package:ezbusdriver/utils/station_workflow_helper.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
-import 'package:ezbusdriver/model/passenger_manifest.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
+import 'package:beepgo_driver/utils/station_workflow_helper.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/model/passenger_manifest.dart';
 import '../languages/l10n/app_localizations.dart';
 import 'no_show_bottom_sheet.dart';
 

@@ -1,6 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:ezbusdriver/gui/design/bg_design.dart';
+import 'package:beepgo_driver/gui/design/bg_design.dart';
 
 class DriverTodaySummary extends StatelessWidget {
   final int todayTripsCount;

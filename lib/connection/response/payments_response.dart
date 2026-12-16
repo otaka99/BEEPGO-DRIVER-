@@ -1,5 +1,5 @@
 
-import 'package:ezbusdriver/model/payment_info.dart';
+import 'package:beepgo_driver/model/payment_info.dart';
 
 class PaymentsResponse {
   List<PaymentInfo>? items = [];

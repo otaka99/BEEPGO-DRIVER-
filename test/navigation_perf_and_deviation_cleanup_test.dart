@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ezbusdriver/model/stop.dart';
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/model/trip_details.dart';
-import 'package:ezbusdriver/model/trip_lifecycle.dart';
-import 'package:ezbusdriver/utils/camera_follow_coordinator.dart';
-import 'package:ezbusdriver/utils/navigation_perf_metrics.dart';
-import 'package:ezbusdriver/utils/stop_progression_helper.dart';
+import 'package:beepgo_driver/model/stop.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/model/trip_details.dart';
+import 'package:beepgo_driver/model/trip_lifecycle.dart';
+import 'package:beepgo_driver/utils/camera_follow_coordinator.dart';
+import 'package:beepgo_driver/utils/navigation_perf_metrics.dart';
+import 'package:beepgo_driver/utils/stop_progression_helper.dart';
 
 Stop _stop(int id, String name, double lat, double lng) {
   return Stop(

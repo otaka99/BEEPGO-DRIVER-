@@ -1,9 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/gui/screens/forget_password_screen.dart';
-import 'package:ezbusdriver/utils/keyboard.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
-import 'package:ezbusdriver/utils/auth_error_messages.dart';
+import 'package:beepgo_driver/gui/screens/forget_password_screen.dart';
+import 'package:beepgo_driver/utils/keyboard.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
+import 'package:beepgo_driver/utils/auth_error_messages.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../connection/utils.dart';

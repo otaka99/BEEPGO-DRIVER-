@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/gui/design/bg_design.dart';
+import 'package:beepgo_driver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/app_theme.dart';
 import '../languages/l10n/app_localizations.dart';

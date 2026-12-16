@@ -1,11 +1,11 @@
-import 'package:ezbusdriver/gui/widgets/skip_stop_bottom_sheet.dart';
-import 'package:ezbusdriver/model/stop.dart';
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/model/trip_details.dart';
-import 'package:ezbusdriver/model/trip_lifecycle.dart';
-import 'package:ezbusdriver/utils/navigation_perf_metrics.dart';
-import 'package:ezbusdriver/utils/stop_progression_helper.dart';
-import 'package:ezbusdriver/utils/stop_skip_helper.dart';
+import 'package:beepgo_driver/gui/widgets/skip_stop_bottom_sheet.dart';
+import 'package:beepgo_driver/model/stop.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/model/trip_details.dart';
+import 'package:beepgo_driver/model/trip_lifecycle.dart';
+import 'package:beepgo_driver/utils/navigation_perf_metrics.dart';
+import 'package:beepgo_driver/utils/stop_progression_helper.dart';
+import 'package:beepgo_driver/utils/stop_skip_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

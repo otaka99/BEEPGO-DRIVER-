@@ -1,4 +1,4 @@
-import 'package:ezbusdriver/utils/log.dart';
+import 'package:beepgo_driver/utils/log.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';

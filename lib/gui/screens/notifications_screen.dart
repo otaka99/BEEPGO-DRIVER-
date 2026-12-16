@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:ezbusdriver/gui/design/bg_design.dart';
-import 'package:ezbusdriver/model/my_notification.dart';
-import 'package:ezbusdriver/utils/notification_time.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/gui/design/bg_design.dart';
+import 'package:beepgo_driver/model/my_notification.dart';
+import 'package:beepgo_driver/utils/notification_time.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});

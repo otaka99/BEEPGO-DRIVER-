@@ -1,4 +1,4 @@
-import 'package:ezbusdriver/model/route_info.dart';
+import 'package:beepgo_driver/model/route_info.dart';
 
 class Stop{
    int? id;

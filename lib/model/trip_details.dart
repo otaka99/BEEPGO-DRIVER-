@@ -1,5 +1,5 @@
-import 'package:ezbusdriver/model/stop.dart';
-import 'package:ezbusdriver/model/stop_skip_request.dart';
+import 'package:beepgo_driver/model/stop.dart';
+import 'package:beepgo_driver/model/stop_skip_request.dart';
 
 class TripDetails {
   int? id;

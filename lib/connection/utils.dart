@@ -1,14 +1,14 @@
-import 'package:ezbusdriver/utils/log.dart';
+import 'package:beepgo_driver/utils/log.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/main.dart';
-import 'package:ezbusdriver/model/loading_state.dart';
-import 'package:ezbusdriver/utils/network_check.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
-import 'package:ezbusdriver/connection/all_apis.dart';
+import 'package:beepgo_driver/main.dart';
+import 'package:beepgo_driver/model/loading_state.dart';
+import 'package:beepgo_driver/utils/network_check.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/connection/all_apis.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../gui/languages/language_constants.dart';

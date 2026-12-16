@@ -1,4 +1,4 @@
-import 'package:ezbusdriver/model/stop_skip_request.dart';
+import 'package:beepgo_driver/model/stop_skip_request.dart';
 import 'package:flutter/material.dart';
 
 /// Persistent D-02R banner shown while a stop skip request is pending Operations approval.

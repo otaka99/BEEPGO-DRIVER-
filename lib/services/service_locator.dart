@@ -1,8 +1,8 @@
 import 'package:get_it/get_it.dart';
-import 'package:ezbusdriver/connection/all_apis.dart';
-import 'package:ezbusdriver/services/token_storage.dart';
-import 'package:ezbusdriver/utils/auth.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/connection/all_apis.dart';
+import 'package:beepgo_driver/services/token_storage.dart';
+import 'package:beepgo_driver/utils/auth.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 
 // Using GetIt is a convenient way to provide services and view models
 // anywhere we need them in the app.

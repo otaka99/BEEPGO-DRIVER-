@@ -1,4 +1,4 @@
-import 'package:ezbusdriver/model/my_notification.dart';
+import 'package:beepgo_driver/model/my_notification.dart';
 
 class NotificationsResponse {
   List<MyNotification>? items = [];

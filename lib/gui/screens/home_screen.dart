@@ -1,13 +1,13 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
-import 'package:ezbusdriver/services/service_locator.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
+import 'package:beepgo_driver/services/service_locator.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
 import '../design/bg_design.dart';
-import 'package:ezbusdriver/utils/tools.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
-import 'package:ezbusdriver/model/trip.dart';
+import 'package:beepgo_driver/utils/tools.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/model/trip.dart';
 import '../widgets/beepgo_header.dart';
 import '../widgets/working_status_sheet.dart';
 import '../widgets/location_gps_warning_card.dart';

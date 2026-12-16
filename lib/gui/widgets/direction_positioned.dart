@@ -1,4 +1,4 @@
-import 'package:ezbusdriver/main.dart';
+import 'package:beepgo_driver/main.dart';
 import 'package:flutter/material.dart';
 
 class DirectionPositioned extends StatelessWidget {

@@ -1,6 +1,6 @@
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

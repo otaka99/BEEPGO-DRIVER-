@@ -2,8 +2,6 @@
 
 Flutter app (Android / iOS, Arabic RTL) for BeepGo bus drivers: trips, stations, passengers, live location, wallet, documents and support.
 
-> Internal package name is still **`ezbusdriver`** (legacy template). Don't rename it: every `package:ezbusdriver/...` import depends on it.
-
 ---
 
 ## Quick start
@@ -97,7 +95,7 @@ docs/                        UI spec (ui-proposal.html)
 
 ## Conventions
 
-**UI:** build new screens with `package:ezbusdriver/gui/design/bg_design.dart`:
+**UI:** build new screens with `package:beepgo_driver/gui/design/bg_design.dart`:
 - Layout: `BgAppBar`, `BgBackButton`, `BgCard`, `BgInfoBanner`, `BgAvatar`, `BgStatusIndicator`, `BgIconButton`
 - Buttons: `BgPrimaryButton`, `BgSecondaryButton`, `BgAccentButton`
 - Colors and text: `BgColors`, `BgText`. No hex colors in screens

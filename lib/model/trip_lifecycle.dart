@@ -1,4 +1,4 @@
-import 'package:ezbusdriver/model/stop_skip_request.dart';
+import 'package:beepgo_driver/model/stop_skip_request.dart';
 
 class TripLifecycle {
   final String? scheduledStartTime;

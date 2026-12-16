@@ -1,10 +1,10 @@
-import 'package:ezbusdriver/model/route_info.dart';
-import 'package:ezbusdriver/model/trip_details.dart';
-import 'package:ezbusdriver/model/passenger_by_stop.dart';
-import 'package:ezbusdriver/model/trip_emergency_request.dart';
-import 'package:ezbusdriver/model/official_route.dart';
+import 'package:beepgo_driver/model/route_info.dart';
+import 'package:beepgo_driver/model/trip_details.dart';
+import 'package:beepgo_driver/model/passenger_by_stop.dart';
+import 'package:beepgo_driver/model/trip_emergency_request.dart';
+import 'package:beepgo_driver/model/official_route.dart';
 
-import 'package:ezbusdriver/model/trip_lifecycle.dart';
+import 'package:beepgo_driver/model/trip_lifecycle.dart';
 
 class Trip {
   Trip({

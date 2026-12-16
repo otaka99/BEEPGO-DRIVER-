@@ -6,8 +6,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:share_extend/share_extend.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/utils/time_utils.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/utils/time_utils.dart';
 
 
 class Tools {

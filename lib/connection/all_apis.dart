@@ -2,17 +2,17 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:ezbusdriver/connection/response/update_bus_location_response.dart';
+import 'package:beepgo_driver/connection/response/update_bus_location_response.dart';
 import 'package:http/http.dart';
 import 'package:http/http.dart' as http;
-import 'package:ezbusdriver/connection/response/notifications_response.dart';
-import 'package:ezbusdriver/connection/response/auth_response.dart';
-import 'package:ezbusdriver/connection/response/trips_response.dart';
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/model/user.dart';
-import 'package:ezbusdriver/model/emergency_reason.dart';
-import 'package:ezbusdriver/model/passenger_manifest.dart';
-import 'package:ezbusdriver/model/stop_skip_request.dart';
+import 'package:beepgo_driver/connection/response/notifications_response.dart';
+import 'package:beepgo_driver/connection/response/auth_response.dart';
+import 'package:beepgo_driver/connection/response/trips_response.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/model/user.dart';
+import 'package:beepgo_driver/model/emergency_reason.dart';
+import 'package:beepgo_driver/model/passenger_manifest.dart';
+import 'package:beepgo_driver/model/stop_skip_request.dart';
 
 import '../model/driver_data.dart';
 import '../model/driver_performance.dart';

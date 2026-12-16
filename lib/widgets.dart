@@ -1,18 +1,18 @@
-import 'package:ezbusdriver/utils/config.dart';
+import 'package:beepgo_driver/utils/config.dart';
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/model/loading_state.dart';
-import 'package:ezbusdriver/services/service_locator.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
-import 'package:ezbusdriver/utils/size_config.dart';
-import 'package:ezbusdriver/utils/tools.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/model/loading_state.dart';
+import 'package:beepgo_driver/services/service_locator.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
+import 'package:beepgo_driver/utils/size_config.dart';
+import 'package:beepgo_driver/utils/tools.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'connection/utils.dart';
 import 'gui/languages/language_constants.dart';
 import 'gui/screens/sign_in_screen.dart';
 import 'gui/widgets/custom_surfix_icon.dart';
-import 'package:ezbusdriver/gui/widgets/direction_positioned.dart';
+import 'package:beepgo_driver/gui/widgets/direction_positioned.dart';
 
 import 'model/push_notification.dart';
 

@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:ezbusdriver/connection/all_apis.dart';
-import 'package:ezbusdriver/services/service_locator.dart';
-import 'package:ezbusdriver/utils/auth.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/connection/all_apis.dart';
+import 'package:beepgo_driver/services/service_locator.dart';
+import 'package:beepgo_driver/utils/auth.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 
 class _FakeAuth implements Auth {
   @override

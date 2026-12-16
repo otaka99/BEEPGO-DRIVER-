@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/gui/widgets/sign_up_widget.dart';
+import 'package:beepgo_driver/gui/widgets/sign_up_widget.dart';
 
 import '../../services/service_locator.dart';
 import '../../utils/app_theme.dart';

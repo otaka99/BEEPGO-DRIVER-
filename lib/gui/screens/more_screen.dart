@@ -1,17 +1,17 @@
-import 'package:ezbusdriver/utils/log.dart';
+import 'package:beepgo_driver/utils/log.dart';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/gui/design/bg_design.dart';
+import 'package:beepgo_driver/gui/design/bg_design.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
-import 'package:ezbusdriver/services/app_cache_service.dart';
-import 'package:ezbusdriver/services/service_locator.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/services/app_cache_service.dart';
+import 'package:beepgo_driver/services/service_locator.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import '../../connection/utils.dart';
 import 'wallet_screen.dart';
 import 'terms_conditions_screen.dart';

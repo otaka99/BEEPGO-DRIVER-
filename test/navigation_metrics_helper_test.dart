@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ezbusdriver/utils/navigation_metrics_helper.dart';
+import 'package:beepgo_driver/utils/navigation_metrics_helper.dart';
 
 void main() {
   group('D-04 Distance to stop formatting and arrival radius', () {

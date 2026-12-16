@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ezbusdriver/model/driver_document.dart';
+import 'package:beepgo_driver/model/driver_document.dart';
 
 void main() {
   group('FP-1 Document Upload Integrity & Validation Tests', () {

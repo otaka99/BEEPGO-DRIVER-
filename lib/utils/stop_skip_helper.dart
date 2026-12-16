@@ -1,4 +1,4 @@
-import 'package:ezbusdriver/model/trip_details.dart';
+import 'package:beepgo_driver/model/trip_details.dart';
 
 class StopSkipReasonOption {
   final String code;

@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/utils/time_utils.dart';
-import 'package:ezbusdriver/utils/trip_start_button_resolver.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/utils/time_utils.dart';
+import 'package:beepgo_driver/utils/trip_start_button_resolver.dart';
 
 enum TripActionType {
   startMoving,

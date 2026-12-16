@@ -1,6 +1,6 @@
-import 'package:ezbusdriver/gui/widgets/animated_back_button.dart';
+import 'package:beepgo_driver/gui/widgets/animated_back_button.dart';
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
 
 AppBar buildAppBar(BuildContext context, String title, {Widget? left, Widget? right}) {
   return AppBar(

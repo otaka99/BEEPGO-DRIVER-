@@ -1,6 +1,6 @@
 
-import 'package:ezbusdriver/model/stop.dart';
-import 'package:ezbusdriver/model/trip.dart';
+import 'package:beepgo_driver/model/stop.dart';
+import 'package:beepgo_driver/model/trip.dart';
 
 class Reservation{
 

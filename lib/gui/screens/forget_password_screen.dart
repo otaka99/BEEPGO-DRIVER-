@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/gui/design/bg_design.dart';
-import 'package:ezbusdriver/services/service_locator.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
-import 'package:ezbusdriver/utils/auth_error_messages.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/gui/design/bg_design.dart';
+import 'package:beepgo_driver/services/service_locator.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
+import 'package:beepgo_driver/utils/auth_error_messages.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 

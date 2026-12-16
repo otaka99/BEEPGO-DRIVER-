@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/utils/size_config.dart';
+import 'package:beepgo_driver/utils/size_config.dart';
 
 class CustomSuffixIcon extends StatelessWidget {
   const CustomSuffixIcon({

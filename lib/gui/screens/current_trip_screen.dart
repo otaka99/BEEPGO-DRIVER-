@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
-import 'package:ezbusdriver/services/service_locator.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/connection/all_apis.dart';
-import 'package:ezbusdriver/model/emergency_reason.dart';
+import 'package:beepgo_driver/services/service_locator.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/connection/all_apis.dart';
+import 'package:beepgo_driver/model/emergency_reason.dart';
 import '../languages/l10n/app_localizations.dart';
 import '../widgets/beepgo_internal_navigation_widget.dart';
 import '../widgets/station_passengers_widget.dart';

@@ -1,5 +1,5 @@
-import 'package:ezbusdriver/utils/log.dart';
-import 'package:ezbusdriver/model/trip.dart';
+import 'package:beepgo_driver/utils/log.dart';
+import 'package:beepgo_driver/model/trip.dart';
 
 class TripsResponse {
   List<Trip>? items = [];

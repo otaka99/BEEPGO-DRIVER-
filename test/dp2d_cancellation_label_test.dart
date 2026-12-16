@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ezbusdriver/model/trip_history_item.dart';
+import 'package:beepgo_driver/model/trip_history_item.dart';
 
 void main() {
   group('TripHistoryItem - DP-2D Cancellation Cause Labels (F-5)', () {

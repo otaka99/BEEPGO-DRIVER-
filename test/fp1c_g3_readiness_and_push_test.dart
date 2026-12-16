@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:ezbusdriver/connection/all_apis.dart';
-import 'package:ezbusdriver/gui/screens/my_data_screen.dart';
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/model/user.dart';
-import 'package:ezbusdriver/services/service_locator.dart';
-import 'package:ezbusdriver/services/trip_readiness_alarm_service.dart';
-import 'package:ezbusdriver/utils/auth.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/connection/all_apis.dart';
+import 'package:beepgo_driver/gui/screens/my_data_screen.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/model/user.dart';
+import 'package:beepgo_driver/services/service_locator.dart';
+import 'package:beepgo_driver/services/trip_readiness_alarm_service.dart';
+import 'package:beepgo_driver/utils/auth.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

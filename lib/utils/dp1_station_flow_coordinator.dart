@@ -1,7 +1,7 @@
-import 'package:ezbusdriver/model/stop_skip_request.dart';
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/model/trip_lifecycle.dart';
-import 'package:ezbusdriver/utils/stop_progression_helper.dart';
+import 'package:beepgo_driver/model/stop_skip_request.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/model/trip_lifecycle.dart';
+import 'package:beepgo_driver/utils/stop_progression_helper.dart';
 
 enum ConfirmArrivalOutcome {
   ignoredInFlight,

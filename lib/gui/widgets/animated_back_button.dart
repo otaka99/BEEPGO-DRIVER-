@@ -1,4 +1,4 @@
-import 'package:ezbusdriver/gui/design/bg_design.dart';
+import 'package:beepgo_driver/gui/design/bg_design.dart';
 import 'package:flutter/material.dart';
 
 class AnimatedBackButton extends StatelessWidget {

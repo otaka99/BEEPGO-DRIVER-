@@ -1,8 +1,8 @@
-import 'package:ezbusdriver/model/driver_data.dart';
-import 'package:ezbusdriver/model/my_notification.dart';
-import 'package:ezbusdriver/model/setting.dart';
-import 'package:ezbusdriver/model/user.dart';
-import 'package:ezbusdriver/model/rejected_document.dart';
+import 'package:beepgo_driver/model/driver_data.dart';
+import 'package:beepgo_driver/model/my_notification.dart';
+import 'package:beepgo_driver/model/setting.dart';
+import 'package:beepgo_driver/model/user.dart';
+import 'package:beepgo_driver/model/rejected_document.dart';
 
 class AuthResponse {
   DbUser? user;

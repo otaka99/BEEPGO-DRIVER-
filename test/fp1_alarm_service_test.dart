@@ -1,7 +1,7 @@
-import 'package:ezbusdriver/model/stop.dart';
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/model/trip_details.dart';
-import 'package:ezbusdriver/services/trip_readiness_alarm_service.dart';
+import 'package:beepgo_driver/model/stop.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/model/trip_details.dart';
+import 'package:beepgo_driver/services/trip_readiness_alarm_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

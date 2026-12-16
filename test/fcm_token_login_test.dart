@@ -1,10 +1,10 @@
-import 'package:ezbusdriver/connection/all_apis.dart';
-import 'package:ezbusdriver/connection/response/auth_response.dart';
-import 'package:ezbusdriver/model/loading_state.dart';
-import 'package:ezbusdriver/model/user.dart';
-import 'package:ezbusdriver/services/service_locator.dart';
-import 'package:ezbusdriver/utils/auth.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/connection/all_apis.dart';
+import 'package:beepgo_driver/connection/response/auth_response.dart';
+import 'package:beepgo_driver/model/loading_state.dart';
+import 'package:beepgo_driver/model/user.dart';
+import 'package:beepgo_driver/services/service_locator.dart';
+import 'package:beepgo_driver/utils/auth.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

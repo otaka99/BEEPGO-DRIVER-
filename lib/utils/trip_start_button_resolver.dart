@@ -1,6 +1,6 @@
-import 'package:ezbusdriver/model/trip.dart';
-import 'package:ezbusdriver/model/trip_lifecycle.dart';
-import 'package:ezbusdriver/utils/tools.dart';
+import 'package:beepgo_driver/model/trip.dart';
+import 'package:beepgo_driver/model/trip_lifecycle.dart';
+import 'package:beepgo_driver/utils/tools.dart';
 
 enum ResolvedStartButtonKind {
   navigation,

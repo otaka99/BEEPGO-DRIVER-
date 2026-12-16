@@ -1,5 +1,5 @@
 
-import 'package:ezbusdriver/model/pay_pal_account.dart';
+import 'package:beepgo_driver/model/pay_pal_account.dart';
 
 import 'mobile_money_account.dart';
 import 'bank_account.dart';

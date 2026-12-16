@@ -1,12 +1,12 @@
-import 'package:ezbusdriver/utils/log.dart';
+import 'package:beepgo_driver/utils/log.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:ezbusdriver/gui/design/bg_design.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/gui/design/bg_design.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' hide context;
 import 'package:path_provider/path_provider.dart';

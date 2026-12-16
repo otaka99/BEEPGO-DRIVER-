@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:ezbusdriver/utils/app_theme.dart';
-import 'package:ezbusdriver/utils/station_workflow_helper.dart';
+import 'package:beepgo_driver/utils/app_theme.dart';
+import 'package:beepgo_driver/utils/station_workflow_helper.dart';
 import '../languages/l10n/app_localizations.dart';
 
 class NoShowBottomSheet extends StatefulWidget {

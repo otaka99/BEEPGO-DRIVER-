@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:ezbusdriver/gui/design/bg_design.dart';
-import 'package:ezbusdriver/utils/config.dart';
-import 'package:ezbusdriver/view_models/this_application_view_model.dart';
+import 'package:beepgo_driver/gui/design/bg_design.dart';
+import 'package:beepgo_driver/utils/config.dart';
+import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'working_status_sheet.dart';
 import '../screens/notifications_screen.dart';
 import '../screens/my_data_screen.dart';
