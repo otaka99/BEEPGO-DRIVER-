@@ -1,16 +1,12 @@
 class Config {
 
   static bool localTest = false;
-  /// -------------------- EDIT THIS WITH YOURS -------------------------------------------------
 
-  // Edit WEB_URL with your url. Example: yourdomain.com
-  // static String webUrl = "ezbus.creativeapps.info/backend";
-  // static String serverUrl = "https://$webUrl";
   static String webUrl = "beepgo.net/backend";
   static String serverUrl = "https://$webUrl";
 
   static String googleApikey = "AIzaSyCUTTM-LgpTOJcX9hcDzfC-Bkwg8bseGcY";
-  static String systemName = "EzBus";
+  static String systemName = "BeepGo Driver";
   static String systemVersion = "1.0.0";
   static String systemCompany = "CreativeApps";
   static String developerInfo = "Developed by $systemCompany";
