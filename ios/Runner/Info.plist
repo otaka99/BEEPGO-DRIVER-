@@ -47,18 +47,20 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
-		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>The app needs to access location to share it with customers who want to track the bus</string>
-		<key>NSLocationAlwaysUsageDescription</key>
-		<string>The app needs to access location to share it with customers who want to track the bus</string>
+		<key>GMSApiKey</key>
+		<string>$(GOOGLE_MAPS_IOS_KEY)</string>
+		<key>UIBackgroundModes</key>
+		<array>
+			<string>remote-notification</string>
+		</array>
 		<key>FirebaseAppDelegateProxyEnabled</key>
 		<false/>
-		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Upload photos to update profile picture</string>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>BeepGo Driver uses your location while the app is open to navigate active trips and share live bus location with passengers.</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Capture photos to update profile picture</string>
-		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-		<string>The app needs to access location to share it with customers who want to track the bus</string>
+		<string>BeepGo Driver uses the camera to capture your profile photo, driver documents, and trip or support attachments.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>BeepGo Driver accesses your photo library to upload your profile photo, driver documents, and support attachments.</string>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 	</dict>
