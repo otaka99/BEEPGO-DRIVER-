@@ -958,19 +958,24 @@ class ThisApplicationViewModel extends ChangeNotifier {
   ////////////////////////////////delete account///////////////////////////////
   //requestDeleteAccount
   LoadingState requestDeleteAccountLoadingState = LoadingState();
-  void requestDeleteAccountEndpoint() { // Requests to delete the account
-    if (apiToken == null) return;
-    callEndpoint(_apiService.requestDeleteAccount(apiToken!),
-        requestDeleteAccountLoadingState, this, (_) {
-          requestDeleteAccountLoadingState.setError(null);
-          Fluttertoast.showToast(
-              msg: 'Request sent successfully.',
-              toastLength: Toast.LENGTH_LONG,
-              gravity: ToastGravity.BOTTOM,
-              backgroundColor: AppTheme.normalGrey,
-              textColor: Colors.white);
-          signOut();
-        });
+  Future<bool> requestDeleteAccountEndpoint() async {
+    if (apiToken == null) return false;
+    requestDeleteAccountLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    requestDeleteAccountLoadingState.setError(null);
+    requestDeleteAccountLoadingState.error = null;
+    try {
+      await _apiService.requestDeleteAccount(apiToken!);
+      await signOut();
+      return true;
+    } catch (e) {
+      requestDeleteAccountLoadingState.setError(1);
+      requestDeleteAccountLoadingState.error =
+          ApiErrorMapper.toFriendlyMessage(e);
+      return false;
+    } finally {
+      requestDeleteAccountLoadingState.setLoadingStatus(
+          ScreenState.FINISH, this);
+    }
   }
 
 

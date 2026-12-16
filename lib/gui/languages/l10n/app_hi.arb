@@ -1,4 +1,8 @@
 {
   "myProfile": "मेरी प्रोफ़ाइल",
-  "changeLanguage": "भाषा बदलो"
+  "changeLanguage": "भाषा बदलो",
+  "deleteAccount": "खाता हटाएं",
+  "deleteAccountWarning": "आपका खाता और उससे जुड़ा सारा डेटा स्थायी रूप से हटा दिया जाएगा। इस क्रिया को पूर्ववत नहीं किया जा सकता।",
+  "deleteAccountConfirm": "स्थायी रूप से हटाएं",
+  "deleteAccountFailed": "आपका खाता हटाया नहीं जा सका। कृपया पुनः प्रयास करें।"
 }

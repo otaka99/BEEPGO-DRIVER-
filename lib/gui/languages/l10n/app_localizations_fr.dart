@@ -784,4 +784,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get locationRestored => 'Location service restored';
+
+  @override
+  String get deleteAccount => 'Supprimer le compte';
+
+  @override
+  String get deleteAccountWarning =>
+      'Votre compte et toutes les données associées seront supprimés définitivement. Cette action est irréversible.';
+
+  @override
+  String get deleteAccountConfirm => 'Supprimer définitivement';
+
+  @override
+  String get deleteAccountFailed =>
+      'Impossible de supprimer votre compte. Veuillez réessayer.';
 }

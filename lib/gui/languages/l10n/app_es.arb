@@ -82,5 +82,9 @@
   "pleaseEnterValidEmail": "Por favor ingresa un email válido",
   "pleaseEnterYourEmail": "Por favor ingresa tu email",
   "lastActive": "Última Actividad ",
-  "resetPassword": "Restablecer Contraseña"
+  "resetPassword": "Restablecer Contraseña",
+  "deleteAccount": "Eliminar cuenta",
+  "deleteAccountWarning": "Tu cuenta y todos los datos asociados se eliminarán de forma permanente. Esta acción no se puede deshacer.",
+  "deleteAccountConfirm": "Eliminar permanentemente",
+  "deleteAccountFailed": "No se pudo eliminar tu cuenta. Inténtalo de nuevo."
 }

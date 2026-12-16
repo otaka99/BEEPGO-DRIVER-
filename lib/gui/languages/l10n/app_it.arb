@@ -1,4 +1,8 @@
 {
   "myProfile": "il mio profilo",
-  "changeLanguage": "Cambia Lingua"
+  "changeLanguage": "Cambia Lingua",
+  "deleteAccount": "Elimina account",
+  "deleteAccountWarning": "Il tuo account e tutti i dati associati verranno eliminati definitivamente. Questa azione non può essere annullata.",
+  "deleteAccountConfirm": "Elimina definitivamente",
+  "deleteAccountFailed": "Impossibile eliminare l'account. Riprova."
 }

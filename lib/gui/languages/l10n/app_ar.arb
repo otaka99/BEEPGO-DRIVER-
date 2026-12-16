@@ -218,5 +218,9 @@
   "locationRequiredForTripDesc": "يجب تشغيل الموقع للحفاظ على تتبع الرحلة بشكل صحيح.",
   "enableLocation": "تشغيل الموقع",
   "openSettings": "فتح الإعدادات",
-  "locationRestored": "تم استعادة خدمة الموقع"
+  "locationRestored": "تم استعادة خدمة الموقع",
+  "deleteAccount": "حذف الحساب",
+  "deleteAccountWarning": "سيتم حذف حسابك وجميع بياناتك المرتبطة به نهائياً. لا يمكن التراجع عن هذا الإجراء.",
+  "deleteAccountConfirm": "حذف نهائياً",
+  "deleteAccountFailed": "تعذّر حذف الحساب. يرجى المحاولة مرة أخرى."
 }

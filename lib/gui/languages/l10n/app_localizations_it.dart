@@ -775,4 +775,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get locationRestored => 'Location service restored';
+
+  @override
+  String get deleteAccount => 'Elimina account';
+
+  @override
+  String get deleteAccountWarning =>
+      'Il tuo account e tutti i dati associati verranno eliminati definitivamente. Questa azione non può essere annullata.';
+
+  @override
+  String get deleteAccountConfirm => 'Elimina definitivamente';
+
+  @override
+  String get deleteAccountFailed =>
+      'Impossibile eliminare l\'account. Riprova.';
 }

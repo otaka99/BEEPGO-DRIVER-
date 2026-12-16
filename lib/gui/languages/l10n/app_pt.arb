@@ -1,4 +1,8 @@
 {
   "myProfile": "Meu Perfil",
-  "changeLanguage": "Mudar Idioma"
+  "changeLanguage": "Mudar Idioma",
+  "deleteAccount": "Excluir conta",
+  "deleteAccountWarning": "Sua conta e todos os dados associados serão excluídos permanentemente. Esta ação não pode ser desfeita.",
+  "deleteAccountConfirm": "Excluir permanentemente",
+  "deleteAccountFailed": "Não foi possível excluir sua conta. Tente novamente."
 }

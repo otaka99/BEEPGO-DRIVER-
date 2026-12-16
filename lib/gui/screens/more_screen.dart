@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
+import 'package:beepgo_driver/gui/languages/l10n/app_localizations.dart';
+import 'package:beepgo_driver/main.dart';
 import 'package:beepgo_driver/services/app_cache_service.dart';
 import 'package:beepgo_driver/services/service_locator.dart';
 import 'package:beepgo_driver/utils/app_theme.dart';
@@ -319,6 +321,11 @@ class MoreScreenState extends State<MoreScreen> {
 
                           // Logout Button
                           _buildLogoutButton(vm),
+
+                          if (vm.isLoggedIn == true || vm.currentUser != null) ...[
+                            SizedBox(height: 12.h),
+                            _buildDeleteAccountButton(context, vm),
+                          ],
 
                           SizedBox(height: 16.h),
 
@@ -1029,6 +1036,169 @@ class MoreScreenState extends State<MoreScreen> {
           fontWeight: FontWeight.bold,
           fontFamily: 'Cairo',
         ),
+      ),
+    );
+  }
+
+  Widget _buildDeleteAccountButton(
+    BuildContext context,
+    ThisApplicationViewModel vm,
+  ) {
+    final loc = AppLocalizations.of(context);
+    return TextButton.icon(
+      style: TextButton.styleFrom(
+        minimumSize: Size(double.infinity, 48.h),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        foregroundColor: BgColors.danger,
+      ),
+      onPressed: () => _showDeleteAccountDialog(context, vm),
+      icon: const Icon(Icons.delete_outline, color: BgColors.danger, size: 20),
+      label: Text(
+        loc?.deleteAccount ?? 'Delete account',
+        style: TextStyle(
+          color: BgColors.danger,
+          fontSize: 14.sp,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'Cairo',
+        ),
+      ),
+    );
+  }
+
+  void _showDeleteAccountDialog(
+    BuildContext context,
+    ThisApplicationViewModel vm,
+  ) {
+    final loc = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    bool isDeleting = false;
+    String? errorMessage;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+            title: Text(
+              loc?.deleteAccount ?? 'Delete account',
+              style: TextStyle(
+                color: BgColors.danger,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Cairo',
+              ),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  loc?.deleteAccountWarning ??
+                      'Your account and all associated data will be permanently deleted. This action cannot be undone.',
+                  style: TextStyle(
+                    color: BgColors.navy,
+                    fontSize: 14.sp,
+                    fontFamily: 'Cairo',
+                  ),
+                ),
+                if (errorMessage != null && errorMessage!.isNotEmpty) ...[
+                  SizedBox(height: 12.h),
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(10.w),
+                    decoration: BoxDecoration(
+                      color: BgColors.dangerSoft,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: Text(
+                      errorMessage!,
+                      style: TextStyle(
+                        color: BgColors.danger,
+                        fontSize: 12.sp,
+                        fontFamily: 'Cairo',
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: isDeleting
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(),
+                child: Text(
+                  loc?.cancel ?? 'Cancel',
+                  style: const TextStyle(
+                    color: BgColors.muted,
+                    fontFamily: 'Cairo',
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: BgColors.danger,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                ),
+                onPressed: isDeleting
+                    ? null
+                    : () async {
+                        setDialogState(() {
+                          isDeleting = true;
+                          errorMessage = null;
+                        });
+                        final ok = await vm.requestDeleteAccountEndpoint();
+                        if (ok) {
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop();
+                          }
+                          navigator.pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => const MyHomePage(),
+                            ),
+                            (Route<dynamic> route) => false,
+                          );
+                        } else {
+                          if (dialogContext.mounted) {
+                            setDialogState(() {
+                              isDeleting = false;
+                              errorMessage =
+                                  vm.requestDeleteAccountLoadingState.error ??
+                                      loc?.deleteAccountFailed ??
+                                      'Could not delete your account. Please try again.';
+                            });
+                          }
+                        }
+                      },
+                child: isDeleting
+                    ? SizedBox(
+                        width: 18.w,
+                        height: 18.w,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        loc?.deleteAccountConfirm ?? 'Delete permanently',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Cairo',
+                        ),
+                      ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

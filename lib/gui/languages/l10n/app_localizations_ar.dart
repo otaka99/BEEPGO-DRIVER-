@@ -768,4 +768,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get locationRestored => 'تم استعادة خدمة الموقع';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountWarning =>
+      'سيتم حذف حسابك وجميع بياناتك المرتبطة به نهائياً. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get deleteAccountConfirm => 'حذف نهائياً';
+
+  @override
+  String get deleteAccountFailed => 'تعذّر حذف الحساب. يرجى المحاولة مرة أخرى.';
 }

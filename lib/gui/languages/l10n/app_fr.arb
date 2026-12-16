@@ -82,5 +82,9 @@
   "pleaseEnterValidEmail": "Veuillez entrer une adresse e-mail valide",
   "pleaseEnterYourEmail": "Veuillez entrer votre adresse e-mail",
   "lastActive": "Dernière activité ",
-  "resetPassword": "Réinitialiser le mot de passe"
+  "resetPassword": "Réinitialiser le mot de passe",
+  "deleteAccount": "Supprimer le compte",
+  "deleteAccountWarning": "Votre compte et toutes les données associées seront supprimés définitivement. Cette action est irréversible.",
+  "deleteAccountConfirm": "Supprimer définitivement",
+  "deleteAccountFailed": "Impossible de supprimer votre compte. Veuillez réessayer."
 }

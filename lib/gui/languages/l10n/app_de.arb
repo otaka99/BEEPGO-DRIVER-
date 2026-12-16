@@ -82,5 +82,9 @@
   "pleaseEnterValidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
   "pleaseEnterYourEmail": "Bitte geben Sie Ihre E-Mail-Adresse ein",
   "lastActive": "Zuletzt aktiv ",
-  "resetPassword": "Passwort zurücksetzen"
+  "resetPassword": "Passwort zurücksetzen",
+  "deleteAccount": "Konto löschen",
+  "deleteAccountWarning": "Ihr Konto und alle zugehörigen Daten werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+  "deleteAccountConfirm": "Endgültig löschen",
+  "deleteAccountFailed": "Ihr Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut."
 }

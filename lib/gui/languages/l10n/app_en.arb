@@ -324,5 +324,9 @@
   "locationRequiredForTripDesc": "Please enable Location to keep trip tracking active.",
   "enableLocation": "Enable Location",
   "openSettings": "Open Settings",
-  "locationRestored": "Location service restored"
+  "locationRestored": "Location service restored",
+  "deleteAccount": "Delete account",
+  "deleteAccountWarning": "Your account and all associated data will be permanently deleted. This action cannot be undone.",
+  "deleteAccountConfirm": "Delete permanently",
+  "deleteAccountFailed": "Could not delete your account. Please try again."
 }

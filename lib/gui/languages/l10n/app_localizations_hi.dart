@@ -775,4 +775,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get locationRestored => 'Location service restored';
+
+  @override
+  String get deleteAccount => 'खाता हटाएं';
+
+  @override
+  String get deleteAccountWarning =>
+      'आपका खाता और उससे जुड़ा सारा डेटा स्थायी रूप से हटा दिया जाएगा। इस क्रिया को पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get deleteAccountConfirm => 'स्थायी रूप से हटाएं';
+
+  @override
+  String get deleteAccountFailed =>
+      'आपका खाता हटाया नहीं जा सका। कृपया पुनः प्रयास करें।';
 }
