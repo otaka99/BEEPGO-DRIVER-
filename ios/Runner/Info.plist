@@ -52,11 +52,12 @@
 		<key>UIBackgroundModes</key>
 		<array>
 			<string>remote-notification</string>
+			<string>location</string>
 		</array>
-		<key>FirebaseAppDelegateProxyEnabled</key>
-		<false/>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>BeepGo Driver uses your location while the app is open to navigate active trips and share live bus location with passengers.</string>
+		<string>BeepGo Driver uses your location while the app is open and continues during active trip navigation, even if the screen is locked, to guide your route and share live bus position with passengers.</string>
+		<key>NSMotionUsageDescription</key>
+		<string>BeepGo Driver uses motion data to improve turn-by-turn navigation accuracy during active trips.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>BeepGo Driver uses the camera to capture your profile photo, driver documents, and trip or support attachments.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
