@@ -102,8 +102,8 @@ class DriverTripSecondaryInfoCards extends StatelessWidget {
         // 3. Driver Trip Fare Card (Requirement 9)
         _buildCard(
           icon: Icons.account_balance_wallet_rounded,
-          iconColor: const Color(0xFF00C853),
-          iconBgColor: const Color(0xFF00C853).withValues(alpha: 0.1),
+          iconColor: const Color(0xFF16A34A),
+          iconBgColor: const Color(0xFF16A34A).withValues(alpha: 0.1),
           title: isArabic ? "أجرة الرحلة" : "Trip Fare",
           value: fareStr,
         ),

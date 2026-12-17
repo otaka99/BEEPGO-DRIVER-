@@ -199,18 +199,18 @@ class _DriverTripActionButtonsState extends State<DriverTripActionButtons> {
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     backgroundColor: const Color(0xFFF0FDF4),
-                    side: const BorderSide(color: Color(0xFF00C853), width: 1.5),
+                    side: const BorderSide(color: Color(0xFF16A34A), width: 1.5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                   ),
                   onPressed: widget.onOpenGoogleMaps,
-                  icon: Icon(Icons.near_me_rounded, size: 18.w, color: const Color(0xFF00C853)),
+                  icon: Icon(Icons.near_me_rounded, size: 18.w, color: const Color(0xFF16A34A)),
                   label: Text(
                     isArabic ? "فتح في Google Maps" : "Open in Google Maps",
                     style: TextStyle(
-                      color: const Color(0xFF00C853),
+                      color: const Color(0xFF16A34A),
                       fontSize: 15.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Cairo',
@@ -348,7 +348,7 @@ class _DriverTripActionButtonsState extends State<DriverTripActionButtons> {
               children: [
                 Icon(Icons.lock_clock_rounded, size: 18.w, color: const Color(0xFF94A3B8)),
                 SizedBox(width: 8.w),
-                Text(
+                Flexible(child: Text(
                   _countdownText.isNotEmpty
                       ? (isArabic ? "متاح للبدء بعد $_countdownText" : "Available in $_countdownText")
                       : (isArabic
@@ -360,7 +360,7 @@ class _DriverTripActionButtonsState extends State<DriverTripActionButtons> {
                     fontWeight: FontWeight.bold,
                     fontFamily: 'Cairo',
                   ),
-                ),
+                )),
               ],
             ),
           ),

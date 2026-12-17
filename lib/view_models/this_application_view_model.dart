@@ -13,14 +13,12 @@ import 'package:beepgo_driver/model/driver_data.dart';
 import 'package:beepgo_driver/model/driver_document.dart';
 import 'package:beepgo_driver/model/trip_history_item.dart';
 import 'package:beepgo_driver/model/driver_performance.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:beepgo_driver/utils/navigation_perf_metrics.dart';
 import 'package:beepgo_driver/utils/stop_progression_helper.dart';
 import 'package:beepgo_driver/connection/all_apis.dart';
@@ -34,7 +32,6 @@ import 'package:beepgo_driver/model/trip.dart';
 import 'package:beepgo_driver/model/user.dart';
 import 'package:beepgo_driver/model/emergency_reason.dart';
 import 'package:beepgo_driver/model/passenger_manifest.dart';
-import 'package:beepgo_driver/model/stop_skip_request.dart';
 import 'package:beepgo_driver/services/service_locator.dart';
 import 'package:beepgo_driver/services/token_storage.dart';
 import 'package:beepgo_driver/services/trip_readiness_alarm_service.dart';
@@ -50,39 +47,14 @@ import '../model/driver_wallet_summary.dart';
 import '../model/driver_wallet_transaction_item.dart';
 import '../model/faq_item.dart';
 import '../model/stop.dart';
-import '../utils/config.dart';
 import '../model/driver_service_item.dart';
 import '../model/driver_complaint_suggestion_item.dart';
 import '../model/driver_support_ticket_item.dart';
-
-class MapData{
-  LatLng? _latLng;
-  String? _address;
-
-  LatLng? get currentLatLng => _latLng;
-  String? get currentAddress => _address;
-
-
-  set currentLatLng(LatLng? latLng) {
-    _latLng = latLng;
-  }
-
-  set currentAddress(String? address) {
-    _address = address;
-  }
-
-  void clear() {
-    _latLng = null;
-    _address = null;
-  }
-}
 
 class ThisApplicationViewModel extends ChangeNotifier {
   final AllApis _apiService;
   String? firebaseToken;
   bool isActionLoading = false;
-
-  MapData? mapData;
 
   // Phase 9: GPS Permission & Availability State
   bool isLocationServiceEnabled = true;
@@ -438,7 +410,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (apiToken == null || imagePath == null) return;
 
     tempAvatarLocalPath = imagePath;
-    uploadAvatarLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    uploadAvatarLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     notifyListeners();
 
     try {
@@ -467,14 +439,13 @@ class ThisApplicationViewModel extends ChangeNotifier {
       );
     } finally {
       tempAvatarLocalPath = null;
-      uploadAvatarLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      uploadAvatarLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       notifyListeners();
     }
   }
 
   ////////////////////////////////////Airports/////////////////////////////////
 
-  GoogleMapController? mapController;
   /////////////////////////////////////////////Auth///////////////////////////
 
   Auth auth = serviceLocator<Auth>();
@@ -688,7 +659,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         }
       });
       callEndpoint(future,
-          getCurrentUserLoadingState, this, (resp) async {
+          getCurrentUserLoadingState, notifyListeners, (resp) async {
             try {
               currentUser = resp.user;
               if (kDebugMode) {
@@ -729,26 +700,29 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
 
   Future<String?> signOut() async {
-    signOutLoadingState?.setLoadingStatus(ScreenState.LOADING, this);
-    await TripReadinessAlarmService().cancelAllAlarms();
-    TripReadinessAlarmService().clearAuth();
-    await auth.signOut().catchError((e) async {
-      await onError(e, signOutLoadingState!);
-    });
-    clearAllUserData();
-
-    apiToken = null;
-    currentUser = null;
+    signOutLoadingState?.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
-      await _tokenStorage.deleteToken();
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.remove('currentUser');
-      await prefs.remove('otpRequired');
-      await isUserLoggedIn();
-    } catch (_) {}
-    isLoggedIn = false;
-    notifyListeners();
-    return null;
+      await TripReadinessAlarmService().cancelAllAlarms();
+      TripReadinessAlarmService().clearAuth();
+      await auth.signOut().catchError((e) async {
+        await onError(e, signOutLoadingState!);
+      });
+      clearAllUserData();
+
+      apiToken = null;
+      currentUser = null;
+      try {
+        await _tokenStorage.deleteToken();
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.remove('currentUser');
+        await prefs.remove('otpRequired');
+        await isUserLoggedIn();
+      } catch (_) {}
+      isLoggedIn = false;
+      return null;
+    } finally {
+      signOutLoadingState?.setLoadingStatus(ScreenState.FINISH, notifyListeners);
+    }
   }
 
   Future<String> _resolveFcmToken() async {
@@ -777,7 +751,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
           } catch (_) {}
           signInLoadingState?.setError(1);
           signInLoadingState?.error = 'account_pending_deletion';
-          signInLoadingState?.setLoadingStatus(ScreenState.FINISH, this);
+          signInLoadingState?.setLoadingStatus(ScreenState.FINISH, notifyListeners);
           return null;
         }
         await onError(e, signInLoadingState!);
@@ -795,7 +769,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
           await signOut();
           signInLoadingState?.setError(1);
           signInLoadingState?.error = "You are not a driver";
-          signInLoadingState?.setLoadingStatus(ScreenState.FINISH, this);
+          signInLoadingState?.setLoadingStatus(ScreenState.FINISH, notifyListeners);
           return;
         }
         apiToken = authResponse.token;
@@ -871,7 +845,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
   void resetPassword(String email, BuildContext context) {
     resetPasswordLoadingState.setError(null);
-    resetPasswordLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    resetPasswordLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     auth.sendPasswordResetEmail(email).then((value) {
       resetPasswordLoadingState.setError(null);
       if (context.mounted) {
@@ -886,7 +860,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF00C853),
+                  color: const Color(0xFF16A34A),
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
@@ -929,7 +903,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     }).catchError((e) async {
       await onError(e, resetPasswordLoadingState);
     }).whenComplete(() {
-      resetPasswordLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      resetPasswordLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       notifyListeners();
     });
   }
@@ -937,9 +911,9 @@ class ThisApplicationViewModel extends ChangeNotifier {
   Future<String?> signIn(String? email, String? password) async {
     signInLoadingState?.setError(null);
     apiToken = null;
-    signInLoadingState?.setLoadingStatus(ScreenState.LOADING, this);
+    signInLoadingState?.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     String? token = await auth.signIn(email!, password!).catchError((e) async {
-      signInLoadingState?.setLoadingStatus(ScreenState.FINISH, this);
+      signInLoadingState?.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       await onError(e, signInLoadingState!);
       return null;
     });
@@ -953,7 +927,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
   Future<String?> signUp(String? name, String? email, String? password) async {
     signUpLoadingState?.setError(null);
     apiToken = null;
-    signUpLoadingState?.setLoadingStatus(ScreenState.LOADING, this);
+    signUpLoadingState?.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     String? token = await auth.createUser(email, password).catchError((e) async {
       await onError(e, signUpLoadingState!);
       return null;
@@ -970,7 +944,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
   LoadingState requestDeleteAccountLoadingState = LoadingState();
   Future<bool> requestDeleteAccountEndpoint() async {
     if (apiToken == null) return false;
-    requestDeleteAccountLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    requestDeleteAccountLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     requestDeleteAccountLoadingState.setError(null);
     requestDeleteAccountLoadingState.error = null;
     try {
@@ -984,7 +958,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       return false;
     } finally {
       requestDeleteAccountLoadingState.setLoadingStatus(
-          ScreenState.FINISH, this);
+          ScreenState.FINISH, notifyListeners);
     }
   }
 
@@ -1000,27 +974,22 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
   Future<void> getDriverWalletPaymentsEndpoint() async {
     if (apiToken == null) return;
-    walletPaymentsLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    walletPaymentsLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       final resp = await _apiService.getDriverWalletPayments(apiToken!);
-      if (resp != null) {
-        driverWalletSummary = DriverWalletSummary.fromJson(resp);
-        
-        var list = resp['transactions'] as List?;
-        if (list != null) {
-          driverWalletTransactions = list
-              .map((p) => DriverWalletTransactionItem.fromJson(p))
-              .toList();
-        } else {
-          driverWalletTransactions = [];
-        }
-        
-        walletPaymentsLoadingState.setError(null);
-        walletPaymentsLoadingState.error = null;
+      driverWalletSummary = DriverWalletSummary.fromJson(resp);
+
+      var list = resp['transactions'] as List?;
+      if (list != null) {
+        driverWalletTransactions = list
+            .map((p) => DriverWalletTransactionItem.fromJson(p))
+            .toList();
       } else {
-        walletPaymentsLoadingState.setError(1);
-        walletPaymentsLoadingState.error = "تعذر تحميل بيانات المحفظة، حاول مرة أخرى";
+        driverWalletTransactions = [];
       }
+
+      walletPaymentsLoadingState.setError(null);
+      walletPaymentsLoadingState.error = null;
     } catch (e) {
       if (kDebugMode) {
         logDebug("getDriverWalletPaymentsEndpoint error: $e");
@@ -1028,7 +997,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       walletPaymentsLoadingState.setError(1);
       walletPaymentsLoadingState.error = "تعذر تحميل بيانات المحفظة، حاول مرة أخرى";
     } finally {
-      walletPaymentsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      walletPaymentsLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
     }
   }
 
@@ -1244,7 +1213,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   }
 
   LoadingState tripsLoadingState = LoadingState();
-  LoadingState tripSearchLoadingState = LoadingState();
 
   bool nextStopChanged = false;
   Stop? previousReportedNextStop;
@@ -1718,6 +1686,9 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
     _pendingLocationUpdate = null;
     _isLocationUploadInFlight = true;
+    // Location uploads run every few seconds while driving; no screen shows their loading
+    // state, so update it without notifyListeners (that rebuilt the whole app twice per upload
+    // and made the map sluggish on long trips). Real changes (next stop, cancellation) still notify.
     updateBusLocationLoadingState.loadState = ScreenState.LOADING;
 
     bool uploadSucceeded = false;
@@ -1777,7 +1748,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
     } finally {
       _isLocationUploadInFlight = false;
-      updateBusLocationLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      updateBusLocationLoadingState.loadState = ScreenState.FINISH;
 
       // If a newer position arrived while this request was in flight and succeeded, send it immediately
       if (uploadSucceeded && _pendingLocationUpdate != null) {
@@ -1804,7 +1775,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
     });
 
-    callEndpoint(future, tripsLoadingState, this,
+    callEndpoint(future, tripsLoadingState, notifyListeners,
         (resp) async {
       try {
         final List<Trip> rawList = resp.items ?? [];
@@ -1927,7 +1898,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     _activeManifestTripId = null;
     manifestLoadingState.setError(null);
     manifestLoadingState.error = null;
-    manifestLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+    manifestLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
     notifyListeners();
   }
 
@@ -1951,21 +1922,21 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
     Future<void> run() async {
       NavigationPerfCounters.instance.recordPassengerRefresh();
-      manifestLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+      manifestLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
       try {
         final manifest = await _apiService.getPassengerManifest(apiToken!, plannedTripId);
         activeManifest = manifest;
         _activeManifestTripId = plannedTripId;
         manifestLoadingState.setError(null);
         manifestLoadingState.error = null;
-        manifestLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+        manifestLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       } catch (e) {
         // Manifest error is handled gracefully within section scope, leaving current trip intact
         activeManifest = null;
         _activeManifestTripId = null;
         manifestLoadingState.setError(1);
         manifestLoadingState.error = ApiErrorMapper.toFriendlyMessage(e);
-        manifestLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+        manifestLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       } finally {
         notifyListeners();
       }
@@ -2181,7 +2152,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     final int? requestSeq = tripId != null ? _nextTripFetchSequence(tripId) : null;
     NavigationPerfCounters.instance.recordLifecycleFetch();
     callEndpoint(_apiService.getPlannedTripDetails(apiToken!, tripId),
-        plannedTripDetailsLoadingState, this,
+        plannedTripDetailsLoadingState, notifyListeners,
             (resp) {
           if (resp != null) {
             lastSuccessfulTripSyncAt = DateTime.now();
@@ -2214,9 +2185,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       NavigationPerfCounters.instance.recordLifecycleFetch();
       try {
         final trip = await _apiService.getPlannedTripDetails(apiToken!, tripId);
-        if (trip != null) {
-          lastSuccessfulTripSyncAt = DateTime.now();
-        }
+        lastSuccessfulTripSyncAt = DateTime.now();
         final result = _applyMonotonicTripSnapshot(
           trip,
           requestSequence: requestSeq,
@@ -2272,16 +2241,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     } finally {
       isActionLoading = false;
       notifyListeners();
-    }
-  }
-
-  Future<Map<String, dynamic>> checkLateStartRequestStatus(int plannedTripId) async {
-    if (apiToken == null) return {'success': false};
-    try {
-      final res = await _apiService.getLateStartRequestStatus(apiToken!, plannedTripId);
-      return res;
-    } catch (e) {
-      return {'success': false};
     }
   }
 
@@ -2393,15 +2352,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     } finally {
       isActionLoading = false;
       notifyListeners();
-    }
-  }
-
-  Future<List<StopSkipRequest>> getSkipRequestsEndpoint(int plannedTripId) async {
-    if (apiToken == null) return [];
-    try {
-      return await _apiService.getSkipRequests(apiToken!, plannedTripId);
-    } catch (_) {
-      return [];
     }
   }
 
@@ -2559,7 +2509,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (apiToken == null) return null;
 
     verifyOtpLoadingState.setError(null);
-    verifyOtpLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    verifyOtpLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     bool? verified = await _apiService.verifyOtp(apiToken!, otp).catchError((e) async {
       await onError(e, verifyOtpLoadingState);
       return null;
@@ -2570,18 +2520,16 @@ class ThisApplicationViewModel extends ChangeNotifier {
       String? t = await getApiToken();
       isLoggedIn = (t != null);
       verifyOtpLoadingState.setError(null);
-      verifyOtpLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      verifyOtpLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       return true;
     }
     else {
       verifyOtpLoadingState.setError(1);
       verifyOtpLoadingState.error = "Invalid OTP";
-      verifyOtpLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      verifyOtpLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       return false;
     }
   }
-  ///////////////////////Notifications//////////////////////////////////
-  MyNotification myNotifications = MyNotification();
 
   List<MyNotification> notificationsList = [];
 
@@ -2591,7 +2539,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (apiToken == null) return;
 
     callEndpoint(_apiService.getNotifications(apiToken!),
-        notificationsLoadingState, this, (resp) {
+        notificationsLoadingState, notifyListeners, (resp) {
           notificationsList = resp.items;
           //update unseenNotificationsCount
           unseenNotificationsCount = 0;
@@ -2622,7 +2570,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (apiToken == null) return;
 
     callEndpoint(_apiService.markAllNotificationAsSeen(apiToken!),
-        markAllAsSeenNotificationsLoadingState, this, (_) {
+        markAllAsSeenNotificationsLoadingState, notifyListeners, (_) {
           markAllAsSeenNotificationsLoadingState.setError(null);
           for (int i = 0; i < notificationsList.length; i++) {
             notificationsList[i].seen = 1;
@@ -2638,7 +2586,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (apiToken == null) return;
     callEndpoint(_apiService.markNotificationAsSeen(apiToken!, id),
         markNotificationSeenLoadingState,
-        this, (_) {
+        notifyListeners, (_) {
           markNotificationSeenLoadingState.setError(null);
           notificationsList[notificationIdx].seen = 1;
           unseenNotificationsCount--;
@@ -2655,7 +2603,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
     settings ??= Setting();
 
-    callEndpoint(_apiService.getWalletPayments(apiToken!), paymentsLoadingState, this,
+    callEndpoint(_apiService.getWalletPayments(apiToken!), paymentsLoadingState, notifyListeners,
             (resp) {
               if (resp.success) {
                 payments = resp.items;
@@ -2674,7 +2622,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   ///////////////////////Driver data//////////////////////////////////
 
   DriverData driverData = DriverData();
-  LoadingState driverDataLoadingState = LoadingState();
 
   //save driver data
   LoadingState saveDriverDataLoadingState = LoadingState();
@@ -2682,7 +2629,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (apiToken == null) return;
     saveDriverDataLoadingState = LoadingState();
     callEndpoint(_apiService.saveDriverData(apiToken!, driverData, submit),
-        saveDriverDataLoadingState, this, (resp) async {
+        saveDriverDataLoadingState, notifyListeners, (resp) async {
       saveDriverDataLoadingState.setError(null);
       if (currentUser != null && submit == 1) {
         currentUser!.statusID = 4;
@@ -2700,7 +2647,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
   void getTermsEndpoint() { // Terms URL
 
-    callEndpoint(_apiService.getTerms(), termsLoadingState, this,
+    callEndpoint(_apiService.getTerms(), termsLoadingState, notifyListeners,
             (resp) {
           terms = resp;
           termsLoadingState.setError(null);
@@ -2717,8 +2664,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
 
   /////////////////////////////UserPublicProfile///////////////////////////////
   ///////////////////////////////////////////////////////////////
-
-  int nameTextFieldMaxLength = 30;
 
   void saveEditDriverDocument(DriverDocument driverDocument, int? documentIndex) {
     driverData.documents ??= [];
@@ -2770,7 +2715,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     String lang = await getApiLanguage();
     faqLoadingState.setError(null);
     faqLoadingState.error = null;
-    faqLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    faqLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       final list = await _apiService.getFaqs(apiToken!, lang);
       faqList = list.map((e) => FaqItem.fromJson(e as Map<String, dynamic>)).toList();
@@ -2784,7 +2729,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         logDebug("Error fetching faqs: $e");
       }
     } finally {
-      faqLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      faqLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       notifyListeners();
     }
   }
@@ -2804,7 +2749,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     String lang = await getApiLanguage();
     towingServicesLoadingState.setError(null);
     towingServicesLoadingState.error = null;
-    towingServicesLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    towingServicesLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       final list = await _apiService.getDriverServices(apiToken!, 'towing', lang);
       towingServices = list.map((e) => DriverServiceItem.fromJson(e as Map<String, dynamic>)).toList();
@@ -2817,7 +2762,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         logDebug("Error fetching towing services: $e");
       }
     } finally {
-      towingServicesLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      towingServicesLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       notifyListeners();
     }
   }
@@ -2831,7 +2776,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     String lang = await getApiLanguage();
     repairCentersLoadingState.setError(null);
     repairCentersLoadingState.error = null;
-    repairCentersLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    repairCentersLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       final list = await _apiService.getDriverServices(apiToken!, 'repair_center', lang);
       repairCenters = list.map((e) => DriverServiceItem.fromJson(e as Map<String, dynamic>)).toList();
@@ -2844,7 +2789,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         logDebug("Error fetching repair centers: $e");
       }
     } finally {
-      repairCentersLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      repairCentersLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       notifyListeners();
     }
   }
@@ -2862,7 +2807,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     String lang = await getApiLanguage();
     complaintSuggestionsLoadingState.setError(null);
     complaintSuggestionsLoadingState.error = null;
-    complaintSuggestionsLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    complaintSuggestionsLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       final list = await _apiService.getComplaintSuggestions(apiToken!, lang);
       complaintSuggestions = list.map((e) => DriverComplaintSuggestionItem.fromJson(e as Map<String, dynamic>)).toList();
@@ -2876,7 +2821,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         logDebug("Error fetching complaint suggestions: $e");
       }
     } finally {
-      complaintSuggestionsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      complaintSuggestionsLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       notifyListeners();
     }
   }
@@ -2896,7 +2841,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     String lang = await getApiLanguage();
     mySupportTicketsLoadingState.setError(null);
     mySupportTicketsLoadingState.error = null;
-    mySupportTicketsLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    mySupportTicketsLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       final list = await _apiService.getMySupportTickets(apiToken!, lang);
       mySupportTickets = list.map((e) => DriverSupportTicketItem.fromJson(e as Map<String, dynamic>)).toList();
@@ -2909,7 +2854,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         logDebug("Error fetching support tickets: $e");
       }
     } finally {
-      mySupportTicketsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      mySupportTicketsLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       notifyListeners();
     }
   }
@@ -2920,7 +2865,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
   }) async {
     if (apiToken == null) return false;
     submitTicketLoadingState.setError(null);
-    submitTicketLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    submitTicketLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       await _apiService.createSupportTicket(apiToken!, body, attachmentPaths: attachmentPaths);
       submitTicketLoadingState.setError(null);
@@ -2932,7 +2877,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
       return false;
     } finally {
-      submitTicketLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      submitTicketLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
     }
   }
 
@@ -2940,7 +2885,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (apiToken == null) return null;
     String lang = await getApiLanguage();
     supportTicketDetailsLoadingState.setError(null);
-    supportTicketDetailsLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    supportTicketDetailsLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       final res = await _apiService.getSupportTicketDetails(apiToken!, id, lang);
       supportTicketDetailsLoadingState.setError(null);
@@ -2952,7 +2897,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
       return null;
     } finally {
-      supportTicketDetailsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      supportTicketDetailsLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
     }
   }
 
@@ -2964,7 +2909,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
   }) async {
     if (apiToken == null) return false;
     submitTicketLoadingState.setError(null);
-    submitTicketLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    submitTicketLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       await _apiService.replyToSupportTicket(
         apiToken!,
@@ -2983,7 +2928,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
       return false;
     } finally {
-      submitTicketLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      submitTicketLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
     }
   }
 
@@ -3094,7 +3039,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
   Future<List<EmergencyReason>> getEmergencyReasonsEndpoint() async {
     if (apiToken == null) return [];
     emergencyReasonsLoadingState.setError(null);
-    emergencyReasonsLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    emergencyReasonsLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       final res = await _apiService.getEmergencyReasons(apiToken!);
       emergencyReasons = res;
@@ -3107,7 +3052,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
       return [];
     } finally {
-      emergencyReasonsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      emergencyReasonsLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
     }
   }
 
@@ -3118,7 +3063,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
   }) async {
     if (apiToken == null) throw Exception("unauthenticated");
     sendEmergencyRequestLoadingState.setError(null);
-    sendEmergencyRequestLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    sendEmergencyRequestLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       final res = await _apiService.sendEmergencyEndRequest(
         apiToken!,
@@ -3135,7 +3080,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
       rethrow;
     } finally {
-      sendEmergencyRequestLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      sendEmergencyRequestLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
     }
   }
 
@@ -3151,7 +3096,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (apiToken == null) throw Exception("unauthenticated");
 
     documentReplacementLoadingState.setError(null);
-    documentReplacementLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    documentReplacementLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
 
     try {
       File uploadImage = File(documentImageLocalPath);
@@ -3182,28 +3127,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       }
       rethrow;
     } finally {
-      documentReplacementLoadingState.setLoadingStatus(ScreenState.FINISH, this);
-      notifyListeners();
-    }
-  }
-
-  LoadingState resubmitDocumentsLoadingState = LoadingState();
-  Future<Map<String, dynamic>> resubmitDocumentsEndpoint() async {
-    if (apiToken == null) throw Exception("unauthenticated");
-
-    resubmitDocumentsLoadingState.setError(null);
-    resubmitDocumentsLoadingState.setLoadingStatus(ScreenState.LOADING, this);
-
-    try {
-      final res = await _apiService.resubmitDocuments(apiToken!);
-      resubmitDocumentsLoadingState.setError(null);
-      await getDriverDataFromServer();
-      return res;
-    } catch (e) {
-      resubmitDocumentsLoadingState.setError(1);
-      rethrow;
-    } finally {
-      resubmitDocumentsLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      documentReplacementLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       notifyListeners();
     }
   }
@@ -3219,7 +3143,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     _isFetchingPerformance = true;
     driverPerformanceLoadingState.setError(null);
     driverPerformanceLoadingState.error = null;
-    driverPerformanceLoadingState.setLoadingStatus(ScreenState.LOADING, this);
+    driverPerformanceLoadingState.setLoadingStatus(ScreenState.LOADING, notifyListeners);
 
     try {
       final res = await _apiService.getDriverPerformanceSummary(apiToken!);
@@ -3233,7 +3157,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
       driverPerformanceLoadingState.error = ApiErrorMapper.toFriendlyMessage(e);
     } finally {
       _isFetchingPerformance = false;
-      driverPerformanceLoadingState.setLoadingStatus(ScreenState.FINISH, this);
+      driverPerformanceLoadingState.setLoadingStatus(ScreenState.FINISH, notifyListeners);
       notifyListeners();
     }
   }

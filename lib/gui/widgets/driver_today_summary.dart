@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:beepgo_driver/gui/design/bg_design.dart';
 
 class DriverTodaySummary extends StatelessWidget {
@@ -30,12 +29,15 @@ class DriverTodaySummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final unit = !ar && currency == "ج.م" ? 'EGP' : currency;
     final revenue = totalRevenue ?? 0.0;
     final tripsCountDisplay = todayTripsCount.toString();
     final cashDisplay = _formatAmount(todayCash);
     final revenueDisplay = _formatAmount(revenue);
-    final ratingDisplay =
-        ratingAverage != null ? ratingAverage!.toStringAsFixed(1) : "—";
+    final ratingDisplay = ratingAverage != null
+        ? ratingAverage!.toStringAsFixed(1)
+        : "—";
 
     final cards = [
       _SummaryCardData(
@@ -43,29 +45,29 @@ class DriverTodaySummary extends StatelessWidget {
         iconColor: BgColors.navy,
         iconBgColor: BgColors.infoSoft,
         value: tripsCountDisplay,
-        label: "رحلات اليوم",
+        label: ar ? "رحلات اليوم" : "Trips today",
       ),
       _SummaryCardData(
         icon: Icons.payments_outlined,
         iconColor: BgColors.success,
         iconBgColor: BgColors.successSoft,
-        value: "$cashDisplay $currency",
-        label: "كاش اليوم",
+        value: "$cashDisplay $unit",
+        label: ar ? "كاش اليوم" : "Cash today",
         valueColor: BgColors.success,
       ),
       _SummaryCardData(
         icon: Icons.account_balance_wallet_outlined,
         iconColor: const Color(0xFFD97706),
         iconBgColor: BgColors.orangeSoft,
-        value: "$revenueDisplay $currency",
-        label: "الإيرادات",
+        value: "$revenueDisplay $unit",
+        label: ar ? "الإيرادات" : "Revenue",
       ),
       _SummaryCardData(
         icon: Icons.star_rounded,
         iconColor: BgColors.orange,
         iconBgColor: BgColors.orangeSoft,
         value: ratingDisplay,
-        label: "تقييمي",
+        label: ar ? "تقييمي" : "My rating",
         onTap: onRatingTap,
       ),
     ];
@@ -74,24 +76,34 @@ class DriverTodaySummary extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Align(
-          alignment: Alignment.centerRight,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(
-            "ملخص اليوم",
+            ar ? "ملخص اليوم" : "Daily summary",
             style: BgText.section16Bold,
           ),
         ),
-        SizedBox(height: 10.h),
-        Directionality(
-          textDirection: TextDirection.rtl,
-          child: SizedBox(
-            height: 76,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: cards.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) => _buildSummaryCard(cards[index]),
-            ),
-          ),
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final minWidth = MediaQuery.textScalerOf(context).scale(138);
+            final columns = width >= 4 * minWidth + 24
+                ? 4
+                : width >= 2 * minWidth + 8
+                ? 2
+                : 1;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final data in cards)
+                  SizedBox(
+                    width: (width - 8 * (columns - 1)) / columns,
+                    child: _buildSummaryCard(data),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -99,8 +111,7 @@ class DriverTodaySummary extends StatelessWidget {
 
   Widget _buildSummaryCard(_SummaryCardData data) {
     final card = Container(
-      width: 140,
-      height: 72,
+      constraints: const BoxConstraints(minHeight: 72),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: BgColors.card,
@@ -135,21 +146,20 @@ class DriverTodaySummary extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       fontFamily: BgText.fontFamily,
-                      height: 1.1,
+                      height: 1.45,
                     ),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   data.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+
                   style: const TextStyle(
                     color: BgColors.muted,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     fontFamily: BgText.fontFamily,
-                    height: 1.1,
+                    height: 1.45,
                   ),
                 ),
               ],

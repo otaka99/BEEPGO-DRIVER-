@@ -439,9 +439,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   onRefresh: () async {
                     await _initServicesAndLocation();
                   },
-                  child: selectedType == ServiceType.spareParts
-                      ? _buildEmptyOrComingSoonState()
-                      : selectedType == ServiceType.towing
+                  child: selectedType == ServiceType.towing
                           ? _buildTowingSection(vm, filteredTowingList)
                           : _buildRepairCenterSection(vm, filteredRepairList),
                 ),
@@ -516,15 +514,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
               icon: Icons.home_repair_service_outlined,
             ),
           ),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: _buildCategoryCard(
-              type: ServiceType.spareParts,
-              title: "خدمات قطع\nالغيار",
-              icon: Icons.settings_outlined,
-              isComingSoon: true,
-            ),
-          ),
         ],
       ),
     );
@@ -534,7 +523,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
     required ServiceType type,
     required String title,
     required IconData icon,
-    bool isComingSoon = false,
   }) {
     final isActive = selectedType == type;
 
@@ -543,13 +531,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
     Color iconColor = AppTheme.beepgoDarkNavy;
     Color textColor = AppTheme.beepgoDarkNavy;
 
-    if (isComingSoon) {
-      cardBgColor = const Color(0xFFF8FAFC);
-      iconColor = AppTheme.normalGrey.withOpacity(0.4);
-      textColor = AppTheme.normalGrey.withOpacity(0.6);
-    } else if (isActive) {
-      borderColor = const Color(0xFFFF9F1C);
-      iconColor = const Color(0xFFFF9F1C);
+    if (isActive) {
+      borderColor = const Color(0xFFF5A114);
+      iconColor = const Color(0xFFF5A114);
     }
 
     return GestureDetector(
@@ -607,34 +591,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
               child: Container(
                 padding: const EdgeInsets.all(2),
                 decoration: const BoxDecoration(
-                  color: Color(0xFFFF9F1C),
+                  color: Color(0xFFF5A114),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check,
                   color: Colors.white,
                   size: 10,
-                ),
-              ),
-            ),
-          if (isComingSoon)
-            Positioned(
-              top: -6.h,
-              right: 6.w,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF94A3B8),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  "قريباً",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 8.sp,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Cairo',
-                  ),
                 ),
               ),
             ),
@@ -652,13 +615,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
       );
     }
     if (vm.towingServicesLoadingState.loadError != null) {
-      return _buildEmptyOrComingSoonState(
+      return _buildEmptyState(
         customTitle: "تعذر تحميل الخدمات، حاول مرة أخرى",
         customDesc: "تأكد من الاتصال بالشبكة وحاول مجدداً",
       );
     }
     if (filteredTowingList.isEmpty) {
-      return _buildEmptyOrComingSoonState(
+      return _buildEmptyState(
         customTitle: "لا توجد خدمات أوناش حالياً",
         customDesc: "يرجى التحقق لاحقاً من توفر الخدمات",
       );
@@ -675,13 +638,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
       );
     }
     if (vm.repairCentersLoadingState.loadError != null) {
-      return _buildEmptyOrComingSoonState(
+      return _buildEmptyState(
         customTitle: "تعذر تحميل الخدمات، حاول مرة أخرى",
         customDesc: "تأكد من الاتصال بالشبكة وحاول مجدداً",
       );
     }
     if (filteredRepairList.isEmpty) {
-      return _buildEmptyOrComingSoonState(
+      return _buildEmptyState(
         customTitle: "لا توجد مراكز إصلاح حالياً",
         customDesc: "يرجى التحقق لاحقاً من توفر الخدمات",
       );
@@ -756,7 +719,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   child: Text(
                     distanceStr,
                     style: TextStyle(
-                      color: const Color(0xFFFF9F1C),
+                      color: const Color(0xFFF5A114),
                       fontSize: 9.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Cairo',
@@ -822,7 +785,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   SizedBox(height: 3.h),
                   Row(
                     children: [
-                      const Icon(Icons.access_time_outlined, color: Color(0xFFFF9F1C), size: 12),
+                      const Icon(Icons.access_time_outlined, color: Color(0xFFF5A114), size: 12),
                       SizedBox(width: 4.w),
                       Expanded(
                         child: Text(
@@ -830,7 +793,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: const Color(0xFFFF9F1C),
+                            color: const Color(0xFFF5A114),
                             fontSize: 9.sp,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'Cairo',
@@ -860,8 +823,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     height: 32.h,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFF9F1C),
-                        foregroundColor: const Color(0xFF060B1E),
+                        backgroundColor: const Color(0xFFF5A114),
+                        foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8.r),
@@ -936,12 +899,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.near_me, color: Color(0xFFFF9F1C), size: 14),
+                      const Icon(Icons.near_me, color: Color(0xFFF5A114), size: 14),
                       SizedBox(width: 4.w),
                       Text(
                         distanceStr,
                         style: TextStyle(
-                          color: const Color(0xFFFF9F1C),
+                          color: const Color(0xFFF5A114),
                           fontSize: 11.sp,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'Cairo',
@@ -968,7 +931,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.access_time, color: Color(0xFFFF9F1C), size: 14),
+                      const Icon(Icons.access_time, color: Color(0xFFF5A114), size: 14),
                       SizedBox(width: 4.w),
                       Text(
                         etaStr,
@@ -995,7 +958,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     Expanded(
                       child: Row(
                         children: [
-                          Text(
+                          Flexible(child: Text(
                             item.title,
                             style: TextStyle(
                               color: AppTheme.beepgoDarkNavy,
@@ -1003,7 +966,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                               fontWeight: FontWeight.bold,
                               fontFamily: 'Cairo',
                             ),
-                          ),
+                          )),
                           SizedBox(width: 6.w),
                           const Icon(Icons.verified, color: Colors.blue, size: 18),
                         ],
@@ -1099,8 +1062,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       flex: 2,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFF9F1C),
-                          foregroundColor: const Color(0xFF060B1E),
+                          backgroundColor: const Color(0xFFF5A114),
+                          foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10.r),
                           ),
@@ -1125,7 +1088,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFE8F8F0),
-                          foregroundColor: const Color(0xFF00C853),
+                          foregroundColor: const Color(0xFF16A34A),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10.r),
                           ),
@@ -1270,12 +1233,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
     );
   }
 
-  Widget _buildEmptyOrComingSoonState({String? customTitle, String? customDesc}) {
-    final isSpareParts = selectedType == ServiceType.spareParts;
-
-    String titleText = customTitle ?? (isSpareParts ? "خدمات قطع الغيار قريباً" : "لا توجد نتائج بحث مطابقة");
-    String descText = customDesc ?? (isSpareParts ? "سيتم إضافة هذه الخدمة لاحقاً" : "يرجى تجربة كلمات بحث أخرى أو التحقق من الكتابة");
-    IconData icon = isSpareParts ? Icons.settings_outlined : Icons.search_off_outlined;
+  Widget _buildEmptyState({String? customTitle, String? customDesc}) {
+    final titleText = customTitle ?? "لا توجد نتائج بحث مطابقة";
+    final descText = customDesc ?? "يرجى تجربة كلمات بحث أخرى أو التحقق من الكتابة";
+    const icon = Icons.search_off_outlined;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 64.h),

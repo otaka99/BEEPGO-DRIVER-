@@ -157,7 +157,7 @@ class DriverTodayTripsList extends StatelessWidget {
     Color statusColor = const Color(0xFF64748B);
     String statusText = "مجدولة";
     if (isCompleted) {
-      statusColor = const Color(0xFF00C853);
+      statusColor = const Color(0xFF16A34A);
       statusText = "مكتملة";
     } else if (isMoving) {
       statusColor = BgColors.orange;

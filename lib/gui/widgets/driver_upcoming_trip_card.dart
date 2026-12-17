@@ -229,7 +229,7 @@ class DriverUpcomingTripCard extends StatelessWidget {
                             width: 6,
                             height: 6,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF00C853),
+                              color: Color(0xFF16A34A),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -237,7 +237,7 @@ class DriverUpcomingTripCard extends StatelessWidget {
                           Text(
                             "جارية الآن",
                             style: TextStyle(
-                              color: const Color(0xFF00C853),
+                              color: const Color(0xFF16A34A),
                               fontSize: 11.sp,
                               fontWeight: FontWeight.bold,
                               fontFamily: 'Cairo',
@@ -376,8 +376,9 @@ class DriverUpcomingTripCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10.r),
                       border: Border.all(color: const Color(0xFFF1F5F9)),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    // date/time on its own line (wraps on narrow phones), chips below
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Date & Time
                         Row(
@@ -385,22 +386,25 @@ class DriverUpcomingTripCard extends StatelessWidget {
                             const Icon(Icons.access_time,
                                 size: 16, color: Color(0xFF082C69)),
                             SizedBox(width: 6.w),
-                            Text(
-                              dateDisplay.isNotEmpty
-                                  ? "$dateDisplay | $plannedTime"
-                                  : plannedTime,
-                              style: TextStyle(
-                                color: const Color(0xFF082C69),
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Cairo',
+                            Expanded(
+                              child: Text(
+                                dateDisplay.isNotEmpty
+                                    ? "$dateDisplay | $plannedTime"
+                                    : plannedTime,
+                                style: TextStyle(
+                                  color: const Color(0xFF082C69),
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Cairo',
+                                ),
                               ),
                             ),
                           ],
                         ),
-
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                        SizedBox(height: 8.h),
+                        Wrap(
+                          spacing: 6.w,
+                          runSpacing: 6.h,
                           children: [
                             if (currentTrip.driverFare != null && currentTrip.driverFare! > 0) ...[
                               Container(
@@ -421,7 +425,6 @@ class DriverUpcomingTripCard extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 6.w),
                             ],
                             // Plate badge
                             Container(

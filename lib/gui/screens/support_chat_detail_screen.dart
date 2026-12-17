@@ -429,7 +429,7 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
                   children: [
                     const Icon(Icons.lock_outline, color: Colors.redAccent, size: 20),
                     SizedBox(width: 8.w),
-                    Text(
+                    Flexible(child: Text(
                       "تم إغلاق الشكوى من قبل الإدارة",
                       style: TextStyle(
                         color: Colors.redAccent,
@@ -437,7 +437,7 @@ class _SupportChatDetailScreenState extends State<SupportChatDetailScreen> {
                         fontWeight: FontWeight.bold,
                         fontFamily: 'Cairo',
                       ),
-                    ),
+                    )),
                   ],
                 ),
               )

@@ -297,7 +297,7 @@ class OnboardingStepHeader extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            Flexible(child: Text(
               title,
               style: const TextStyle(
                 color: AppTheme.beepgoDarkNavy,
@@ -305,7 +305,7 @@ class OnboardingStepHeader extends StatelessWidget {
                 fontFamily: 'Cairo',
                 fontWeight: FontWeight.bold,
               ),
-            ),
+            )),
             Text(
               "الخطوة $step من $totalSteps",
               style: const TextStyle(

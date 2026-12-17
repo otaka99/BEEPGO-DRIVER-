@@ -11,22 +11,11 @@ class Dp2TripCancellationExitCoordinator {
 
   bool get hasHandled => _handled;
 
-  static const Set<String> tripChangePushTypes = {
-    'trip_cancelled',
-    'trip_rescheduled',
-    'trip_withdrawn',
-    'trip_unassigned',
-  };
-
   static const Set<String> terminatingPushTypes = {
     'trip_cancelled',
     'trip_withdrawn',
     'trip_unassigned',
   };
-
-  static bool isTripChangePush(String? type) {
-    return type != null && tripChangePushTypes.contains(type);
-  }
 
   static bool isTerminatingPush(String? type) {
     return type != null && terminatingPushTypes.contains(type);

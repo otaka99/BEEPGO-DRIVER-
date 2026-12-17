@@ -395,7 +395,7 @@ void main() {
 
         await vm.getDriverTripsEndpoint();
 
-        // Trip #901 must schedule 4 notifications: 9011 (T-60), 9012 (T-60+2), 9013 (T-60+4), 9015 (T-15)
+        // Trip #901 must schedule 4 notifications: 9011 (T-60), 9012 (T-60+2), 9013 (T-60+4), 9015 (start ring at T-30)
         expect(
           alarmService.scheduledNotificationIdsByTrip[901],
           equals([9011, 9012, 9013, 9015]),
@@ -415,8 +415,8 @@ void main() {
         expect(fakePlugin.activeScheduled[9013]!.payload, equals('readiness_t60:901'));
 
         expect(fakePlugin.activeScheduled[9015]!.scheduledDate.hour, equals(7));
-        expect(fakePlugin.activeScheduled[9015]!.scheduledDate.minute, equals(45));
-        expect(fakePlugin.activeScheduled[9015]!.payload, equals('movement_t15:901'));
+        expect(fakePlugin.activeScheduled[9015]!.scheduledDate.minute, equals(30));
+        expect(fakePlugin.activeScheduled[9015]!.payload, equals('movement_start:901'));
 
         // Nothing scheduled for ended (#902), cancelled (#903), or other-driver (#904) trips
         expect(alarmService.scheduledNotificationIdsByTrip.containsKey(902), isFalse);
@@ -485,7 +485,7 @@ void main() {
           alarmService.scheduledNotificationIdsByTrip[913],
           equals([9131, 9132, 9133, 9135]),
         );
-        // T-60 at 10:00, T-60+2 at 10:02, T-60+4 at 10:04, T-15 at 10:45
+        // T-60 at 10:00, T-60+2 at 10:02, T-60+4 at 10:04, start ring (T-30) at 10:30
         expect(fakePlugin.activeScheduled[9131]!.scheduledDate.hour, equals(10));
         expect(fakePlugin.activeScheduled[9131]!.scheduledDate.minute, equals(0));
         expect(fakePlugin.activeScheduled[9132]!.scheduledDate.hour, equals(10));
@@ -493,7 +493,7 @@ void main() {
         expect(fakePlugin.activeScheduled[9133]!.scheduledDate.hour, equals(10));
         expect(fakePlugin.activeScheduled[9133]!.scheduledDate.minute, equals(4));
         expect(fakePlugin.activeScheduled[9135]!.scheduledDate.hour, equals(10));
-        expect(fakePlugin.activeScheduled[9135]!.scheduledDate.minute, equals(45));
+        expect(fakePlugin.activeScheduled[9135]!.scheduledDate.minute, equals(30));
       },
     );
 
@@ -608,26 +608,55 @@ void main() {
     );
 
     test(
-      '5. T-15 action requests navigation to the trip screen and makes no trip start call',
+      '5. start ring: «ابدأ التحرك» asks the app to start + open the map; the service itself makes no start call',
       () async {
         serverTripsPayload = [
           _tripJson(id: 940, plannedDate: '2026-11-25', startTime: '08:00:00'),
         ];
         await vm.getDriverTripsEndpoint();
 
-        final openedTripIdsForMovement = <int>[];
+        final startedFromRing = <int>[];
         alarmService.onOpenTripForMovementRequested = (int tripId) {
-          openedTripIdsForMovement.add(tripId);
+          startedFromRing.add(tripId);
         };
 
         await fakePlugin.simulateTap(
-          payload: 'movement_t15:940',
+          payload: 'movement_start:940',
           actionId: 'action_start_movement',
         );
 
-        expect(openedTripIdsForMovement, equals([940]));
+        expect(startedFromRing, equals([940]));
         expect(startTripApiCalls, isEmpty);
         expect(fakePlugin.activeScheduled.containsKey(9405), isFalse);
+      },
+    );
+
+    test(
+      '5b. start ring body tap shows the in-app prompt and starts nothing',
+      () async {
+        final prompts = <int>[];
+        final started = <int>[];
+        alarmService.onStartPromptRequested = (int tripId) => prompts.add(tripId);
+        alarmService.onOpenTripForMovementRequested = (int tripId) => started.add(tripId);
+
+        await fakePlugin.simulateTap(payload: 'movement_start:942');
+
+        expect(prompts, equals([942]));
+        expect(started, isEmpty);
+        expect(startTripApiCalls, isEmpty);
+      },
+    );
+
+    test(
+      '5c. a start ring scheduled by an older build (movement_t15) still works',
+      () async {
+        final started = <int>[];
+        alarmService.onOpenTripForMovementRequested = (int tripId) => started.add(tripId);
+
+        await fakePlugin.simulateTap(payload: 'movement_t15:943', actionId: 'action_start_movement');
+
+        expect(started, equals([943]));
+        expect(startTripApiCalls, isEmpty);
       },
     );
 
@@ -1042,6 +1071,40 @@ void main() {
         expect(
           await alarmService.getRecordedReadinessStatus(990),
           equals('pending'),
+        );
+      },
+    );
+    test(
+      '15. [Trial] Trip moved later after it was first seen (04:50 -> 16:50): no_response follows the NEW time, never the old one',
+      () async {
+        // First seen at 04:50 -> its old no_response cutoff would be 03:56
+        serverTripsPayload = [
+          _tripJson(id: 995, plannedDate: '2026-11-25', startTime: '04:50:00'),
+        ];
+        fakeNow = DateTime(2026, 11, 25, 2, 0, 0);
+        await vm.getDriverTripsEndpoint();
+        await vm.onAppResumed();
+
+        // Operations moves the trip to 16:50 before the old readiness time
+        serverTripsPayload = [
+          _tripJson(id: 995, plannedDate: '2026-11-25', startTime: '16:50:00'),
+        ];
+        await vm.getDriverTripsEndpoint();
+
+        // 04:00 is past the old cutoff (03:56) but hours before the new rings (15:50)
+        fakeNow = DateTime(2026, 11, 25, 4, 0, 0);
+        await vm.onAppResumed();
+        expect(
+          readinessApiCalls.where((c) => c['status'] == 'no_response'),
+          isEmpty,
+        );
+
+        // After the new rings (cutoff 15:56) it is reported once
+        fakeNow = DateTime(2026, 11, 25, 15, 57, 0);
+        await vm.onAppResumed();
+        expect(
+          readinessApiCalls.where((c) => c['status'] == 'no_response').length,
+          equals(1),
         );
       },
     );

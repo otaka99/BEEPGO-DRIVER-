@@ -66,7 +66,7 @@ class _PinCodeVerificationScreenState extends State<PinCodeVerificationScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: GestureDetector(
-        onTap: () {},
+        onTap: () => FocusScope.of(context).unfocus(),
         child: SizedBox(
           height: MediaQuery.of(context).size.height,
           width: MediaQuery.of(context).size.width,
@@ -224,6 +224,7 @@ class _PinCodeVerificationScreenState extends State<PinCodeVerificationScreen> {
                           },
                         );
                         thisAppModel.verifyOtpEndpoint(currentText).then((value) {
+                          if (!mounted || !context.mounted) return;
                           if(value != null && value == true) {
                             snackBar("OTP Verified!!");
                             if (widget.nextScreen != null) {

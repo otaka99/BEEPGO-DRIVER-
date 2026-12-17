@@ -180,7 +180,7 @@ class HomeTabState extends State<HomeTab> {
                             ),
                             SizedBox(height: 18.h),
 
-                            // 3. Today's Summary Section (Horizontal Cards)
+                            // 3. Today's Summary Section
                             DriverTodaySummary(
                               todayTripsCount: todayTripsCount,
                               todayCash: todayCash,

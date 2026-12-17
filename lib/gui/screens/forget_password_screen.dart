@@ -187,7 +187,7 @@ class ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                       children: [
                         const Icon(Icons.error_outline, color: Colors.red, size: 16),
                         SizedBox(width: 8.w),
-                        Text(e, style: const TextStyle(color: Colors.red, fontFamily: 'Cairo')),
+                        Flexible(child: Text(e, style: const TextStyle(color: Colors.red, fontFamily: 'Cairo'))),
                       ],
                     ),
                   )).toList(),
@@ -206,10 +206,10 @@ class ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                           const Icon(Icons.error_outline, color: Colors.red, size: 16),
                           SizedBox(width: 8.w),
                           Expanded(
-                            child: Text(
+                            child: Flexible(child: Text(
                               authErrorToArabic(vm.resetPasswordLoadingState.error),
                               style: const TextStyle(color: Colors.red, fontFamily: 'Cairo'),
-                            ),
+                            )),
                           ),
                         ],
                       ),

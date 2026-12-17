@@ -285,6 +285,7 @@ class SignUpFormState extends State<SignUpForm> {
                         });
 
                         thisAppModel.signUp(userName, email, password).then((token) {
+                          if (!mounted || !context.mounted) return;
                           setState(() {
                             isLoading = false;
                           });

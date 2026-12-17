@@ -160,7 +160,7 @@ class _StationPassengersBottomSheetState
                           children: [
                             Icon(
                               Icons.location_on_rounded,
-                              color: const Color(0xFFFF9F1C),
+                              color: const Color(0xFFF5A114),
                               size: 20.sp,
                             ),
                             SizedBox(width: 6.w),
@@ -188,12 +188,12 @@ class _StationPassengersBottomSheetState
                                   color: const Color(0xFFFFF8EE),
                                   borderRadius: BorderRadius.circular(8.r),
                                   border: Border.all(
-                                      color: const Color(0xFFFF9F1C)),
+                                      color: const Color(0xFFF5A114)),
                                 ),
                                 child: Text(
                                   "$mins:$secs",
                                   style: TextStyle(
-                                    color: const Color(0xFFFF9F1C),
+                                    color: const Color(0xFFF5A114),
                                     fontSize: 12.sp,
                                     fontWeight: FontWeight.bold,
                                     fontFamily: 'Cairo',
@@ -316,7 +316,7 @@ class _StationPassengersBottomSheetState
         style: ElevatedButton.styleFrom(
           backgroundColor: widget.isFinalStop
               ? const Color(0xFFDC2626)
-              : const Color(0xFF00C853),
+              : const Color(0xFF16A34A),
           foregroundColor: Colors.white,
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
           minimumSize: Size.zero,

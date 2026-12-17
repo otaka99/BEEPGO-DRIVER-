@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 
 import '../../model/trip.dart';
+import '../widgets/completed_schedule_day.dart';
 import '../../services/trip_readiness_alarm_service.dart';
 import '../../utils/tools.dart';
 import '../design/bg_design.dart';
@@ -20,6 +21,7 @@ class WeeklyScheduleScreen extends StatefulWidget {
 
 class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
   int _weekOffset = 0;
+  final _historyKey = GlobalKey<CompletedScheduleDayState>();
   DateTime? _selectedDay;
   final ScrollController _dayScrollController = ScrollController();
   final Set<int> _expandedTripIds = {};
@@ -81,7 +83,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
       case 'moving_to_stop':
       case 'at_stop':
       case 'running':
-        return const Color(0xFF00C853);
+        return const Color(0xFF16A34A);
       case 'completed':
         return const Color(0xFF64748B);
       case 'cancelled':
@@ -165,10 +167,11 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
       activeSelectedDay = days.first;
     }
 
-    final startDateFormatted = DateFormat('d MMMM', localeStr).format(startOfWeek);
-    final endDateFormatted = startOfWeek.year == endOfWeek.year
-        ? DateFormat('d MMMM yyyy', localeStr).format(endOfWeek)
-        : DateFormat('d MMMM yyyy', localeStr).format(endOfWeek);
+    final startDateFormatted = DateFormat(
+      startOfWeek.year == endOfWeek.year ? 'd MMMM' : 'd MMMM yyyy',
+      localeStr,
+    ).format(startOfWeek);
+    final endDateFormatted = DateFormat('d MMMM yyyy', localeStr).format(endOfWeek);
     final rangeStr = "$startDateFormatted - $endDateFormatted";
 
     return Scaffold(
@@ -194,13 +197,14 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
           final hasError = vm.tripsLoadingState.loadError != null;
           final trips = vm.myTrips;
 
-          if (isLoading && trips.isEmpty) {
+          final past = activeSelectedDay.isBefore(today);
+          if (!past && isLoading && trips.isEmpty) {
             return const Center(
               child: CircularProgressIndicator(color: Color(0xFF082C69)),
             );
           }
 
-          if (hasError && trips.isEmpty) {
+          if (!past && hasError && trips.isEmpty) {
             return Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -260,7 +264,13 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
 
           return RefreshIndicator(
             color: const Color(0xFF082C69),
-            onRefresh: () async => vm.getDriverTripsEndpoint(),
+            onRefresh: () async {
+              if (past) {
+                await _historyKey.currentState?.refresh();
+              } else {
+                await vm.getDriverTripsEndpoint();
+              }
+            },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
@@ -278,23 +288,35 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
 
                   SizedBox(height: 14.h),
 
-                  // 3. Selected Day Title & Count
-                  _buildSelectedDayHeader(activeSelectedDay, now, dayTrips.length, localeStr, isArabic),
+                  if (past)
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: CompletedScheduleDay(
+                        key: _historyKey,
+                        driverId: vm.currentUser?.id,
+                        day: activeSelectedDay,
+                        load: () => vm.getTripHistoryEndpoint('completed'),
+                      ),
+                    )
+                  else ...[
+                    // 3. Selected Day Title & Count
+                    _buildSelectedDayHeader(activeSelectedDay, now, dayTrips.length, localeStr, isArabic),
 
-                  SizedBox(height: 10.h),
+                    SizedBox(height: 10.h),
 
-                  // 4. Trips List or Empty State
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: dayTrips.isEmpty
-                        ? _buildEmptyState(context, isArabic)
-                        : Column(
-                            children: dayTrips
-                                .map((trip) => _buildTripCard(context, vm, trip, loc, isArabic))
-                                .toList(),
-                          ),
-                  ),
+                    // 4. Trips List or Empty State
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: dayTrips.isEmpty
+                          ? _buildEmptyState(context, isArabic)
+                          : Column(
+                              children: dayTrips
+                                  .map((trip) => _buildTripCard(context, vm, trip, loc, isArabic))
+                                  .toList(),
+                            ),
+                    ),
 
+                  ],
                   SizedBox(height: 24.h),
                 ],
               ),
@@ -430,7 +452,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
           final isToday = Tools.isSameLocalDate(day, now);
 
           final dayName = DateFormat('E', localeStr).format(day);
-          final dayNum = day.day.toString();
+          final dayNum = DateFormat('d', localeStr).format(day);
           final monthName = DateFormat('MMM', localeStr).format(day);
 
           return Padding(
@@ -444,8 +466,8 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                width: 60.w,
-                padding: EdgeInsets.symmetric(vertical: 10.h),
+                constraints: BoxConstraints(minWidth: 60.w),
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 10.h),
                 decoration: BoxDecoration(
                   color: isSelected ? const Color(0xFF082C69) : Colors.white,
                   borderRadius: BorderRadius.circular(16.r),
@@ -928,9 +950,9 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                   SizedBox(height: 16.h),
 
                   // Large Gold CTA Button: "عرض التفاصيل"
-                  SizedBox(
+                  Container(
                     width: double.infinity,
-                    height: 48.h,
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: BgColors.orange,

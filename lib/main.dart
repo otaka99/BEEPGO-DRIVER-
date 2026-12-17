@@ -1,4 +1,5 @@
 import 'package:beepgo_driver/utils/log.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:animated_splash_screen/animated_splash_screen.dart';
@@ -28,13 +29,16 @@ import 'package:beepgo_driver/utils/app_theme.dart';
 import 'package:beepgo_driver/utils/navigation_audio_controller.dart';
 import 'package:beepgo_driver/utils/size_config.dart';
 import 'package:beepgo_driver/utils/time_utils.dart';
+import 'package:beepgo_driver/utils/tools.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'package:beepgo_driver/gui/screens/more_screen.dart';
 import 'package:beepgo_driver/gui/screens/weekly_schedule_screen.dart';
-import 'package:overlay_support/overlay_support.dart';
+import 'package:overlay_support/overlay_support.dart' hide Toast;
 import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'gui/languages/l10n/app_localizations.dart';
+import 'gui/widgets/driver_navigation_bar.dart';
 import 'gui/languages/language_constants.dart';
 import 'gui/screens/home_screen.dart';
 import 'gui/screens/sign_in_screen.dart';
@@ -131,7 +135,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         rawTripId != null ? int.tryParse(rawTripId.toString()) : null;
     if (parsedTripId != null) {
       if (bgPushType == "trip_rescheduled") {
-        // R4: Cancel old T-60/T-15 alarms and clear readiness state; next foreground sync reschedules.
+        // R4: Cancel old T-60/T-30 alarms and clear readiness state; next foreground sync reschedules.
         await TripReadinessAlarmService().cancelTripAlarms(parsedTripId);
       } else {
         await TripReadinessAlarmService()
@@ -328,42 +332,179 @@ class _MainAppState extends State<MainApp> {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: _locale,
+        // respect the phone's text size, within limits the layouts can hold (same as the customer app)
+        builder: (context, child) => MediaQuery.withClampedTextScaling(
+              minScaleFactor: 0.9,
+              maxScaleFactor: 1.2,
+              child: child!,
+            ),
         home: const MyHomePage(),
       ),
     );
   }
 
   customizeAppTheme() {
-    return ThemeData(
+    // Same brand theme as the customer app: navy primary, gold accent with white text,
+    // Cairo for every text style, and the same shapes so default widgets match the screens.
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: AppTheme.primary,
+      brightness: Brightness.light,
+    ).copyWith(
+      primary: AppTheme.primary,
+      onPrimary: Colors.white,
+      secondary: AppTheme.gold,
+      onSecondary: Colors.white,
+      surface: Colors.white,
+      onSurface: AppTheme.darkGrey,
+      error: AppTheme.error,
+    );
+    final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    final buttonText = GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.w700);
+
+    final baseTheme = ThemeData(
       fontFamily: GoogleFonts.cairo().fontFamily,
-      textTheme: GoogleFonts.cairoTextTheme(),
-      primaryTextTheme: GoogleFonts.cairoTextTheme(),
-      colorScheme: const ColorScheme.light().copyWith(
-        primary: AppTheme.veryLightPrimary,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: AppTheme.beepgoBackground,
+      appBarTheme: AppBarTheme(
+        backgroundColor: AppTheme.primary,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: GoogleFonts.cairo(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.gold,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: AppTheme.lightGrey,
+          elevation: 0,
+          minimumSize: const Size(64, 50),
+          shape: buttonShape,
+          textStyle: buttonText,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppTheme.primary,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(64, 50),
+          shape: buttonShape,
+          textStyle: buttonText,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppTheme.primary,
+          side: const BorderSide(color: AppTheme.gold, width: 1.4),
+          minimumSize: const Size(64, 50),
+          shape: buttonShape,
+          textStyle: buttonText,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppTheme.primary,
+          textStyle: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: AppTheme.lightGrey),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.white,
+        selectedColor: const Color(0xFFE8EEF8),
+        side: const BorderSide(color: AppTheme.lightGrey),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.w700, color: AppTheme.darkGrey),
+        secondaryLabelStyle: GoogleFonts.cairo(fontWeight: FontWeight.w700, color: AppTheme.primary),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppTheme.darkGrey,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppTheme.gold,
+        linearTrackColor: AppTheme.veryLightGrey,
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: AppTheme.primary,
+        unselectedLabelColor: AppTheme.normalGrey,
+        indicatorColor: AppTheme.primary,
+        dividerColor: Colors.transparent,
+        labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+        unselectedLabelStyle: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : null),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppTheme.primary : null),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppTheme.primary : null),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppTheme.primary : AppTheme.veryLightPrimary),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: AppTheme.primary,
+        titleTextStyle: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.darkGrey),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppTheme.gold,
+        foregroundColor: Colors.white,
       ),
       dividerTheme: const DividerThemeData(
         color: AppTheme.lightGrey,
         thickness: 1,
       ),
-      inputDecorationTheme: const InputDecorationTheme(
-        labelStyle: TextStyle(
-          color: AppTheme.veryLightPrimary,
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: AppTheme.primary,
+        selectionHandleColor: AppTheme.primary,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        labelStyle: GoogleFonts.cairo(color: AppTheme.normalGrey),
+        floatingLabelStyle: GoogleFonts.cairo(color: AppTheme.primary, fontWeight: FontWeight.w700),
+        hintStyle: GoogleFonts.cairo(color: AppTheme.veryLightPrimary),
+        focusedBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: AppTheme.primary, width: 1.6),
         ),
-        hintStyle: TextStyle(
-          color: AppTheme.veryLightPrimary,
-        ),
-        focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: AppTheme.veryLightPrimary,
-          ),
-        ),
-        enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: AppTheme.veryLightPrimary,
-          ),
+        enabledBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: AppTheme.lightGrey),
         ),
       ),
     );
+
+    // Cairo covers Arabic and Latin, so both languages share one typeface
+    try {
+      return baseTheme.copyWith(
+        textTheme: GoogleFonts.cairoTextTheme(baseTheme.textTheme).apply(
+          bodyColor: AppTheme.darkGrey,
+          displayColor: AppTheme.darkGrey,
+        ),
+        primaryTextTheme: GoogleFonts.cairoTextTheme(baseTheme.primaryTextTheme),
+      );
+    } catch (e) {
+      return baseTheme;
+    }
   }
 }
 
@@ -375,10 +516,8 @@ class MyHomePage extends StatefulWidget {
 }
 
 class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
-  FirebaseMessaging? _messaging;
   ThisApplicationViewModel thisAppModel =
   serviceLocator<ThisApplicationViewModel>();
-  int notificationCounter = 1;
 
   final List<Widget> _children = [
     const HomeTab(),
@@ -386,13 +525,9 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     const ServicesScreen(),
     const MoreScreen()
   ];
-  final List<IconData> _tabIcons = [
-    Icons.account_tree_outlined,
-    Icons.credit_card,
-    Icons.notifications,
-    Icons.menu,
-  ];
   PageController? _pageController;
+  StreamSubscription<RemoteMessage>? _foregroundMessages;
+  StreamSubscription<RemoteMessage>? _openedMessages;
 
   int _currentIndex = 0;
 
@@ -407,9 +542,8 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       logDebug("loading ...");
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      setState(() {
-        _refreshData();
-      });
+      if (!mounted) return;
+      _refreshData();
       if (thisAppModel.isLoggedIn == true) {
         thisAppModel.checkLocationAndPermissionStatus(requestIfDenied: true);
       }
@@ -417,6 +551,7 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       await TripReadinessAlarmService().consumeAndHandlePendingLaunchResponse(
         isLoggedIn: thisAppModel.isLoggedIn == true,
       );
+      if (!mounted) return;
       final pendingChoiceTripId =
           TripReadinessAlarmService().consumePendingReadinessChoiceTripId();
       if (pendingChoiceTripId != null) {
@@ -430,13 +565,21 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       final pendingMovementTripId =
           TripReadinessAlarmService().consumePendingMovementTripId();
       if (pendingMovementTripId != null) {
-        _openTripForMovement(pendingMovementTripId);
+        _startTripFromRing(pendingMovementTripId);
+      }
+      final pendingStartPromptTripId =
+          TripReadinessAlarmService().consumePendingStartPromptTripId();
+      if (pendingStartPromptTripId != null) {
+        _showStartPromptDialog(pendingStartPromptTripId);
       }
     });
   }
 
   @override
   void dispose() {
+    _foregroundMessages?.cancel();
+    _openedMessages?.cancel();
+    _pageController?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -456,7 +599,12 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     alarmService.onOpenTripForMovementRequested = (int tripId) {
       if (!mounted) return;
       alarmService.consumePendingMovementTripId();
-      _openTripForMovement(tripId);
+      _startTripFromRing(tripId);
+    };
+    alarmService.onStartPromptRequested = (int tripId) {
+      if (!mounted) return;
+      alarmService.consumePendingStartPromptTripId();
+      _showStartPromptDialog(tripId);
     };
     alarmService.onDocumentUpdateFromNotificationRequested =
         (int? documentId, String? documentName, String? reason) {
@@ -553,6 +701,145 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
                 ),
               ),
             ],
+          ),
+        );
+      },
+    );
+  }
+
+  Trip? _findMyTrip(int tripId) {
+    for (final t in thisAppModel.myTrips) {
+      if (t.id == tripId) return t;
+    }
+    return null;
+  }
+
+  /// «ابدأ التحرك» on the 30-minute start ring: start the trip and open the map to the first
+  /// stop. A still-unanswered readiness call is answered «جاهز» first, since the server can't
+  /// record readiness once the trip has started.
+  Future<void> _startTripFromRing(int tripId) async {
+    if (!mounted) return;
+    final alarm = TripReadinessAlarmService();
+    final trip = _findMyTrip(tripId);
+    final alreadyStarted = trip != null && (trip.startedAt != null || trip.movementStartedAt != null);
+    if (!alreadyStarted) {
+      if (alarm.isReadinessPending(tripId)) {
+        try {
+          await alarm.respondReadiness(tripId, 'confirmed', ringsCount: 1);
+        } catch (_) {}
+      }
+      try {
+        await thisAppModel.startTripRedesign(tripId);
+      } catch (e) {
+        // e.g. a late start that needs approval: the trip screen shows what to do next
+        final msg = e.toString().replaceFirst(RegExp(r'^(Exception: )+'), '').trim();
+        Fluttertoast.showToast(
+          msg: msg.isNotEmpty ? msg : 'تعذر بدء الرحلة، حاول من شاشة الرحلة',
+          toastLength: Toast.LENGTH_LONG,
+        );
+      }
+    }
+    if (mounted) _openTripForMovement(tripId);
+  }
+
+  /// In-app start prompt (body tap on the start ring): one big «ابدأ التحرك» button.
+  void _showStartPromptDialog(int tripId) {
+    if (!mounted) return;
+    final trip = _findMyTrip(tripId);
+    final details = trip?.plannedTripDetail;
+    final first = (details != null && details.isNotEmpty) ? details.first : null;
+    final String timeText = first != null
+        ? Tools.formatTripTime(trip?.plannedDate, first.plannedTimeStamp)
+        : '';
+    final String firstStop = first?.stop?.name ?? '';
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Dialog(
+            insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 12.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 72.r,
+                      height: 72.r,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.directions_bus_rounded, color: AppTheme.gold, size: 38.r),
+                    ),
+                  ),
+                  SizedBox(height: 14.h),
+                  Text(
+                    'حان وقت التحرك',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.beepgoDarkNavy,
+                      fontFamily: 'Cairo',
+                    ),
+                  ),
+                  if (timeText.isNotEmpty) ...[
+                    SizedBox(height: 6.h),
+                    Text(
+                      'رحلتك الساعة $timeText',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.beepgoDarkNavy,
+                        fontFamily: 'Cairo',
+                      ),
+                    ),
+                  ],
+                  if (firstStop.isNotEmpty) ...[
+                    SizedBox(height: 4.h),
+                    Text(
+                      'أول محطة: $firstStop',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        color: AppTheme.normalGrey,
+                        fontFamily: 'Cairo',
+                      ),
+                    ),
+                  ],
+                  SizedBox(height: 22.h),
+                  SizedBox(
+                    height: 58.h,
+                    child: ElevatedButton.icon(
+                      key: const Key('start_ring_start_movement'),
+                      onPressed: () {
+                        Navigator.of(dialogContext).pop();
+                        _startTripFromRing(tripId);
+                      },
+                      icon: Icon(Icons.navigation_rounded, size: 26.r),
+                      label: Text(
+                        'ابدأ التحرك',
+                        style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w800, fontFamily: 'Cairo'),
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    child: Text(
+                      'لاحقاً',
+                      style: TextStyle(fontSize: 14.sp, color: AppTheme.normalGrey, fontFamily: 'Cairo'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },
@@ -858,7 +1145,7 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   }
 
   void initAndRegisterNotification() {
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    _foregroundMessages = FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       // Parse the message received
       PushNotification notification = PushNotification(
           title: message.data["title"] ?? message.notification?.title ?? 'إشعار جديد',
@@ -947,17 +1234,17 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
       // For displaying the notification as an overlay
       showNotification(notification);
-      showNotificationDialog(context, notification);
+      if (mounted) showNotificationDialog(context, notification);
     });
 
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    _openedMessages = FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       _handleOpenedOrInitialRemoteMessage(message, showOverlay: true);
     });
 
     FirebaseMessaging.instance
         .getInitialMessage()
         .then((RemoteMessage? initialMessage) {
-      if (initialMessage != null) {
+      if (mounted && initialMessage != null) {
         _handleOpenedOrInitialRemoteMessage(
           initialMessage,
           showOverlay: false,
@@ -1126,7 +1413,6 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
         onRefresh: _refreshData,
         child: Scaffold(
           backgroundColor: AppTheme.backgroundColor,
-          appBar: getAppBar(),
           body: SizedBox.expand(
             child: PageView(
               controller: _pageController,
@@ -1138,107 +1424,18 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
               children: _children,
             ),
           ),
-          bottomNavigationBar: Container(
-            height: 76.h,
-            decoration: const BoxDecoration(
-              color: Color(0xFFFFFFFF),
-              border: Border(
-                top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-              ),
-            ),
-            child: SafeArea(
-              bottom: true,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: List.generate(
-                    4,
-                    (index) {
-                      final loc = AppLocalizations.of(context);
-                      final List<Map<String, dynamic>> navigationTabs = [
-                        {
-                          'label': loc?.homeNavTab ?? 'الرئيسية',
-                          'icon': Icons.home_outlined,
-                          'activeIcon': Icons.home,
-                        },
-                        {
-                          'label': loc?.weeklySchedule ?? 'الجدول الأسبوعي',
-                          'icon': Icons.calendar_month_outlined,
-                          'activeIcon': Icons.calendar_month,
-                        },
-                        {
-                          'label': loc?.servicesNavTab ?? 'الخدمات',
-                          'icon': Icons.grid_view_outlined,
-                          'activeIcon': Icons.grid_view,
-                        },
-                        {
-                          'label': loc?.accountNavTab ?? 'الحساب',
-                          'icon': Icons.person_outline,
-                          'activeIcon': Icons.person,
-                        },
-                      ];
-                      final tab = navigationTabs[index];
-                      final isActive = _currentIndex == index;
-
-                      Widget tabIcon = Icon(
-                        isActive ? tab['activeIcon'] : tab['icon'],
-                        color: isActive
-                            ? const Color(0xFFFF9F1C)
-                            : const Color(0xFF64748B),
-                        size: 22.w,
-                      );
-
-                      return Expanded(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            setState(() {
-                              _currentIndex = index;
-                            });
-                            _pageController?.jumpToPage(index);
-                          },
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              tabIcon,
-                              SizedBox(height: 2.h),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  tab['label'],
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: isActive
-                                        ? const Color(0xFF0B1E43)
-                                        : const Color(0xFF64748B),
-                                    fontSize: 10.sp,
-                                    fontWeight: isActive
-                                        ? FontWeight.bold
-                                        : FontWeight.w500,
-                                    fontFamily: 'Cairo',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
+          bottomNavigationBar: DriverNavigationBar(
+            currentIndex: _currentIndex,
+            onSelected: (index) {
+              setState(() => _currentIndex = index);
+              _pageController?.jumpToPage(index);
+            },
           ),
         ),
       );
     }
 
-  PreferredSizeWidget? getAppBar() {
-    return null;
-  }
+
 }
 
 

@@ -227,6 +227,10 @@ class PassengerManifestSummary {
 class AlightingPassengerItem {
   final int reservationId;
   final String? ticketNumber;
+  // terms section 2: 'adult' | 'child' (2-11, own seat); null for older bookings
+  final String? passengerType;
+  // children under 2 riding on this passenger's lap
+  final int infantCount;
   final String? pickupStopName;
   final String? destinationStopName;
   final CustomerInfo customer;
@@ -238,6 +242,8 @@ class AlightingPassengerItem {
   AlightingPassengerItem({
     required this.reservationId,
     this.ticketNumber,
+    this.passengerType,
+    this.infantCount = 0,
     this.pickupStopName,
     this.destinationStopName,
     required this.customer,
@@ -247,6 +253,8 @@ class AlightingPassengerItem {
     required this.payment,
   });
 
+  bool get isChild => passengerType == 'child';
+
   factory AlightingPassengerItem.fromJson(Map<String, dynamic> json) {
     final alightingStatus = json['alighting_status']?.toString() ?? 'pending';
     return AlightingPassengerItem(
@@ -254,6 +262,8 @@ class AlightingPassengerItem {
           ? json['reservation_id']
           : int.tryParse(json['reservation_id']?.toString() ?? '0') ?? 0,
       ticketNumber: json['ticket_number']?.toString(),
+      passengerType: json['passenger_type']?.toString(),
+      infantCount: int.tryParse(json['infant_count']?.toString() ?? '') ?? 0,
       pickupStopName: json['pickup_stop_name']?.toString() ??
           (json['pickup_stop'] is Map ? json['pickup_stop']['name']?.toString() : null),
       destinationStopName: json['destination_stop_name']?.toString() ??
@@ -276,6 +286,10 @@ class AlightingPassengerItem {
 class PassengerManifestItem {
   final int reservationId;
   final String? ticketNumber;
+  // terms section 2: 'adult' | 'child' (2-11, own seat); null for older bookings
+  final String? passengerType;
+  // children under 2 riding on this passenger's lap
+  final int infantCount;
   final String? pickupStopName;
   final String? destinationStopName;
   final CustomerInfo customer;
@@ -289,6 +303,8 @@ class PassengerManifestItem {
   PassengerManifestItem({
     required this.reservationId,
     this.ticketNumber,
+    this.passengerType,
+    this.infantCount = 0,
     this.pickupStopName,
     this.destinationStopName,
     required this.customer,
@@ -307,12 +323,16 @@ class PassengerManifestItem {
     return DateTime.tryParse(noShowAvailableAt!.trim());
   }
 
+  bool get isChild => passengerType == 'child';
+
   factory PassengerManifestItem.fromJson(Map<String, dynamic> json) {
     return PassengerManifestItem(
       reservationId: json['reservation_id'] is int
           ? json['reservation_id']
           : int.tryParse(json['reservation_id']?.toString() ?? '0') ?? 0,
       ticketNumber: json['ticket_number']?.toString(),
+      passengerType: json['passenger_type']?.toString(),
+      infantCount: int.tryParse(json['infant_count']?.toString() ?? '') ?? 0,
       pickupStopName: json['pickup_stop_name']?.toString() ?? (json['pickup_stop'] is Map ? json['pickup_stop']['name']?.toString() : null),
       destinationStopName: json['destination_stop_name']?.toString() ?? (json['destination_stop'] is Map ? json['destination_stop']['name']?.toString() : null),
       customer: json['customer'] != null && json['customer'] is Map<String, dynamic>

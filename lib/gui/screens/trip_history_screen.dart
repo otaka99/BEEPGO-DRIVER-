@@ -294,7 +294,7 @@ class _TripHistoryScreenState extends State<TripHistoryScreen> {
             label: isArabic ? "مكتملة" : "Completed",
             isSelected: _selectedStatusFilter == TripStatusFilter.completed,
             activeBgColor: const Color(0xFFE8F8F0),
-            activeTextColor: const Color(0xFF00C853),
+            activeTextColor: const Color(0xFF16A34A),
             onTap: () {
               setState(() {
                 _selectedStatusFilter = TripStatusFilter.completed;
@@ -532,7 +532,7 @@ class _TripHistoryScreenState extends State<TripHistoryScreen> {
 
   Widget _buildTripCard(TripHistoryItem item, bool isArabic) {
     final isCancelled = item.cancelledAt != null;
-    final statusColor = isCancelled ? const Color(0xFFEF4444) : const Color(0xFF00C853);
+    final statusColor = isCancelled ? const Color(0xFFEF4444) : const Color(0xFF16A34A);
     final statusBgColor = isCancelled ? const Color(0xFFFEE2E2) : const Color(0xFFE8F8F0);
     final statusText = isCancelled ? (isArabic ? "ملغاة" : "Cancelled") : (isArabic ? "مكتملة" : "Completed");
 
@@ -573,7 +573,7 @@ class _TripHistoryScreenState extends State<TripHistoryScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
+                Flexible(child: Row(
                   children: [
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
@@ -592,16 +592,16 @@ class _TripHistoryScreenState extends State<TripHistoryScreen> {
                       ),
                     ),
                     SizedBox(width: 8.w),
-                    Text(
+                    Flexible(child: Text(
                       _formatDate(item.plannedDate, isArabic),
                       style: TextStyle(
                         color: const Color(0xFF64748B),
                         fontSize: 12.sp,
                         fontFamily: 'Cairo',
                       ),
-                    ),
+                    )),
                   ],
-                ),
+                )),
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                   decoration: BoxDecoration(
