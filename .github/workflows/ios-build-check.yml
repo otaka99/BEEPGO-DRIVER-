@@ -14,7 +14,7 @@ on:
 
 jobs:
   ios-build-check:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
 
     steps:
@@ -24,6 +24,7 @@ jobs:
       - name: Print Xcode and macOS versions
         run: |
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
           sw_vers
 
       - name: Install Flutter
@@ -52,14 +53,20 @@ jobs:
         run: |
           mkdir -p logs
           set -o pipefail
-          flutter build ios --no-codesign --debug 2>&1 | tee logs/flutter-build-debug.log
+          flutter build ios --no-codesign --debug --verbose 2>&1 | tee logs/flutter-build-debug.log
 
       - name: Build iOS (release, no-codesign)
         shell: bash
         run: |
           mkdir -p logs
           set -o pipefail
-          flutter build ios --no-codesign --release 2>&1 | tee logs/flutter-build-release.log
+          flutter build ios --no-codesign --release --verbose 2>&1 | tee logs/flutter-build-release.log
+
+      - name: Print Xcode/linker errors on failure
+        if: failure()
+        shell: bash
+        run: |
+          grep -nE "error:|Error \(Xcode\)|Undefined symbol|ld: |fatal error" logs/*.log | head -120 || true
 
       - name: Upload iOS build logs and Podfile.lock
         if: always()
