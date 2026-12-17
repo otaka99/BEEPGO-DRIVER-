@@ -1,0 +1,72 @@
+name: iOS build check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - develop
+    paths:
+      - 'ios/**'
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/ios-build-check.yml'
+
+jobs:
+  ios-build-check:
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print Xcode and macOS versions
+        run: |
+          xcodebuild -version
+          sw_vers
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.41.9'
+          cache: true
+
+      - name: Print Flutter version
+        run: flutter --version
+
+      - name: Install Dart dependencies
+        run: flutter pub get
+
+      - name: Install CocoaPods dependencies
+        shell: bash
+        run: |
+          mkdir -p logs
+          set -o pipefail
+          cd ios
+          pod install --repo-update 2>&1 | tee ../logs/pod-install.log
+
+      - name: Build iOS (debug, no-codesign)
+        shell: bash
+        run: |
+          mkdir -p logs
+          set -o pipefail
+          flutter build ios --no-codesign --debug 2>&1 | tee logs/flutter-build-debug.log
+
+      - name: Build iOS (release, no-codesign)
+        shell: bash
+        run: |
+          mkdir -p logs
+          set -o pipefail
+          flutter build ios --no-codesign --release 2>&1 | tee logs/flutter-build-release.log
+
+      - name: Upload iOS build logs and Podfile.lock
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs
+          if-no-files-found: warn
+          path: |
+            logs/
+            ios/Podfile.lock
