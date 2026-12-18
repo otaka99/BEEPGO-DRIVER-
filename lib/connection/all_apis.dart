@@ -9,7 +9,6 @@ import 'package:beepgo_driver/connection/response/notifications_response.dart';
 import 'package:beepgo_driver/connection/response/auth_response.dart';
 import 'package:beepgo_driver/connection/response/trips_response.dart';
 import 'package:beepgo_driver/model/trip.dart';
-import 'package:beepgo_driver/model/user.dart';
 import 'package:beepgo_driver/model/emergency_reason.dart';
 import 'package:beepgo_driver/model/passenger_manifest.dart';
 import 'package:beepgo_driver/model/stop_skip_request.dart';
@@ -214,21 +213,6 @@ class AllApis {
       return client != null
           ? client.post(uri, headers: effectiveHeaders, body: body)
           : http.post(uri, headers: effectiveHeaders, body: body);
-    }
-
-    Future<Response> _httpDelete(
-      Uri uri, {
-      Map<String, String>? headers,
-      Object? body,
-    }) {
-      final effectiveHeaders = <String, String>{
-        clientCapabilitiesHeader: clientCapabilitiesValue,
-        ...?headers,
-      };
-      final client = _httpClient;
-      return client != null
-          ? client.delete(uri, headers: effectiveHeaders, body: body)
-          : http.delete(uri, headers: effectiveHeaders, body: body);
     }
 
     Future<http.StreamedResponse> _httpSendMultipart(

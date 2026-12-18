@@ -177,12 +177,6 @@ class NavigationAudioController {
     }
   }
 
-  Future<DriverAudioMode> cycleMode() async {
-    final next = currentMode.nextMode;
-    await setMode(next);
-    return next;
-  }
-
   Future<void> applyToNavigationSession({
     required bool isNavSessionInitialized,
   }) async {

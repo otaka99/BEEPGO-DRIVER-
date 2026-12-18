@@ -15,6 +15,7 @@ import '../../utils/camera_follow_coordinator.dart';
 import '../../utils/dp1_station_flow_coordinator.dart';
 import '../../utils/dp2_trip_change_coordinator.dart';
 import '../../utils/navigation_audio_controller.dart';
+import '../../utils/map_auto_hide_prefs.dart';
 import '../../utils/navigation_launcher_helper.dart';
 import '../../utils/navigation_metrics_helper.dart';
 import '../../utils/navigation_perf_metrics.dart';
@@ -69,6 +70,15 @@ class _BeepGoInternalNavigationWidgetState
   Timer? _syncTimer;
   Timer? _waitingTimer;
   Timer? _countdownTimer;
+
+  // Map panels hide after a few seconds without a touch while driving (setting in More),
+  // so the map, Google's turn arrows and the big sound / recenter buttons stay clear.
+  bool _panelsVisible = true;
+  bool _panelsMustShow = false;
+  bool _showTapHint = false;
+  Timer? _panelsHideTimer;
+  Widget? _cachedMapView;
+  Timer? _tapHintTimer;
   final ValueNotifier<int> _bottomCardTick = ValueNotifier<int>(0);
   bool _wasTargetEarly = false;
 
@@ -249,6 +259,10 @@ class _BeepGoInternalNavigationWidgetState
     _cameraFollowCoordinator = CameraFollowCoordinator(
       onRestoreFollow: _applyFollowCameraToView,
     );
+    MapAutoHidePrefs.seconds.addListener(_showPanels);
+    MapAutoHidePrefs.load().then((_) {
+      if (mounted) _schedulePanelsHide();
+    });
     _activeTripSnapshot = widget.trip;
     _currentLifecycle = widget.trip.lifecycle;
     _waitingSecondsLeft = _currentLifecycle?.waitingSecondsRemaining ?? 0;
@@ -351,6 +365,9 @@ class _BeepGoInternalNavigationWidgetState
     _syncTimer?.cancel();
     _waitingTimer?.cancel();
     _countdownTimer?.cancel();
+    _panelsHideTimer?.cancel();
+    _tapHintTimer?.cancel();
+    MapAutoHidePrefs.seconds.removeListener(_showPanels);
     _bottomCardTick.dispose();
     _positionStreamSub?.cancel();
     _navInfoSub?.cancel();
@@ -435,6 +452,8 @@ class _BeepGoInternalNavigationWidgetState
 
   void _listenToNavInfo() {
     try {
+      // one listener for the whole trip: a retried session setup must not add a second one
+      _navInfoSub?.cancel();
       _navInfoSub = GoogleMapsNavigator.setNavInfoListener((NavInfoEvent event) {
         if (!mounted) return;
         final navDist = event.navInfo.distanceToNextDestinationMeters;
@@ -1279,91 +1298,102 @@ class _BeepGoInternalNavigationWidgetState
     }
   }
 
+  /// Shows the panels again (any touch) and restarts the hide countdown.
+  void _showPanels() {
+    _panelsHideTimer?.cancel();
+    _panelsHideTimer = null;
+    if (mounted && (!_panelsVisible || _showTapHint)) {
+      setState(() {
+        _panelsVisible = true;
+        _showTapHint = false;
+      });
+    }
+    _schedulePanelsHide();
+  }
+
+  void _schedulePanelsHide() {
+    _panelsHideTimer?.cancel();
+    _panelsHideTimer = null;
+    final secs = MapAutoHidePrefs.seconds.value;
+    if (secs <= 0) return;
+    _panelsHideTimer = Timer(Duration(seconds: secs), () {
+      _panelsHideTimer = null;
+      // never hide while the driver has to act (near / at a stop, errors, skip request)
+      if (!mounted || _panelsMustShow) return;
+      setState(() {
+        _panelsVisible = false;
+        _showTapHint = true;
+      });
+      _tapHintTimer?.cancel();
+      _tapHintTimer = Timer(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _showTapHint = false);
+      });
+    });
+  }
+
+  /// Big round button with a short word under it (easy to hit and to understand while driving).
+  Widget _buildMapRoundButton({
+    required Key key,
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          key: key,
+          color: Colors.white,
+          shape: const CircleBorder(),
+          elevation: 6,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () {
+              onTap();
+              _showPanels();
+            },
+            child: SizedBox(
+              width: 60.r,
+              height: 60.r,
+              child: Icon(icon, color: iconColor, size: 30.r),
+            ),
+          ),
+        ),
+        SizedBox(height: 4.h),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 1.h),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.92),
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: AppTheme.beepgoDarkNavy,
+              fontSize: 11.sp,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Cairo',
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// One tap turns the navigation voice off or back on.
   Widget _buildNavigationAudioControl() {
     return ValueListenableBuilder<DriverAudioMode>(
       valueListenable: _audioController.modeNotifier,
       builder: (context, mode, _) {
-        final Color iconColor = mode == DriverAudioMode.silent
-            ? Colors.redAccent
-            : (mode == DriverAudioMode.alertsOnly
-                ? Colors.orange.shade800
-                : AppTheme.beepgoDarkNavy);
-
-        return Material(
-          color: Colors.white,
-          elevation: 4,
-          borderRadius: BorderRadius.circular(24.r),
-          child: PopupMenuButton<DriverAudioMode>(
-            key: const Key('nav_audio_mode_selector'),
-            initialValue: mode,
-            tooltip: 'التحكم في صوت الملاحة',
-            onSelected: (selected) {
-              _audioController.setMode(selected);
-            },
-            itemBuilder: (ctx) => DriverAudioMode.values
-                .map(
-                  (option) => PopupMenuItem<DriverAudioMode>(
-                    key: Key('nav_audio_option_${option.storageValue}'),
-                    value: option,
-                    child: Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: Row(
-                        children: [
-                          Icon(
-                            option.icon,
-                            size: 18,
-                            color: option == mode
-                                ? AppTheme.primary
-                                : AppTheme.beepgoDarkNavy,
-                          ),
-                          SizedBox(width: 8.w),
-                          Expanded(
-                            child: Text(
-                              option.labelAr,
-                              style: TextStyle(
-                                fontFamily: 'Cairo',
-                                fontSize: 13.sp,
-                                fontWeight: option == mode
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                                color: AppTheme.beepgoDarkNavy,
-                              ),
-                            ),
-                          ),
-                          if (option == mode)
-                            const Icon(
-                              Icons.check,
-                              size: 16,
-                              color: AppTheme.primary,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                )
-                .toList(),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(mode.icon, size: 18, color: iconColor),
-                    SizedBox(width: 6.w),
-                    Text(
-                      mode.labelAr,
-                      style: TextStyle(
-                        color: AppTheme.beepgoDarkNavy,
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Cairo',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        final bool isOn = mode != DriverAudioMode.silent;
+        return _buildMapRoundButton(
+          key: const Key('nav_audio_toggle'),
+          icon: isOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+          iconColor: isOn ? AppTheme.beepgoDarkNavy : AppTheme.error,
+          label: isOn ? 'الصوت' : 'صامت',
+          onTap: () => _audioController.setMode(
+            isOn ? DriverAudioMode.silent : DriverAudioMode.allAudio,
           ),
         );
       },
@@ -1439,11 +1469,40 @@ class _BeepGoInternalNavigationWidgetState
             (isWaitingAtStop || isAtFinalStop || _stationSheetExpanded) &&
             widget.trip.id != null;
 
+    // panels always stay up while the driver has to read or press something
+    final bool panelsMustShow = showStationBottomSheet ||
+        isAtFinalStop ||
+        isWaitingAtStop ||
+        isFinalStopSkippedReview ||
+        isWithinRadius ||
+        _hasNavigationError ||
+        pendingSkipRequest != null;
+    if (panelsMustShow != _panelsMustShow) {
+      _panelsMustShow = panelsMustShow;
+      if (!panelsMustShow) {
+        // driving again: show the panels, then hide them after the usual wait
+        WidgetsBinding.instance.addPostFrameCallback((_) => _showPanels());
+      }
+    }
+    final bool panelsShown =
+        panelsMustShow || _panelsVisible || MapAutoHidePrefs.seconds.value <= 0;
+    const Duration panelAnim = Duration(milliseconds: 250);
+    final double bottomSafe = MediaQuery.of(context).padding.bottom;
+    // when our panels are hidden the buttons sit above Google's own bottom bar
+    final double buttonsBottom = showStationBottomSheet
+        ? 250.h
+        : (panelsShown ? 130.h : 96.h + bottomSafe);
+
     return Scaffold(
-      body: Stack(
+      body: Listener(
+        // any touch brings the panels back (the map still gets the gesture)
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _showPanels(),
+        child: Stack(
         children: [
-          // REAL GOOGLE NAVIGATION VIEW
-          GoogleMapsNavigationView(
+          // REAL GOOGLE NAVIGATION VIEW (built once: the panels above it rebuild often,
+          // the map platform view itself never needs to)
+          _cachedMapView ??= GoogleMapsNavigationView(
             onViewCreated: (GoogleNavigationViewController controller) {
               _navigationViewController = controller;
               _cameraFollowCoordinator.recenterNow();
@@ -1475,7 +1534,16 @@ class _BeepGoInternalNavigationWidgetState
             top: 0,
             left: 0,
             right: 0,
-            child: SafeArea(
+            child: IgnorePointer(
+              ignoring: !panelsShown,
+              child: AnimatedSlide(
+                offset: panelsShown ? Offset.zero : const Offset(0, -1.3),
+                duration: panelAnim,
+                curve: Curves.easeOut,
+                child: AnimatedOpacity(
+                  opacity: panelsShown ? 1 : 0,
+                  duration: panelAnim,
+                  child: SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 child: Directionality(
@@ -1587,24 +1655,66 @@ class _BeepGoInternalNavigationWidgetState
                 ),
               ),
             ),
+                ),
+              ),
+            ),
           ),
 
-          // FLOATING AUDIO CONTROL PILL (D-32: 3 modes, isolated rebuilds, immediate SDK apply)
-          Positioned(
-            bottom: showStationBottomSheet ? 250.h : 130.h,
+          // "tap to show" hint right after the panels hide
+          if (_showTapHint && !panelsShown)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 12.h,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: Center(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                    decoration: BoxDecoration(
+                      color: AppTheme.beepgoDarkNavy.withOpacity(0.88),
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      textDirection: TextDirection.rtl,
+                      children: [
+                        Icon(Icons.touch_app_rounded, color: AppTheme.gold, size: 18.r),
+                        SizedBox(width: 6.w),
+                        Text(
+                          'المس الشاشة لإظهار التفاصيل',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Cairo',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+          // SOUND ON / OFF (one tap) — always on screen
+          AnimatedPositioned(
+            duration: panelAnim,
+            bottom: buttonsBottom,
             left: 16.w,
             child: _buildNavigationAudioControl(),
           ),
 
-          // FLOATING CONTROL BUTTON (Recenter Camera)
-          Positioned(
-            bottom: showStationBottomSheet ? 250.h : 130.h,
+          // RECENTER — always on screen
+          AnimatedPositioned(
+            duration: panelAnim,
+            bottom: buttonsBottom,
             right: 16.w,
-            child: FloatingActionButton.small(
-              heroTag: 'recenter_cam',
-              backgroundColor: Colors.white,
-              onPressed: _recenterCamera,
-              child: const Icon(Icons.my_location, color: AppTheme.beepgoDarkNavy),
+            child: _buildMapRoundButton(
+              key: const Key('nav_recenter'),
+              icon: Icons.my_location_rounded,
+              iconColor: AppTheme.beepgoDarkNavy,
+              label: 'موقعي',
+              onTap: _recenterCamera,
             ),
           ),
 
@@ -1639,7 +1749,16 @@ class _BeepGoInternalNavigationWidgetState
               bottom: 0,
               left: 0,
               right: 0,
-              child: SafeArea(
+              child: IgnorePointer(
+                ignoring: !panelsShown,
+                child: AnimatedSlide(
+                  offset: panelsShown ? Offset.zero : const Offset(0, 1.3),
+                  duration: panelAnim,
+                  curve: Curves.easeOut,
+                  child: AnimatedOpacity(
+                    opacity: panelsShown ? 1 : 0,
+                    duration: panelAnim,
+                    child: SafeArea(
                 child: Container(
                   padding: EdgeInsets.all(16.w),
                   margin: EdgeInsets.all(16.w),
@@ -1695,8 +1814,12 @@ class _BeepGoInternalNavigationWidgetState
                   ),
                 ),
               ),
+                  ),
+                ),
+              ),
             ),
         ],
+      ),
       ),
     );
   }
@@ -1784,7 +1907,7 @@ class _BeepGoInternalNavigationWidgetState
           Text(
             "المسافة: $remainingDistanceStr",
             style: TextStyle(
-              color: const Color(0xFF00C853),
+              color: const Color(0xFF16A34A),
               fontSize: 13.sp,
               fontWeight: FontWeight.bold,
               fontFamily: 'Cairo',
@@ -1795,7 +1918,7 @@ class _BeepGoInternalNavigationWidgetState
         ],
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: canConfirmArrival ? const Color(0xFF00C853) : const Color(0xFFE2E8F0),
+            backgroundColor: canConfirmArrival ? const Color(0xFF16A34A) : const Color(0xFFE2E8F0),
             disabledBackgroundColor: const Color(0xFFE2E8F0),
             minimumSize: Size(double.infinity, 50.h),
             shape: RoundedRectangleBorder(
@@ -1925,7 +2048,7 @@ class _BeepGoInternalNavigationWidgetState
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.flag_circle_rounded, color: const Color(0xFF00C853), size: 24.sp),
+            Icon(Icons.flag_circle_rounded, color: const Color(0xFF16A34A), size: 24.sp),
             SizedBox(width: 8.w),
             Flexible(
               child: Text(
@@ -1981,7 +2104,7 @@ class _BeepGoInternalNavigationWidgetState
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.check_circle, color: const Color(0xFF00C853), size: 22.sp),
+            Icon(Icons.check_circle, color: const Color(0xFF16A34A), size: 22.sp),
             SizedBox(width: 8.w),
             Expanded(
               child: Text(
@@ -2003,7 +2126,7 @@ class _BeepGoInternalNavigationWidgetState
           decoration: BoxDecoration(
             color: const Color(0xFFFFF8EE),
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: const Color(0xFFFF9F1C)),
+            border: Border.all(color: const Color(0xFFF5A114)),
           ),
           child: Column(
             children: [
@@ -2019,7 +2142,7 @@ class _BeepGoInternalNavigationWidgetState
               Text(
                 "$mins:$secs",
                 style: TextStyle(
-                  color: const Color(0xFFFF9F1C),
+                  color: const Color(0xFFF5A114),
                   fontSize: 26.sp,
                   fontWeight: FontWeight.w900,
                   fontFamily: 'Cairo',

@@ -8,7 +8,6 @@ import 'package:beepgo_driver/utils/auth_error_messages.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../connection/utils.dart';
-import '../../connection/all_apis.dart';
 import '../../main.dart';
 import '../../model/loading_state.dart';
 import '../../services/service_locator.dart';
@@ -66,6 +65,10 @@ class SignInWithEmailPasswordFormState extends State<SignInWithEmailPasswordForm
   @override
   Widget build(BuildContext context) {
     return BeepGoAuthScaffold(
+      header: const BeepGoAuthHeader(
+        title: "مرحباً بعودتك",
+        subtitle: "سجل دخولك للبدء في تلقي الرحلات",
+      ),
       child: Center(
         child: Form(
           key: _formKey,
@@ -73,52 +76,6 @@ class SignInWithEmailPasswordFormState extends State<SignInWithEmailPasswordForm
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SizedBox(height: 20.h),
-              // Logo inside rounded card
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.lightGrey, width: 1.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.02),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    )
-                  ],
-                ),
-                child: Image.asset(
-                  "assets/images/logo.png",
-                  height: 48.h,
-                  fit: BoxFit.contain,
-                ),
-              ),
-              SizedBox(height: 24.h),
-              // Welcome Text
-              Text(
-                "مرحباً بعودتك",
-                style: TextStyle(
-                  color: AppTheme.beepgoDarkNavy,
-                  fontSize: 24.sp,
-                  fontFamily: 'Cairo',
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                "سجل دخولك للبدء في تلقي الرحلات",
-                style: TextStyle(
-                  color: AppTheme.normalGrey,
-                  fontSize: 14.sp,
-                  fontFamily: 'Cairo',
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 32.h),
-
               // White Card for fields
               Container(
                 padding: EdgeInsets.all(24.w),
@@ -294,6 +251,7 @@ class SignInWithEmailPasswordFormState extends State<SignInWithEmailPasswordForm
                           });
 
                           thisAppModel.signIn(email, password).then((token) {
+                            if (!mounted || !context.mounted) return;
                             setState(() {
                               isLoading = false;
                             });

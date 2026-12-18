@@ -23,9 +23,9 @@ class _BgButtonBase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool enabled = onPressed != null && !isLoading;
-    return SizedBox(
+    return Container(
       width: double.infinity,
-      height: BgHeights.button,
+      constraints: const BoxConstraints(minHeight: BgHeights.button),
       child: ElevatedButton(
         onPressed: enabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
@@ -36,7 +36,7 @@ class _BgButtonBase extends StatelessWidget {
           elevation: 0,
           shadowColor: Colors.transparent,
           side: side,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(BgRadius.button),
           ),
@@ -50,18 +50,18 @@ class _BgButtonBase extends StatelessWidget {
                   valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
                 ),
               )
-            : FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (icon != null) ...[
-                      Icon(icon, size: 18, color: foregroundColor),
-                      const SizedBox(width: BgSpacing.iconGap),
-                    ],
-                    Text(
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: foregroundColor),
+                    const SizedBox(width: BgSpacing.iconGap),
+                  ],
+                  Flexible(
+                    child: Text(
                       label,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: BgText.fontFamily,
                         fontSize: 15,
@@ -69,15 +69,15 @@ class _BgButtonBase extends StatelessWidget {
                         color: foregroundColor,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
       ),
     );
   }
 }
 
-/// Primary navy button (height 52, radius 14).
+/// Primary navy button (minimum height 52, radius 14).
 class BgPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -105,7 +105,7 @@ class BgPrimaryButton extends StatelessWidget {
   }
 }
 
-/// Secondary outlined button (height 52, radius 14).
+/// Secondary outlined button (minimum height 52, radius 14).
 class BgSecondaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -134,7 +134,7 @@ class BgSecondaryButton extends StatelessWidget {
   }
 }
 
-/// Accent orange button with navy text (height 52, radius 14).
+/// Accent orange button with navy text (minimum height 52, radius 14).
 class BgAccentButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -157,7 +157,8 @@ class BgAccentButton extends StatelessWidget {
       icon: icon,
       isLoading: isLoading,
       backgroundColor: BgColors.orange,
-      foregroundColor: BgColors.navy,
+      // white text on gold, like the customer app
+      foregroundColor: Colors.white,
     );
   }
 }

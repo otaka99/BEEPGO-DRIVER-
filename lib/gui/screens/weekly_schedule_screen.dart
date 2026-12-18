@@ -4,9 +4,11 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 
 import '../../model/trip.dart';
+import '../widgets/completed_schedule_day.dart';
 import '../../services/trip_readiness_alarm_service.dart';
 import '../../utils/tools.dart';
 import '../design/bg_design.dart';
+import '../widgets/driver_navy_header.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../languages/l10n/app_localizations.dart';
 import 'current_trip_screen.dart';
@@ -20,6 +22,7 @@ class WeeklyScheduleScreen extends StatefulWidget {
 
 class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
   int _weekOffset = 0;
+  final _historyKey = GlobalKey<CompletedScheduleDayState>();
   DateTime? _selectedDay;
   final ScrollController _dayScrollController = ScrollController();
   final Set<int> _expandedTripIds = {};
@@ -81,7 +84,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
       case 'moving_to_stop':
       case 'at_stop':
       case 'running':
-        return const Color(0xFF00C853);
+        return const Color(0xFF16A34A);
       case 'completed':
         return const Color(0xFF64748B);
       case 'cancelled':
@@ -165,253 +168,240 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
       activeSelectedDay = days.first;
     }
 
-    final startDateFormatted = DateFormat('d MMMM', localeStr).format(startOfWeek);
-    final endDateFormatted = startOfWeek.year == endOfWeek.year
-        ? DateFormat('d MMMM yyyy', localeStr).format(endOfWeek)
-        : DateFormat('d MMMM yyyy', localeStr).format(endOfWeek);
+    // Western digits, like the customer app's day strip
+    String dayMonth(DateTime d) => "${d.day} ${DateFormat('MMMM', localeStr).format(d)}";
+    final startDateFormatted = startOfWeek.year == endOfWeek.year
+        ? dayMonth(startOfWeek)
+        : "${dayMonth(startOfWeek)} ${startOfWeek.year}";
+    final endDateFormatted = "${dayMonth(endOfWeek)} ${endOfWeek.year}";
     final rangeStr = "$startDateFormatted - $endDateFormatted";
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        title: Text(
-          loc?.weeklySchedule ?? "الجدول الأسبوعي",
-          style: TextStyle(
-            color: const Color(0xFF082C69),
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'Cairo',
-          ),
-        ),
-      ),
-      body: Consumer<ThisApplicationViewModel>(
-        builder: (context, vm, child) {
-          final isLoading = vm.tripsLoadingState.inLoading();
-          final hasError = vm.tripsLoadingState.loadError != null;
-          final trips = vm.myTrips;
-
-          if (isLoading && trips.isEmpty) {
-            return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF082C69)),
-            );
-          }
-
-          if (hasError && trips.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.wifi_off_outlined, size: 48, color: Colors.grey),
-                    SizedBox(height: 12.h),
-                    Text(
-                      loc?.failedToLoadWeeklySchedule ?? "تعذر تحميل الجدول الأسبوعي",
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        color: const Color(0xFF082C69),
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Cairo',
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF082C69),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-                        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
-                      ),
-                      onPressed: () => vm.getDriverTripsEndpoint(),
-                      child: Text(
-                        loc?.retry ?? "إعادة المحاولة",
-                        style: const TextStyle(color: Colors.white, fontFamily: 'Cairo'),
-                      ),
-                    )
-                  ],
+      backgroundColor: const Color(0xFFF7F8FC),
+      body: Column(
+        children: [
+          // Navy header: title, week navigation and the 7 days (same look as the customer app)
+          DriverNavyHeader(
+            bottomPadding: 14,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DriverHeaderTitle(
+                  title: loc?.weeklySchedule ?? "الجدول الأسبوعي",
                 ),
-              ),
-            );
-          }
-
-          // Filter trips for the selected day
-          final dayTrips = trips.where((t) {
-            final tripDate = Tools.getTripLocalDate(t);
-            return Tools.isSameLocalDate(tripDate, activeSelectedDay);
-          }).toList();
-
-          // Sort day trips by start time (earliest first)
-          dayTrips.sort((a, b) {
-            final dtA = Tools.getTripLocalDateTime(a) ?? DateTime.fromMillisecondsSinceEpoch(0);
-            final dtB = Tools.getTripLocalDateTime(b) ?? DateTime.fromMillisecondsSinceEpoch(0);
-            return dtA.compareTo(dtB);
-          });
-
-          if (_pendingScrollToSelected) {
-            _pendingScrollToSelected = false;
-            final selectedIndex = days.indexWhere(
-              (d) => Tools.isSameLocalDate(d, activeSelectedDay),
-            );
-            _scheduleScrollToSelected(selectedIndex);
-          }
-
-          return RefreshIndicator(
-            color: const Color(0xFF082C69),
-            onRefresh: () async => vm.getDriverTripsEndpoint(),
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(height: 8.h),
-
-                  // 1. Week Navigation Bar
-                  _buildWeekNavigationBar(isArabic, rangeStr),
-
-                  SizedBox(height: 12.h),
-
-                  // 2. Horizontal 7-Day Selector Bar
-                  _buildDaysSelector(days, activeSelectedDay, now, localeStr, isArabic),
-
-                  SizedBox(height: 14.h),
-
-                  // 3. Selected Day Title & Count
-                  _buildSelectedDayHeader(activeSelectedDay, now, dayTrips.length, localeStr, isArabic),
-
-                  SizedBox(height: 10.h),
-
-                  // 4. Trips List or Empty State
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: dayTrips.isEmpty
-                        ? _buildEmptyState(context, isArabic)
-                        : Column(
-                            children: dayTrips
-                                .map((trip) => _buildTripCard(context, vm, trip, loc, isArabic))
-                                .toList(),
-                          ),
-                  ),
-
-                  SizedBox(height: 24.h),
-                ],
-              ),
+                SizedBox(height: 10.h),
+                _buildWeekNavigationBar(isArabic, rangeStr),
+                SizedBox(height: 10.h),
+                _buildDaysSelector(days, activeSelectedDay, now, localeStr, isArabic),
+              ],
             ),
-          );
-        },
+          ),
+          Expanded(
+            child: Consumer<ThisApplicationViewModel>(
+            builder: (context, vm, child) {
+              final isLoading = vm.tripsLoadingState.inLoading();
+              final hasError = vm.tripsLoadingState.loadError != null;
+              final trips = vm.myTrips;
+
+              final past = activeSelectedDay.isBefore(today);
+              if (!past && isLoading && trips.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF082C69)),
+                );
+              }
+
+              if (!past && hasError && trips.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24.w),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.wifi_off_outlined, size: 48, color: Colors.grey),
+                        SizedBox(height: 12.h),
+                        Text(
+                          loc?.failedToLoadWeeklySchedule ?? "تعذر تحميل الجدول الأسبوعي",
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            color: const Color(0xFF082C69),
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Cairo',
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF082C69),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+                            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
+                          ),
+                          onPressed: () => vm.getDriverTripsEndpoint(),
+                          child: Text(
+                            loc?.retry ?? "إعادة المحاولة",
+                            style: const TextStyle(color: Colors.white, fontFamily: 'Cairo'),
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              // Filter trips for the selected day
+              final dayTrips = trips.where((t) {
+                final tripDate = Tools.getTripLocalDate(t);
+                return Tools.isSameLocalDate(tripDate, activeSelectedDay);
+              }).toList();
+
+              // Sort day trips by start time (earliest first)
+              dayTrips.sort((a, b) {
+                final dtA = Tools.getTripLocalDateTime(a) ?? DateTime.fromMillisecondsSinceEpoch(0);
+                final dtB = Tools.getTripLocalDateTime(b) ?? DateTime.fromMillisecondsSinceEpoch(0);
+                return dtA.compareTo(dtB);
+              });
+
+              if (_pendingScrollToSelected) {
+                _pendingScrollToSelected = false;
+                final selectedIndex = days.indexWhere(
+                  (d) => Tools.isSameLocalDate(d, activeSelectedDay),
+                );
+                _scheduleScrollToSelected(selectedIndex);
+              }
+
+              return RefreshIndicator(
+                color: const Color(0xFF082C69),
+                onRefresh: () async {
+                  if (past) {
+                    await _historyKey.currentState?.refresh();
+                  } else {
+                    await vm.getDriverTripsEndpoint();
+                  }
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: 16.h),
+
+                      if (past)
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: CompletedScheduleDay(
+                            key: _historyKey,
+                            driverId: vm.currentUser?.id,
+                            day: activeSelectedDay,
+                            load: () => vm.getTripHistoryEndpoint('completed'),
+                          ),
+                        )
+                      else ...[
+                        // 3. Selected Day Title & Count
+                        _buildSelectedDayHeader(activeSelectedDay, now, dayTrips.length, localeStr, isArabic),
+
+                        SizedBox(height: 10.h),
+
+                        // 4. Trips List or Empty State
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: dayTrips.isEmpty
+                              ? _buildEmptyState(context, isArabic)
+                              : Column(
+                                  children: dayTrips
+                                      .map((trip) => _buildTripCard(context, vm, trip, loc, isArabic))
+                                      .toList(),
+                                ),
+                        ),
+
+                      ],
+                      SizedBox(height: 24.h),
+                    ],
+                  ),
+                ),
+              );
+            },
+            ),
+          ),
+        ],
       ),
     );
   }
 
   /// 1. Week Navigation Bar
   Widget _buildWeekNavigationBar(bool isArabic, String rangeStr) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          )
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Previous week button
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            splashRadius: 20.r,
-            icon: Icon(
-              isArabic ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
-              textDirection: TextDirection.ltr,
-              color: const Color(0xFF082C69),
-              size: 26.w,
-            ),
-            tooltip: isArabic ? "الأسبوع السابق" : "Previous Week",
-            onPressed: () {
+    Widget arrow(bool previous) => Material(
+          color: Colors.white.withValues(alpha: 0.12),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () {
               setState(() {
-                _weekOffset--;
+                _weekOffset += previous ? -1 : 1;
                 _selectedDay = null;
                 _pendingScrollToSelected = true;
               });
             },
+            child: Padding(
+              padding: EdgeInsets.all(6.r),
+              child: Icon(
+                (previous == isArabic) ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
+                textDirection: TextDirection.ltr,
+                color: Colors.white,
+                size: 22.r,
+                semanticLabel: previous
+                    ? (isArabic ? "الأسبوع السابق" : "Previous Week")
+                    : (isArabic ? "الأسبوع التالي" : "Next Week"),
+              ),
+            ),
           ),
+        );
 
-          // Week Range Display + Return to Current Week if offset != 0
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
+    return Row(
+      children: [
+        arrow(true),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  rangeStr,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Cairo',
+                  ),
+                ),
+              ),
+              if (_weekOffset != 0)
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _weekOffset = 0;
+                      _selectedDay = null;
+                      _pendingScrollToSelected = true;
+                    });
+                  },
                   child: Text(
-                    rangeStr,
+                    isArabic ? "العودة للأسبوع الحالي" : "Back to current week",
                     style: TextStyle(
-                      color: const Color(0xFF082C69),
-                      fontSize: 14.sp,
+                      color: BgColors.orange,
+                      fontSize: 11.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Cairo',
                     ),
                   ),
                 ),
-                if (_weekOffset != 0) ...[
-                  SizedBox(height: 2.h),
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _weekOffset = 0;
-                        _selectedDay = null;
-                        _pendingScrollToSelected = true;
-                      });
-                    },
-                    child: Text(
-                      isArabic ? "العودة للأسبوع الحالي" : "Back to current week",
-                      style: TextStyle(
-                        color: BgColors.orange,
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Cairo',
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            ],
           ),
-
-          // Next week button
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            splashRadius: 20.r,
-            icon: Icon(
-              isArabic ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-              textDirection: TextDirection.ltr,
-              color: const Color(0xFF082C69),
-              size: 26.w,
-            ),
-            tooltip: isArabic ? "الأسبوع التالي" : "Next Week",
-            onPressed: () {
-              setState(() {
-                _weekOffset++;
-                _selectedDay = null;
-                _pendingScrollToSelected = true;
-              });
-            },
-          ),
-        ],
-      ),
+        ),
+        arrow(false),
+      ],
     );
   }
 
-  /// 2. Horizontal 7-Day Selector Bar
+  /// 2. 7-Day Selector Bar: every day fits; selected = white pill, today = gold dot
   Widget _buildDaysSelector(
     List<DateTime> days,
     DateTime selectedDay,
@@ -419,24 +409,26 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
     String localeStr,
     bool isArabic,
   ) {
-    return SingleChildScrollView(
-      controller: _dayScrollController,
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(horizontal: 14.w),
+    const arShort = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد'];
+    return Container(
+      padding: EdgeInsets.all(4.r),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16.r),
+      ),
       child: Row(
         children: List.generate(days.length, (index) {
           final day = days[index];
           final isSelected = Tools.isSameLocalDate(day, selectedDay);
           final isToday = Tools.isSameLocalDate(day, now);
+          final dayName = isArabic
+              ? arShort[day.weekday - 1]
+              : DateFormat('E', localeStr).format(day);
 
-          final dayName = DateFormat('E', localeStr).format(day);
-          final dayNum = day.day.toString();
-          final monthName = DateFormat('MMM', localeStr).format(day);
-
-          return Padding(
+          return Expanded(
             key: _dayKeys[index],
-            padding: EdgeInsets.symmetric(horizontal: 4.w),
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () {
                 setState(() {
                   _selectedDay = day;
@@ -444,77 +436,48 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                width: 60.w,
-                padding: EdgeInsets.symmetric(vertical: 10.h),
+                margin: EdgeInsets.symmetric(horizontal: 2.w),
+                padding: EdgeInsets.symmetric(vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF082C69) : Colors.white,
-                  borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(
-                    color: isSelected
-                        ? const Color(0xFF082C69)
-                        : (isToday ? BgColors.orange.withValues(alpha: 0.6) : const Color(0xFFE2E8F0)),
-                    width: isSelected || isToday ? 1.5 : 1.0,
-                  ),
-                  boxShadow: [
-                    if (isSelected)
-                      BoxShadow(
-                        color: const Color(0xFF082C69).withValues(alpha: 0.28),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      )
-                    else
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.02),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                  ],
+                  color: isSelected ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Day name (e.g. الأربعاء / Wed)
-                    Text(
-                      dayName,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white.withValues(alpha: 0.9) : const Color(0xFF64748B),
-                        fontSize: 11.sp,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                        fontFamily: 'Cairo',
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-
-                    // Day number (e.g. 2)
-                    Text(
-                      dayNum,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : const Color(0xFF082C69),
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Cairo',
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        dayName,
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: isSelected
+                              ? const Color(0xFF64748B)
+                              : Colors.white.withValues(alpha: 0.75),
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: 'Cairo',
+                        ),
                       ),
                     ),
                     SizedBox(height: 2.h),
-
-                    // Month name (e.g. سبتمبر / Sep)
                     Text(
-                      monthName,
+                      "${day.day}",
                       style: TextStyle(
-                        color: isSelected ? Colors.white.withValues(alpha: 0.75) : const Color(0xFF94A3B8),
-                        fontSize: 10.sp,
+                        color: isSelected ? const Color(0xFF082C69) : Colors.white,
+                        fontSize: 17.sp,
+                        fontWeight: FontWeight.bold,
                         fontFamily: 'Cairo',
+                        height: 1.2,
                       ),
                     ),
-                    SizedBox(height: 6.h),
-
-                    // Gold dot below selected day
+                    SizedBox(height: 4.h),
+                    // gold dot marks today
                     Container(
-                      width: 5.w,
-                      height: 5.w,
+                      width: 5.r,
+                      height: 5.r,
                       decoration: BoxDecoration(
-                        color: isSelected ? BgColors.orange : Colors.transparent,
+                        color: isToday ? BgColors.orange : Colors.transparent,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -523,7 +486,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
               ),
             ),
           );
-        }).toList(),
+        }),
       ),
     );
   }
@@ -537,7 +500,8 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
     bool isArabic,
   ) {
     final isToday = Tools.isSameLocalDate(activeSelectedDay, now);
-    final formattedDate = DateFormat('EEEE d MMMM', localeStr).format(activeSelectedDay);
+    final formattedDate = "${DateFormat('EEEE', localeStr).format(activeSelectedDay)} "
+        "${activeSelectedDay.day} ${DateFormat('MMMM', localeStr).format(activeSelectedDay)}";
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -928,9 +892,9 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                   SizedBox(height: 16.h),
 
                   // Large Gold CTA Button: "عرض التفاصيل"
-                  SizedBox(
+                  Container(
                     width: double.infinity,
-                    height: 48.h,
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: BgColors.orange,

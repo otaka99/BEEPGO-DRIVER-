@@ -61,7 +61,7 @@ class DriverTripMainRouteCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             Color(0xFF082C69),
-            Color(0xFF0B1E43),
+            Color(0xFF082C69),
           ],
         ),
         borderRadius: BorderRadius.circular(20.r),

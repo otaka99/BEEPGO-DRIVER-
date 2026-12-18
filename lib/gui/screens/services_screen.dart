@@ -11,6 +11,7 @@ import '../../model/service_item.dart';
 import '../../model/driver_service_item.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../widgets/beepgo_header.dart';
+import '../widgets/driver_navy_header.dart';
 import '../../services/service_location_manager.dart';
 import '../languages/language_constants.dart';
 
@@ -390,42 +391,25 @@ class _ServicesScreenState extends State<ServicesScreen> {
       body: Directionality(
         textDirection: TextDirection.rtl,
         child: SafeArea(
+          top: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Standard App Header matching the rest of the app
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                child: BeepgoHeader(vm: vm),
-              ),
-
-              // Page Title & Description
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
+              // Navy header matching the home tab and the customer app
+              DriverNavyHeader(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      "الخدمات",
-                      style: TextStyle(
-                        color: AppTheme.beepgoDarkNavy,
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Cairo',
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      "كل ما تحتاجه أثناء الطريق",
-                      style: TextStyle(
-                        color: AppTheme.normalGrey,
-                        fontSize: 13.sp,
-                        fontFamily: 'Cairo',
-                      ),
+                    DriverHeaderTopBar(actions: driverHeaderActions(context, vm)),
+                    SizedBox(height: 14.h),
+                    const DriverHeaderTitle(
+                      title: "الخدمات",
+                      subtitle: "كل ما تحتاجه أثناء الطريق",
                     ),
                   ],
                 ),
               ),
+              SizedBox(height: 6.h),
 
               // Full Width Search Bar (without nearest filter button)
               _buildSearchBar(),
@@ -439,9 +423,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   onRefresh: () async {
                     await _initServicesAndLocation();
                   },
-                  child: selectedType == ServiceType.spareParts
-                      ? _buildEmptyOrComingSoonState()
-                      : selectedType == ServiceType.towing
+                  child: selectedType == ServiceType.towing
                           ? _buildTowingSection(vm, filteredTowingList)
                           : _buildRepairCenterSection(vm, filteredRepairList),
                 ),
@@ -516,15 +498,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
               icon: Icons.home_repair_service_outlined,
             ),
           ),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: _buildCategoryCard(
-              type: ServiceType.spareParts,
-              title: "خدمات قطع\nالغيار",
-              icon: Icons.settings_outlined,
-              isComingSoon: true,
-            ),
-          ),
         ],
       ),
     );
@@ -534,22 +507,19 @@ class _ServicesScreenState extends State<ServicesScreen> {
     required ServiceType type,
     required String title,
     required IconData icon,
-    bool isComingSoon = false,
   }) {
     final isActive = selectedType == type;
 
+    // selected = navy outline and navy check (never gold), like the customer app
     Color cardBgColor = Colors.white;
     Color borderColor = Colors.transparent;
-    Color iconColor = AppTheme.beepgoDarkNavy;
-    Color textColor = AppTheme.beepgoDarkNavy;
+    Color iconColor = AppTheme.normalGrey;
+    Color textColor = AppTheme.normalGrey;
 
-    if (isComingSoon) {
-      cardBgColor = const Color(0xFFF8FAFC);
-      iconColor = AppTheme.normalGrey.withOpacity(0.4);
-      textColor = AppTheme.normalGrey.withOpacity(0.6);
-    } else if (isActive) {
-      borderColor = const Color(0xFFFF9F1C);
-      iconColor = const Color(0xFFFF9F1C);
+    if (isActive) {
+      borderColor = AppTheme.beepgoDarkNavy;
+      iconColor = AppTheme.beepgoDarkNavy;
+      textColor = AppTheme.beepgoDarkNavy;
     }
 
     return GestureDetector(
@@ -606,35 +576,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
               left: 6.w,
               child: Container(
                 padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFF9F1C),
+                decoration: BoxDecoration(
+                  color: AppTheme.beepgoDarkNavy,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check,
                   color: Colors.white,
                   size: 10,
-                ),
-              ),
-            ),
-          if (isComingSoon)
-            Positioned(
-              top: -6.h,
-              right: 6.w,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF94A3B8),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  "قريباً",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 8.sp,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Cairo',
-                  ),
                 ),
               ),
             ),
@@ -652,13 +601,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
       );
     }
     if (vm.towingServicesLoadingState.loadError != null) {
-      return _buildEmptyOrComingSoonState(
+      return _buildEmptyState(
         customTitle: "تعذر تحميل الخدمات، حاول مرة أخرى",
         customDesc: "تأكد من الاتصال بالشبكة وحاول مجدداً",
       );
     }
     if (filteredTowingList.isEmpty) {
-      return _buildEmptyOrComingSoonState(
+      return _buildEmptyState(
         customTitle: "لا توجد خدمات أوناش حالياً",
         customDesc: "يرجى التحقق لاحقاً من توفر الخدمات",
       );
@@ -675,13 +624,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
       );
     }
     if (vm.repairCentersLoadingState.loadError != null) {
-      return _buildEmptyOrComingSoonState(
+      return _buildEmptyState(
         customTitle: "تعذر تحميل الخدمات، حاول مرة أخرى",
         customDesc: "تأكد من الاتصال بالشبكة وحاول مجدداً",
       );
     }
     if (filteredRepairList.isEmpty) {
-      return _buildEmptyOrComingSoonState(
+      return _buildEmptyState(
         customTitle: "لا توجد مراكز إصلاح حالياً",
         customDesc: "يرجى التحقق لاحقاً من توفر الخدمات",
       );
@@ -756,7 +705,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   child: Text(
                     distanceStr,
                     style: TextStyle(
-                      color: const Color(0xFFFF9F1C),
+                      color: const Color(0xFFF5A114),
                       fontSize: 9.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Cairo',
@@ -822,7 +771,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   SizedBox(height: 3.h),
                   Row(
                     children: [
-                      const Icon(Icons.access_time_outlined, color: Color(0xFFFF9F1C), size: 12),
+                      const Icon(Icons.access_time_outlined, color: Color(0xFFF5A114), size: 12),
                       SizedBox(width: 4.w),
                       Expanded(
                         child: Text(
@@ -830,7 +779,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: const Color(0xFFFF9F1C),
+                            color: const Color(0xFFF5A114),
                             fontSize: 9.sp,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'Cairo',
@@ -860,8 +809,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     height: 32.h,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFF9F1C),
-                        foregroundColor: const Color(0xFF060B1E),
+                        backgroundColor: const Color(0xFFF5A114),
+                        foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8.r),
@@ -936,12 +885,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.near_me, color: Color(0xFFFF9F1C), size: 14),
+                      const Icon(Icons.near_me, color: Color(0xFFF5A114), size: 14),
                       SizedBox(width: 4.w),
                       Text(
                         distanceStr,
                         style: TextStyle(
-                          color: const Color(0xFFFF9F1C),
+                          color: const Color(0xFFF5A114),
                           fontSize: 11.sp,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'Cairo',
@@ -968,7 +917,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.access_time, color: Color(0xFFFF9F1C), size: 14),
+                      const Icon(Icons.access_time, color: Color(0xFFF5A114), size: 14),
                       SizedBox(width: 4.w),
                       Text(
                         etaStr,
@@ -995,7 +944,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     Expanded(
                       child: Row(
                         children: [
-                          Text(
+                          Flexible(child: Text(
                             item.title,
                             style: TextStyle(
                               color: AppTheme.beepgoDarkNavy,
@@ -1003,7 +952,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                               fontWeight: FontWeight.bold,
                               fontFamily: 'Cairo',
                             ),
-                          ),
+                          )),
                           SizedBox(width: 6.w),
                           const Icon(Icons.verified, color: Colors.blue, size: 18),
                         ],
@@ -1099,8 +1048,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       flex: 2,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFF9F1C),
-                          foregroundColor: const Color(0xFF060B1E),
+                          backgroundColor: const Color(0xFFF5A114),
+                          foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10.r),
                           ),
@@ -1125,7 +1074,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFE8F8F0),
-                          foregroundColor: const Color(0xFF00C853),
+                          foregroundColor: const Color(0xFF16A34A),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10.r),
                           ),
@@ -1270,12 +1219,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
     );
   }
 
-  Widget _buildEmptyOrComingSoonState({String? customTitle, String? customDesc}) {
-    final isSpareParts = selectedType == ServiceType.spareParts;
-
-    String titleText = customTitle ?? (isSpareParts ? "خدمات قطع الغيار قريباً" : "لا توجد نتائج بحث مطابقة");
-    String descText = customDesc ?? (isSpareParts ? "سيتم إضافة هذه الخدمة لاحقاً" : "يرجى تجربة كلمات بحث أخرى أو التحقق من الكتابة");
-    IconData icon = isSpareParts ? Icons.settings_outlined : Icons.search_off_outlined;
+  Widget _buildEmptyState({String? customTitle, String? customDesc}) {
+    final titleText = customTitle ?? "لا توجد نتائج بحث مطابقة";
+    final descText = customDesc ?? "يرجى تجربة كلمات بحث أخرى أو التحقق من الكتابة";
+    const icon = Icons.search_off_outlined;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 64.h),

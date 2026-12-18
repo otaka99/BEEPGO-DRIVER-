@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,7 +23,10 @@ void onDidReceiveReadinessBackgroundNotificationResponse(
 
 /// FP-1 WP-H / FP-1C G3 & G3-R (B1, R1–R6): Pre-trip readiness alarm service (D-27, O-14, O-17 driver alarm sync).
 /// Schedules local alarms at T-60 (3 rings: T-60, T-60+2m, T-60+4m — «جاهز / مش هقدر»)
-/// and T-15 («ابدأ التحرك»).
+/// and the start ring at T-30: rings like a call with one button «ابدأ التحرك», which starts the
+/// trip and opens the map to the first stop (the app shell does the start, never this service).
+/// Trips are assigned by operations in advance, so there is no accept / decline here: declining
+/// is the T-60 «مش هقدر», which alerts operations (Fix Brief D-27).
 /// Reschedules/cancels on DP-2 push events and trip list refreshes. Works with no network.
 class TripReadinessAlarmService {
   static final TripReadinessAlarmService _instance =
@@ -59,7 +63,7 @@ class TripReadinessAlarmService {
   int? _activeOngoingTripId;
   int? get activeOngoingTripId => _activeOngoingTripId;
 
-  /// Injectable clock for deterministic testing of T-60, T-60+2, T-60+4, T-60+6, and T-15 windows.
+  /// Injectable clock for deterministic testing of T-60, T-60+2, T-60+4, T-60+6, and T-30 windows.
   DateTime Function() clock = DateTime.now;
 
   // Track scheduled notification IDs by trip ID for unit testing & sync
@@ -80,7 +84,14 @@ class TripReadinessAlarmService {
   // UI / navigation callbacks wired by the app shell (main.dart)
   void Function(int tripId)? onDeclineReasonRequested;
   void Function(int tripId)? onReadinessChoiceRequested;
+  /// Start ring «ابدأ التحرك» pressed: the app starts the trip and opens the map to the first stop.
   void Function(int tripId)? onOpenTripForMovementRequested;
+  /// Start ring body tapped: the app shows the same «ابدأ التحرك» prompt inside the app.
+  void Function(int tripId)? onStartPromptRequested;
+
+  /// The start ring sounds this many minutes before the trip (the start window opens then too).
+  static const int startRingMinutesBefore = 30;
+  static const String startRingChannelId = 'beepgo_trip_start_ring';
   void Function(int? documentId, String? documentName, String? reason)?
       onDocumentUpdateFromNotificationRequested;
   void Function(NotificationResponse response)? onAppNotificationResponse;
@@ -96,14 +107,22 @@ class TripReadinessAlarmService {
   int? get pendingReadinessChoiceTripId => _pendingReadinessChoiceTripId;
   int? _pendingMovementTripId;
   int? get pendingMovementTripId => _pendingMovementTripId;
+  int? _pendingStartPromptTripId;
+  int? get pendingStartPromptTripId => _pendingStartPromptTripId;
+
+  int? consumePendingStartPromptTripId() {
+    final id = _pendingStartPromptTripId;
+    _pendingStartPromptTripId = null;
+    return id;
+  }
+
+  /// True while the captain hasn't answered the T-60 readiness call for this trip.
+  bool isReadinessPending(int tripId) =>
+      (_tripReadinessStates[tripId]?['status'] ?? 'pending') == 'pending';
 
   /// R1: Store cold-start launch notification response to be processed once session & UI callbacks are ready.
   void storePendingLaunchResponse(NotificationResponse? response) {
     _pendingLaunchResponse = response;
-  }
-
-  void clearPendingLaunchResponse() {
-    _pendingLaunchResponse = null;
   }
 
   /// R1: Process the stored cold-start notification response at most once.
@@ -147,20 +166,12 @@ class TripReadinessAlarmService {
     return id;
   }
 
-  void setNotificationsPlugin(FlutterLocalNotificationsPlugin plugin) {
-    _notificationsPlugin = plugin;
-  }
-
   void setApiService(AllApis apiService, String token, {int? driverId}) {
     _apiService = apiService;
     _authToken = token;
     if (driverId != null) {
       _currentDriverId = driverId;
     }
-  }
-
-  void setCurrentDriverId(int? driverId) {
-    _currentDriverId = driverId;
   }
 
   void clearAuth() {
@@ -281,13 +292,14 @@ class TripReadinessAlarmService {
     );
 
     const AndroidNotificationChannel t15Channel = AndroidNotificationChannel(
-      'beepgo_trip_readiness_t15',
-      'بدء التحرك (T-15)',
+      startRingChannelId,
+      'بدء التحرك',
       description:
-          'تنبيه بدء التحرك نحو المحطة الأولى قبل موعد الرحلة بـ 15 دقيقة',
+          'رنة بدء التحرك قبل موعد الرحلة بـ 30 دقيقة (ابدأ التحرك يبدأ الرحلة ويفتح الخريطة)',
       importance: Importance.max,
       playSound: true,
       enableVibration: true,
+      audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
     );
 
     try {
@@ -339,17 +351,28 @@ class TripReadinessAlarmService {
       return;
     }
 
-    if (rawPayload.startsWith('movement_t15:')) {
-      final idPart =
-          rawPayload.substring('movement_t15:'.length).split(':').first;
+    // start ring (T-30; builds before 15 Dec scheduled it at T-15 as movement_t15)
+    final String? startPrefix = rawPayload.startsWith('movement_start:')
+        ? 'movement_start:'
+        : (rawPayload.startsWith('movement_t15:') ? 'movement_t15:' : null);
+    if (startPrefix != null) {
+      final idPart = rawPayload.substring(startPrefix.length).split(':').first;
       final tripId = int.tryParse(idPart);
       if (tripId == null) return;
 
       await _cancelNotificationIds(tripId, [tripId * 10 + 5]);
-      // B1.6: Opens the app on that trip's screen with navigation intent without starting the trip.
-      _pendingMovementTripId = tripId;
-      if (onOpenTripForMovementRequested != null) {
-        onOpenTripForMovementRequested!(tripId);
+      if (actionId == 'action_start_movement') {
+        // «ابدأ التحرك»: the app starts the trip and opens the map to the first stop
+        _pendingMovementTripId = tripId;
+        if (onOpenTripForMovementRequested != null) {
+          onOpenTripForMovementRequested!(tripId);
+        }
+      } else {
+        // body tap: the same one-button prompt inside the app
+        _pendingStartPromptTripId = tripId;
+        if (onStartPromptRequested != null) {
+          onStartPromptRequested!(tripId);
+        }
       }
       return;
     }
@@ -555,15 +578,9 @@ class TripReadinessAlarmService {
     return state?['sync_pending'] == true;
   }
 
-  /// R3: Return a copy of the stored readiness state for a trip (used by tests & diagnostics).
-  Future<Map<String, dynamic>?> getTripReadinessState(int tripId) async {
-    final state = await _loadTripReadinessState(tripId);
-    return state != null ? Map<String, dynamic>.from(state) : null;
-  }
-
   /// Schedule local alarms for a trip:
   /// - T-60 (3 rings at T-60, T-60+2m, T-60+4m on channel `beepgo_trip_readiness_t60`)
-  /// - T-15 (1 ring at T-15 on channel `beepgo_trip_readiness_t15`)
+  /// - T-30 (one ring on the start ring channel)
   Future<void> scheduleTripAlarms(Trip trip) async {
     final tripId = trip.id;
     if (tripId == null) return;
@@ -687,49 +704,58 @@ class TripReadinessAlarmService {
       }
     }
 
-    // T-15 Alarm: 15 minutes before scheduled start («ابدأ التحرك»)
+    // Start ring: rings like a call 30 minutes before the trip (when starting becomes possible)
     if (currentStatus != 'declined') {
-      final t15 = scheduledStart.subtract(const Duration(minutes: 15));
-      if (t15.isAfter(now)) {
+      final offerAt = scheduledStart.subtract(const Duration(minutes: startRingMinutesBefore));
+      if (offerAt.isAfter(now)) {
         final notifId = tripId * 10 + 5;
         notifIds.add(notifId);
 
         try {
-          final tzT15 = tz.TZDateTime(
+          final tzOffer = tz.TZDateTime(
             tz.local,
-            t15.year,
-            t15.month,
-            t15.day,
-            t15.hour,
-            t15.minute,
-            t15.second,
+            offerAt.year,
+            offerAt.month,
+            offerAt.day,
+            offerAt.hour,
+            offerAt.minute,
+            offerAt.second,
           );
           await _notificationsPlugin.zonedSchedule(
             notifId,
-            'ابدأ التحرك — رحلة #${trip.id}',
-            'حان موعد التحرك نحو المحطة الأولى لبدء الرحلة في الوقت المحدد.',
-            tzT15,
-            const NotificationDetails(
+            'حان وقت التحرك — رحلة #${trip.id}',
+            'رحلتك تبدأ بعد $startRingMinutesBefore دقيقة. اضغط «ابدأ التحرك» للتوجه إلى أول محطة.',
+            tzOffer,
+            NotificationDetails(
               android: AndroidNotificationDetails(
-                'beepgo_trip_readiness_t15',
-                'بدء التحرك (T-15)',
+                startRingChannelId,
+                'بدء التحرك',
                 importance: Importance.max,
                 priority: Priority.max,
+                category: AndroidNotificationCategory.call,
                 fullScreenIntent: true,
-                actions: [
+                ongoing: true,
+                autoCancel: false,
+                audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
+                // keeps ringing until the captain answers (stops after 10 minutes)
+                additionalFlags: Int32List.fromList(<int>[4]),
+                timeoutAfter: 10 * 60 * 1000,
+                // one action only: trips are assigned, declining is the T-60 «مش هقدر»
+                actions: const [
                   AndroidNotificationAction(
                     'action_start_movement',
                     'ابدأ التحرك',
                     showsUserInterface: true,
+                    cancelNotification: true,
                   ),
                 ],
               ),
             ),
             androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-            payload: 'movement_t15:$tripId',
+            payload: 'movement_start:$tripId',
           );
         } catch (e) {
-          debugPrint('[TripReadinessAlarmService] Error scheduling T-15: $e');
+          debugPrint('[TripReadinessAlarmService] Error scheduling start ring: $e');
         }
       }
     }
@@ -744,7 +770,7 @@ class TripReadinessAlarmService {
     await _saveTrackedTripIds();
   }
 
-  /// Cancel only the 3 T-60 readiness rings for a trip (leaving T-15 intact if scheduled).
+  /// Cancel only the 3 T-60 readiness rings for a trip (leaving T-30 intact if scheduled).
   Future<void> cancelT60Rings(int tripId) async {
     _noResponseTimersByTrip.remove(tripId)?.cancel();
     final t60Ids = [
@@ -900,7 +926,7 @@ class TripReadinessAlarmService {
           await _clearTripReadinessState(tripId);
           await scheduleTripAlarms(updatedTrip);
         } else {
-          // R4: Clears readiness state and cancels old T-60/T-15 alarms
+          // R4: Clears readiness state and cancels old T-60/T-30 alarms
           await cancelTripAlarms(tripId);
         }
         break;
@@ -1190,9 +1216,11 @@ class TripReadinessAlarmService {
     _pendingDeclineTripId = null;
     _pendingReadinessChoiceTripId = null;
     _pendingMovementTripId = null;
+    _pendingStartPromptTripId = null;
     onDeclineReasonRequested = null;
     onReadinessChoiceRequested = null;
     onOpenTripForMovementRequested = null;
+    onStartPromptRequested = null;
     onDocumentUpdateFromNotificationRequested = null;
     onAppNotificationResponse = null;
     clock = DateTime.now;

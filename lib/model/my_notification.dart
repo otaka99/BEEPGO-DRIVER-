@@ -2,7 +2,6 @@
 
 import 'package:intl/intl.dart';
 
-import '../utils/config.dart';
 
 class MyNotification {
 

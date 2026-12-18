@@ -15,7 +15,6 @@ class TripTimeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double spacingMax = 100;
-    double spacingMin = 50;
     return Expanded(
       child: ListView.builder(
         itemCount: plannedTripDetails.length,

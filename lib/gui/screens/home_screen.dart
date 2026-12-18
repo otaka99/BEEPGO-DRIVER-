@@ -79,6 +79,7 @@ class HomeTabState extends State<HomeTab> {
         Scaffold(
           backgroundColor: AppTheme.beepgoBackground,
           body: SafeArea(
+            top: false,
             child: Consumer<ThisApplicationViewModel>(
               builder: (context, vm, child) {
                 final now = DateTime.now();
@@ -139,6 +140,10 @@ class HomeTabState extends State<HomeTab> {
                   }
                 }
 
+                final showSummary = vm.isDriverActive() &&
+                    !vm.tripsLoadingState.inLoading() &&
+                    vm.tripsLoadingState.loadError == null;
+
                 return RefreshIndicator(
                   color: const Color(0xFF082C69),
                   onRefresh: () async {
@@ -150,56 +155,66 @@ class HomeTabState extends State<HomeTab> {
                   },
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // 1. Header Section
-                        BeepgoHeader(vm: vm),
-                        SizedBox(height: 12.h),
+                        // 1. Navy header: greeting and today's summary (like the customer home)
+                        BeepgoHeader(
+                          vm: vm,
+                          child: showSummary
+                              ? DriverTodaySummary(
+                                  onDark: true,
+                                  todayTripsCount: todayTripsCount,
+                                  todayCash: todayCash,
+                                  totalRevenue: totalRevenue,
+                                  ratingAverage:
+                                      vm.driverPerformance?.ratingAverage,
+                                  onRatingTap: () =>
+                                      showDriverPerformanceBottomSheet(context, vm),
+                                )
+                              : null,
+                        ),
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Location GPS Warning Card
+                              const LocationGpsWarningCard(),
+                              SizedBox(height: 12.h),
 
-                        // Location GPS Warning Card
-                        const LocationGpsWarningCard(),
-                        SizedBox(height: 12.h),
+                              if (!vm.isDriverActive()) ...[
+                                SizedBox(height: 20.h),
+                                _buildInactiveEmptyState(vm),
+                              ] else ...[
+                                // Loading State
+                                if (vm.tripsLoadingState.inLoading())
+                                  _buildLoadingState()
+                                // Error State
+                                else if (vm.tripsLoadingState.loadError != null)
+                                  _buildErrorState()
+                                else ...[
+                                  // 2. Upcoming / Active Trip Hero Card (Priority #1 Active, #2 Next)
+                                  DriverUpcomingTripCard(
+                                    trip: primaryTrip,
+                                    vm: vm,
+                                  ),
+                                  SizedBox(height: 18.h),
 
-                        if (!vm.isDriverActive()) ...[
-                          SizedBox(height: 20.h),
-                          _buildInactiveEmptyState(vm),
-                        ] else ...[
-                          // Loading State
-                          if (vm.tripsLoadingState.inLoading())
-                            _buildLoadingState()
-                          // Error State
-                          else if (vm.tripsLoadingState.loadError != null)
-                            _buildErrorState()
-                          else ...[
-                            // 2. Upcoming / Active Trip Hero Card (Priority #1 Active, #2 Next)
-                            DriverUpcomingTripCard(
-                              trip: primaryTrip,
-                              vm: vm,
-                            ),
-                            SizedBox(height: 18.h),
-
-                            // 3. Today's Summary Section (Horizontal Cards)
-                            DriverTodaySummary(
-                              todayTripsCount: todayTripsCount,
-                              todayCash: todayCash,
-                              totalRevenue: totalRevenue,
-                              ratingAverage:
-                                  vm.driverPerformance?.ratingAverage,
-                              onRatingTap: () =>
-                                  showDriverPerformanceBottomSheet(context, vm),
-                            ),
-                            SizedBox(height: 20.h),
-
-                            // 4. Today's Trips Section (رحلاتك اليوم)
-                            DriverTodayTripsList(
-                              trips: todayTrips,
-                              vm: vm,
-                            ),
-                            SizedBox(height: 16.h),
-                          ],
-                        ],
+                                  // 3. Today's Trips Section (رحلاتك اليوم); with no trip at all
+                                  // the empty upcoming card already says so, so it is not repeated
+                                  if (todayTrips.isNotEmpty || primaryTrip != null) ...[
+                                    DriverTodayTripsList(
+                                      trips: todayTrips,
+                                      vm: vm,
+                                    ),
+                                    SizedBox(height: 16.h),
+                                  ],
+                                ],
+                              ],
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),

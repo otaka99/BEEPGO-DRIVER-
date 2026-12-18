@@ -78,7 +78,7 @@ class StationGuardDialog extends StatelessWidget {
       titleText = l10n?.cantLeaveStopYet ?? 'لا يمكنك مغادرة المحطة بعد';
       actionText = l10n?.viewPendingPassengers ?? 'عرض الركاب المنتظرين';
       headerIcon = Icons.person_search_rounded;
-      primaryColor = const Color(0xFFFF9F1C);
+      primaryColor = const Color(0xFFF5A114);
     } else {
       titleText = l10n?.cashCollectionPending ?? 'يوجد مبالغ نقدية لم يتم تحصيلها بعد';
       actionText = l10n?.viewOutstandingPayments ?? 'عرض المبالغ المستحقة';
