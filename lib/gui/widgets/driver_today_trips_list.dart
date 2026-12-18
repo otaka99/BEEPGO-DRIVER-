@@ -42,7 +42,7 @@ class DriverTodayTripsList extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
+                      color: const Color(0xFF082C69),
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                     child: Text(

@@ -11,6 +11,7 @@ import '../../model/service_item.dart';
 import '../../model/driver_service_item.dart';
 import '../../view_models/this_application_view_model.dart';
 import '../widgets/beepgo_header.dart';
+import '../widgets/driver_navy_header.dart';
 import '../../services/service_location_manager.dart';
 import '../languages/language_constants.dart';
 
@@ -390,42 +391,25 @@ class _ServicesScreenState extends State<ServicesScreen> {
       body: Directionality(
         textDirection: TextDirection.rtl,
         child: SafeArea(
+          top: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Standard App Header matching the rest of the app
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                child: BeepgoHeader(vm: vm),
-              ),
-
-              // Page Title & Description
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
+              // Navy header matching the home tab and the customer app
+              DriverNavyHeader(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      "الخدمات",
-                      style: TextStyle(
-                        color: AppTheme.beepgoDarkNavy,
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Cairo',
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      "كل ما تحتاجه أثناء الطريق",
-                      style: TextStyle(
-                        color: AppTheme.normalGrey,
-                        fontSize: 13.sp,
-                        fontFamily: 'Cairo',
-                      ),
+                    DriverHeaderTopBar(actions: driverHeaderActions(context, vm)),
+                    SizedBox(height: 14.h),
+                    const DriverHeaderTitle(
+                      title: "الخدمات",
+                      subtitle: "كل ما تحتاجه أثناء الطريق",
                     ),
                   ],
                 ),
               ),
+              SizedBox(height: 6.h),
 
               // Full Width Search Bar (without nearest filter button)
               _buildSearchBar(),
@@ -526,14 +510,16 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }) {
     final isActive = selectedType == type;
 
+    // selected = navy outline and navy check (never gold), like the customer app
     Color cardBgColor = Colors.white;
     Color borderColor = Colors.transparent;
-    Color iconColor = AppTheme.beepgoDarkNavy;
-    Color textColor = AppTheme.beepgoDarkNavy;
+    Color iconColor = AppTheme.normalGrey;
+    Color textColor = AppTheme.normalGrey;
 
     if (isActive) {
-      borderColor = const Color(0xFFF5A114);
-      iconColor = const Color(0xFFF5A114);
+      borderColor = AppTheme.beepgoDarkNavy;
+      iconColor = AppTheme.beepgoDarkNavy;
+      textColor = AppTheme.beepgoDarkNavy;
     }
 
     return GestureDetector(
@@ -590,8 +576,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
               left: 6.w,
               child: Container(
                 padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF5A114),
+                decoration: BoxDecoration(
+                  color: AppTheme.beepgoDarkNavy,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(

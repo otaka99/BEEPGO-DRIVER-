@@ -33,53 +33,103 @@ class DriverUpcomingTripCard extends StatelessWidget {
   Widget _buildEmptyUpcomingCard() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 28.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF082C69).withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
+          Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(16.w, 16.h, 12.w, 12.h),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF5A114),
+                          borderRadius: BorderRadius.circular(20.r),
+                        ),
+                        child: Text(
+                          "رحلتك القادمة",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Cairo',
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 10.h),
+                      Text(
+                        "لا توجد رحلة قادمة حالياً",
+                        style: TextStyle(
+                          color: const Color(0xFF082C69),
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Cairo',
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        "أنت في انتظار إسناد رحلات قادمة جديدة",
+                        style: TextStyle(
+                          color: const Color(0xFF64748B),
+                          fontSize: 12.5.sp,
+                          fontFamily: 'Cairo',
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Image.asset(
+                  'assets/images/microbus.png',
+                  width: 104.w,
+                  height: 78.h,
+                  fit: BoxFit.contain,
+                ),
+              ],
+            ),
+          ),
           Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF1F5F9),
-              shape: BoxShape.circle,
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF7F8FC),
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(20.r),
+                bottomRight: Radius.circular(20.r),
+              ),
             ),
-            child: const Icon(
-              Icons.calendar_today_outlined,
-              color: Color(0xFF64748B),
-              size: 26,
+            child: Row(
+              children: [
+                Icon(Icons.refresh_rounded, size: 16.sp, color: const Color(0xFF082C69)),
+                SizedBox(width: 6.w),
+                Expanded(
+                  child: Text(
+                    "اسحب الشاشة لأسفل لتحديث رحلاتك",
+                    style: TextStyle(
+                      color: const Color(0xFF082C69),
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Cairo',
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          SizedBox(height: 12.h),
-          Text(
-            "لا توجد رحلة قادمة حالياً",
-            style: TextStyle(
-              color: const Color(0xFF082C69),
-              fontSize: 16.sp,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Cairo',
-            ),
-          ),
-          SizedBox(height: 4.h),
-          Text(
-            "أنت في انتظار إسناد رحلات قادمة جديدة",
-            style: TextStyle(
-              color: const Color(0xFF64748B),
-              fontSize: 13.sp,
-              fontFamily: 'Cairo',
-            ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),

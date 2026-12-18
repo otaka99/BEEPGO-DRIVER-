@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/app_theme.dart';
 
@@ -6,16 +7,48 @@ class BeepGoAuthScaffold extends StatelessWidget {
   final Widget child;
   final PreferredSizeWidget? appBar;
   final Widget? floatingActionButton;
+  // navy header on top (login, sign up); the content's first card overlaps its bottom edge
+  final Widget? header;
 
   const BeepGoAuthScaffold({
     super.key,
     required this.child,
     this.appBar,
     this.floatingActionButton,
+    this.header,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (header != null) {
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: AppTheme.beepgoBackground,
+            floatingActionButton: floatingActionButton,
+            body: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Column(
+                children: [
+                  header!,
+                  Transform.translate(
+                    offset: Offset(0, -28.h),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w,
+                          16.h + MediaQuery.of(context).padding.bottom),
+                      child: child,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -32,6 +65,120 @@ class BeepGoAuthScaffold extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Navy header of the sign-in and sign-up screens, the same look as the customer
+/// app: white logo, optional gold icon badge, white title and subtitle.
+class BeepGoAuthHeader extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final bool showBack;
+
+  const BeepGoAuthHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.showBack = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF082C69), Color(0xFF061B40)],
+        ),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(28.r),
+          bottomRight: Radius.circular(28.r),
+        ),
+      ),
+      padding: EdgeInsets.fromLTRB(20.w, top + 10.h, 20.w, 52.h),
+      child: Column(
+        children: [
+          SizedBox(
+            width: double.infinity,
+            height: 40.h,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Image.asset(
+                  'assets/images/beepgo_logo.png',
+                  height: 40.h,
+                  fit: BoxFit.contain,
+                  color: Colors.white,
+                  colorBlendMode: BlendMode.srcIn,
+                ),
+                if (showBack)
+                  PositionedDirectional(
+                    start: 0,
+                    child: Material(
+                      color: Colors.white.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => Navigator.maybePop(context),
+                        child: SizedBox(
+                          width: 40,
+                          height: 40,
+                          // mirrored automatically in Arabic (points right)
+                          child: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          SizedBox(height: 18.h),
+          if (icon != null) ...[
+            Container(
+              width: 56.r,
+              height: 56.r,
+              decoration: BoxDecoration(
+                color: AppTheme.beepgoAccentYellow,
+                borderRadius: BorderRadius.circular(16.r),
+              ),
+              child: Icon(icon, color: Colors.white, size: 28.r),
+            ),
+            SizedBox(height: 14.h),
+          ],
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 24.sp,
+              fontFamily: 'Cairo',
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (subtitle != null) ...[
+            SizedBox(height: 6.h),
+            Text(
+              subtitle!,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.75),
+                fontSize: 14.sp,
+                fontFamily: 'Cairo',
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -173,7 +320,8 @@ class BeepGoPrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.beepgoDarkNavy,
+          // gold with white text, like the customer app's main buttons
+          backgroundColor: AppTheme.beepgoAccentYellow,
           disabledBackgroundColor: AppTheme.normalGrey.withOpacity(0.5),
           elevation: 0,
           shape: RoundedRectangleBorder(

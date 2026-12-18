@@ -189,23 +189,6 @@ void showLoginDialog(BuildContext context, StatefulWidget nextScreen,
       });
 }
 
-Widget getSplashScreen() {
-  return Scaffold(
-    body: Stack(
-      alignment: Alignment.center,
-      children: [
-        // Full screen background image covering all phone sizes
-        Image.asset(
-          'assets/images/splash.png',
-          width: double.infinity,
-          height: double.infinity,
-          fit: BoxFit.cover,
-        ),
-      ],
-    ),
-  );
-}
-
 void showNotificationDialog(BuildContext context, PushNotification notification) {
   showDialog(
     context: context,

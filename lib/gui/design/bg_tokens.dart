@@ -6,6 +6,7 @@ class BgColors {
 
   // same navy and gold as the customer app
   static const Color navy = Color(0xFF082C69);
+  static const Color navyDark = Color(0xFF061B40);
   static const Color orange = Color(0xFFF5A114);
   static const Color muted = Color(0xFF64748B);
   static const Color muted2 = Color(0xFF94A3B8);

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:beepgo_driver/gui/design/bg_design.dart';
 import 'package:beepgo_driver/gui/widgets/form_error.dart';
 import 'package:beepgo_driver/services/service_locator.dart';
 import 'package:beepgo_driver/utils/app_theme.dart';
@@ -58,50 +57,17 @@ class SignUpFormState extends State<SignUpForm> {
   @override
   Widget build(BuildContext context) {
     return BeepGoAuthScaffold(
-      appBar: const BgAppBar(title: "إنشاء حساب جديد"),
+      header: const BeepGoAuthHeader(
+        title: "إنشاء حساب سائق",
+        subtitle: "املأ البيانات التالية لإنشاء حساب جديد.",
+        icon: Icons.person_add_alt_1_rounded,
+        showBack: true,
+      ),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Logo card at the top
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppTheme.lightGrey, width: 1.5),
-              ),
-              child: Image.asset(
-                "assets/images/logo.png",
-                height: 40.h,
-                fit: BoxFit.contain,
-              ),
-            ),
-            SizedBox(height: 24.h),
-            // Title & Subtitle
-            Text(
-              "إنشاء حساب سائق",
-              style: TextStyle(
-                color: AppTheme.beepgoDarkNavy,
-                fontSize: 24.sp,
-                fontFamily: 'Cairo',
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              "املأ البيانات التالية لإنشاء حساب جديد.",
-              style: TextStyle(
-                color: AppTheme.normalGrey,
-                fontSize: 14.sp,
-                fontFamily: 'Cairo',
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 32.h),
-
             // Form container
             Container(
               padding: EdgeInsets.all(24.w),

@@ -5,28 +5,35 @@ class BgIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
   final bool showBadge;
+  // on the navy header: translucent white circle with a white icon
+  final bool onDark;
 
   const BgIconButton({
     super.key,
     required this.icon,
     this.onTap,
     this.showBadge = false,
+    this.onDark = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(onDark ? 20 : 12);
     return Material(
-      color: BgColors.card,
-      borderRadius: BorderRadius.circular(12),
+      color: onDark ? Colors.white.withValues(alpha: 0.12) : BgColors.card,
+      borderRadius: radius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: radius,
         child: Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: BgColors.border, width: 1),
+            borderRadius: radius,
+            border: Border.all(
+              color: onDark ? Colors.white.withValues(alpha: 0.18) : BgColors.border,
+              width: 1,
+            ),
           ),
           child: Stack(
             clipBehavior: Clip.none,
@@ -35,20 +42,23 @@ class BgIconButton extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: 20,
-                  color: BgColors.navy,
+                  color: onDark ? Colors.white : BgColors.navy,
                 ),
               ),
               if (showBadge)
                 PositionedDirectional(
-                  top: 6,
-                  start: 6,
+                  top: onDark ? 8 : 6,
+                  start: onDark ? 9 : 6,
                   child: Container(
                     width: 9,
                     height: 9,
                     decoration: BoxDecoration(
                       color: BgColors.orange,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(
+                        color: onDark ? BgColors.navy : Colors.white,
+                        width: 2,
+                      ),
                     ),
                   ),
                 ),

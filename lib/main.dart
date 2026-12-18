@@ -39,6 +39,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'gui/languages/l10n/app_localizations.dart';
 import 'gui/widgets/driver_navigation_bar.dart';
+import 'gui/widgets/beepgo_splash.dart';
 import 'gui/languages/language_constants.dart';
 import 'gui/screens/home_screen.dart';
 import 'gui/screens/sign_in_screen.dart';
@@ -257,6 +258,21 @@ class MyAppState extends State<MyApp> {
   ThisApplicationViewModel thisAppModel =
   serviceLocator<ThisApplicationViewModel>();
 
+  // Splash runs before the saved locale is applied, so read it directly (Arabic by default)
+  bool _isArabicSplash = true;
+
+  @override
+  void initState() {
+    super.initState();
+    getLocale().then((locale) {
+      if (mounted) {
+        setState(() {
+          _isArabicSplash = locale.languageCode == ARABIC;
+        });
+      }
+    });
+  }
+
   Future<Widget> loadFromFuture() async {
     await Future.delayed(const Duration(milliseconds: 1000), () {
       // Do something
@@ -272,7 +288,8 @@ class MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     SizeConfig().init(context);
     return AnimatedSplashScreen.withScreenFunction(
-      splash: getSplashScreen(),
+      splash: BeepGoSplash(isRtl: _isArabicSplash),
+      backgroundColor: const Color(0xFF061B40),
       centered: true,
       splashIconSize: SizeConfig.screenHeight,
       screenFunction: () async{
