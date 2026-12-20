@@ -640,7 +640,6 @@ class TripReadinessAlarmService {
           'جاهزية الرحلة (T-60)',
           importance: Importance.max,
           priority: Priority.max,
-          fullScreenIntent: true,
           actions: [
             AndroidNotificationAction(
               'action_ready',
@@ -677,7 +676,7 @@ class TripReadinessAlarmService {
               'موعد انطلاق رحلتك خلال ساعة واحدة. هل أنت جاهز للتحرك؟',
               tzRingTime,
               t60Details,
-              androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
               payload: 'readiness_t60:$tripId',
             );
           } catch (e) {
@@ -715,7 +714,6 @@ class TripReadinessAlarmService {
                 'بدء التحرك (T-15)',
                 importance: Importance.max,
                 priority: Priority.max,
-                fullScreenIntent: true,
                 actions: [
                   AndroidNotificationAction(
                     'action_start_movement',
@@ -725,7 +723,7 @@ class TripReadinessAlarmService {
                 ],
               ),
             ),
-            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
             payload: 'movement_t15:$tripId',
           );
         } catch (e) {
