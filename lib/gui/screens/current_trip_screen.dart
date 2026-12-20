@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import 'package:beepgo_driver/services/service_locator.dart';
@@ -257,7 +260,81 @@ class CurrentTripScreenState extends State<CurrentTripScreen> with WidgetsBindin
     }
   }
 
+  Future<bool> _ensurePermissionsBeforeStartTrip() async {
+    final bool isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
+    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isArabic
+                  ? 'يرجى تفعيل خدمة الموقع (GPS) أولاً لبدء الرحلة.'
+                  : 'Please enable Location Services (GPS) first to start the trip.',
+              style: const TextStyle(fontFamily: 'Cairo'),
+            ),
+            backgroundColor: Colors.redAccent,
+            action: SnackBarAction(
+              label: isArabic ? 'الإعدادات' : 'Settings',
+              textColor: Colors.white,
+              onPressed: () {
+                Geolocator.openLocationSettings();
+              },
+            ),
+          ),
+        );
+      }
+      return false;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isArabic
+                  ? 'إذن الموقع مطلوب لبدء الرحلة ومشاركة موقع الحافلة.'
+                  : 'Location permission is required to start the trip and share live bus location.',
+              style: const TextStyle(fontFamily: 'Cairo'),
+            ),
+            backgroundColor: Colors.redAccent,
+            action: SnackBarAction(
+              label: isArabic ? 'فتح الإعدادات' : 'Open Settings',
+              textColor: Colors.white,
+              onPressed: () {
+                openAppSettings();
+              },
+            ),
+          ),
+        );
+      }
+      return false;
+    }
+
+    // Request Android 13+ notification permission (non-blocking if denied)
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final notifStatus = await Permission.notification.status;
+        if (!notifStatus.isGranted) {
+          await Permission.notification.request();
+        }
+      } catch (_) {}
+    }
+
+    return true;
+  }
+
   Future<void> _handleStartTrip(Trip trip) async {
+    final bool permissionsReady = await _ensurePermissionsBeforeStartTrip();
+    if (!permissionsReady || !mounted) return;
+
     try {
       bool success = await thisAppModel.startTripRedesign(trip.id!);
       if (success) {

@@ -169,6 +169,25 @@ class TripReadinessAlarmService {
     _currentDriverId = null;
   }
 
+  /// Clear all persisted `beepgo_trip_readiness_state_*` keys from SharedPreferences
+  /// and in-memory readiness state on sign-out so stale syncs do not accumulate.
+  Future<void> clearPersistedReadinessStates() async {
+    _tripReadinessStates.clear();
+    _persistedTrackedTripIds.clear();
+    _trackedIdsLoadedFromPrefs = false;
+    final prefs = await _safeGetPrefs();
+    if (prefs == null) return;
+    try {
+      final keysToRemove = prefs
+          .getKeys()
+          .where((k) => k.startsWith(_prefsKeyPrefix) || k == _trackedIdsPrefsKey)
+          .toList();
+      for (final key in keysToRemove) {
+        await prefs.remove(key);
+      }
+    } catch (_) {}
+  }
+
   void _ensureTimeZones() {
     if (!_tzInitialized) {
       tz.initializeTimeZones();

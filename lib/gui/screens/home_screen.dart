@@ -34,6 +34,7 @@ class HomeTabState extends State<HomeTab> {
       thisAppModel.getNotificationsEndpoint();
       thisAppModel.getDriverWalletPaymentsEndpoint();
       thisAppModel.fetchDriverPerformance();
+      thisAppModel.syncReadinessInBackground();
     });
   }
 
