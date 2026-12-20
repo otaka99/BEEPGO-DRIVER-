@@ -294,8 +294,7 @@ class _BeepGoInternalNavigationWidgetState
         _performLifecycleSync(forceFresh: true);
       }
     });
-    _initGoogleNavigationSession();
-    _startLiveNavigationTracking();
+    _initializeNavigationFlow();
     _scheduleNextLifecycleSync();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -397,6 +396,29 @@ class _BeepGoInternalNavigationWidgetState
     return const gmaps.LatLng(30.0444, 31.2357);
   }
 
+  Future<void> _initializeNavigationFlow() async {
+    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled || !mounted) return;
+
+    final LocationPermission permission = await Geolocator.checkPermission();
+    if (permission != LocationPermission.whileInUse &&
+        permission != LocationPermission.always) {
+      if (mounted) {
+        setState(() {
+          _hasNavigationError = true;
+          _navigationErrorMessage =
+              'إذن الموقع مطلوب لتشغيل الملاحة. يمكنك متابعة الرحلة أو فتح خرائط Google.';
+        });
+      }
+      return;
+    }
+
+    // Sequential: (1) Terms -> (2) initializeNavigationSession -> (3) startGuidance -> (4) live tracking
+    await _initGoogleNavigationSession();
+    if (!mounted) return;
+    await _startLiveNavigationTracking();
+  }
+
   Future<void> _initGoogleNavigationSession() async {
     if (_isInitializingNavSession) return;
     _isInitializingNavSession = true;
@@ -442,7 +464,8 @@ class _BeepGoInternalNavigationWidgetState
           _isNavSessionInitialized = false;
           _isGuidanceActive = false;
           _hasNavigationError = true;
-          _navigationErrorMessage = 'حدث خطأ أثناء تهيئة نظام الملاحة';
+          _navigationErrorMessage =
+              'تعذر تشغيل التوجيه الصوتي. يمكنك متابعة المسار بدون توجيه أو فتح خرائط Google.';
         });
       }
     } finally {
@@ -636,7 +659,8 @@ class _BeepGoInternalNavigationWidgetState
         setState(() {
           _isGuidanceActive = false;
           _hasNavigationError = true;
-          _navigationErrorMessage = 'حدث خطأ أثناء توجيه المسار';
+          _navigationErrorMessage =
+              'تعذر بدء التوجيه للمحطة الحالية. يمكنك متابعة المسار أو فتح خرائط Google.';
         });
       }
     } finally {
@@ -678,42 +702,37 @@ class _BeepGoInternalNavigationWidgetState
     }
   }
 
-  void _startLiveNavigationTracking() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) return;
+  Future<void> _startLiveNavigationTracking() async {
+    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled || !mounted) return;
 
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) return;
+    final LocationPermission permission = await Geolocator.checkPermission();
+    if (permission != LocationPermission.whileInUse &&
+        permission != LocationPermission.always) {
+      return;
     }
 
     if (_currentPosition == null) {
-      try {
-        final lastKnown = await Geolocator.getLastKnownPosition();
-        if (lastKnown != null && mounted) {
-          _handleGpsUpdate(lastKnown);
-        }
-      } catch (_) {}
+      final sharedPos = widget.viewModel.latestTrackedPosition;
+      if (sharedPos != null && mounted) {
+        _handleGpsUpdate(sharedPos);
+      } else {
+        try {
+          final lastKnown = await Geolocator.getLastKnownPosition();
+          if (lastKnown != null && mounted) {
+            _handleGpsUpdate(lastKnown);
+          }
+        } catch (_) {}
+      }
     }
 
-    try {
-      Position initialPos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-      );
-      if (mounted) {
-        _handleGpsUpdate(initialPos);
-      }
-    } catch (_) {}
-
-    const settings = LocationSettings(
-      accuracy: LocationAccuracy.high,
-      distanceFilter: 5,
-    );
-
-    _positionStreamSub = Geolocator.getPositionStream(locationSettings: settings).listen(
+    // Reuse the single Geolocator foreground stream managed by ThisApplicationViewModel
+    // instead of starting a second competing getPositionStream().
+    await _positionStreamSub?.cancel();
+    if (!mounted) return;
+    _positionStreamSub = widget.viewModel.trackedPositionStream.listen(
       _handleGpsUpdate,
-      onError: (err) {},
+      onError: (_) {},
     );
   }
 

@@ -5,10 +5,23 @@ import 'package:firebase_auth/firebase_auth.dart';
 class Auth {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
 
+  static const Duration _signInTimeout = Duration(seconds: 20);
+
   Future<String?> signIn(String email, String password) async {
     UserCredential userCredential = await _firebaseAuth
-        .signInWithEmailAndPassword(email: email, password: password);
-    String? token = await userCredential.user?.getIdToken(true);
+        .signInWithEmailAndPassword(email: email, password: password)
+        .timeout(
+          _signInTimeout,
+          onTimeout: () => throw TimeoutException(
+            'انتهت مهلة تسجيل الدخول. تحقق من اتصال الإنترنت وحاول مرة أخرى.',
+          ),
+        );
+    String? token = await userCredential.user?.getIdToken(false).timeout(
+      _signInTimeout,
+      onTimeout: () => throw TimeoutException(
+        'انتهت مهلة تسجيل الدخول. تحقق من اتصال الإنترنت وحاول مرة أخرى.',
+      ),
+    );
     return token;
   }
 

@@ -180,6 +180,25 @@ class TripReadinessAlarmService {
     _currentDriverId = null;
   }
 
+  /// Clear all persisted `beepgo_trip_readiness_state_*` keys from SharedPreferences
+  /// and in-memory readiness state on sign-out so stale syncs do not accumulate.
+  Future<void> clearPersistedReadinessStates() async {
+    _tripReadinessStates.clear();
+    _persistedTrackedTripIds.clear();
+    _trackedIdsLoadedFromPrefs = false;
+    final prefs = await _safeGetPrefs();
+    if (prefs == null) return;
+    try {
+      final keysToRemove = prefs
+          .getKeys()
+          .where((k) => k.startsWith(_prefsKeyPrefix) || k == _trackedIdsPrefsKey)
+          .toList();
+      for (final key in keysToRemove) {
+        await prefs.remove(key);
+      }
+    } catch (_) {}
+  }
+
   void _ensureTimeZones() {
     if (!_tzInitialized) {
       tz.initializeTimeZones();
@@ -657,7 +676,6 @@ class TripReadinessAlarmService {
           'جاهزية الرحلة (T-60)',
           importance: Importance.max,
           priority: Priority.max,
-          fullScreenIntent: true,
           actions: [
             AndroidNotificationAction(
               'action_ready',
@@ -694,7 +712,7 @@ class TripReadinessAlarmService {
               'موعد انطلاق رحلتك خلال ساعة واحدة. هل أنت جاهز للتحرك؟',
               tzRingTime,
               t60Details,
-              androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
               payload: 'readiness_t60:$tripId',
             );
           } catch (e) {
@@ -733,7 +751,6 @@ class TripReadinessAlarmService {
                 importance: Importance.max,
                 priority: Priority.max,
                 category: AndroidNotificationCategory.call,
-                fullScreenIntent: true,
                 ongoing: true,
                 autoCancel: false,
                 audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
@@ -751,7 +768,7 @@ class TripReadinessAlarmService {
                 ],
               ),
             ),
-            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
             payload: 'movement_start:$tripId',
           );
         } catch (e) {

@@ -108,6 +108,10 @@ class ThisApplicationViewModel extends ChangeNotifier {
   Position? _latestTrackedPosition;
   Position? get latestTrackedPosition => _latestTrackedPosition;
 
+  final StreamController<Position> _trackedPositionController =
+      StreamController<Position>.broadcast();
+  Stream<Position> get trackedPositionStream => _trackedPositionController.stream;
+
   bool _isStartingTracking = false;
   int _trackingSessionNonce = 0;
   int _streamRecoveryAttempts = 0;
@@ -140,6 +144,9 @@ class ThisApplicationViewModel extends ChangeNotifier {
   void recordObservedPosition(Position pos) {
     _latestTrackedPosition = pos;
     lastLocationReceivedAt = DateTime.now();
+    if (!_trackedPositionController.isClosed) {
+      _trackedPositionController.add(pos);
+    }
   }
 
   bool _isTrackingStreamMissingOrStale() {
@@ -584,13 +591,35 @@ class ThisApplicationViewModel extends ChangeNotifier {
         apiToken!,
         driverId: currentUser?.id,
       );
-      await TripReadinessAlarmService().retryPendingReadinessSyncs(
-        trips: myTrips.isNotEmpty ? myTrips : null,
-      );
-      await TripReadinessAlarmService()
-          .checkAndReportOverdueNoResponses(trips: myTrips);
+      syncReadinessInBackground();
     }
     notifyListeners();
+  }
+
+  /// Run pending readiness syncs and overdue no-response checks asynchronously
+  /// without blocking login or session restoration.
+  void syncReadinessInBackground() {
+    if (apiToken == null) return;
+    final alarmService = TripReadinessAlarmService();
+    alarmService.setApiService(
+      _apiService,
+      apiToken!,
+      driverId: currentUser?.id,
+    );
+    unawaited(
+      alarmService
+          .retryPendingReadinessSyncs(
+            trips: myTrips.isNotEmpty ? myTrips : null,
+          )
+          .then((_) => alarmService.checkAndReportOverdueNoResponses(
+                trips: myTrips,
+              ))
+          .catchError((e) {
+            if (kDebugMode) {
+              logDebug("[Readiness Sync Background Error] $e");
+            }
+          }),
+    );
   }
 
   Future<bool?> getOtpRequired() async {
@@ -703,6 +732,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
     signOutLoadingState?.setLoadingStatus(ScreenState.LOADING, notifyListeners);
     try {
       await TripReadinessAlarmService().cancelAllAlarms();
+      await TripReadinessAlarmService().clearPersistedReadinessStates();
       TripReadinessAlarmService().clearAuth();
       await auth.signOut().catchError((e) async {
         await onError(e, signOutLoadingState!);
@@ -780,9 +810,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
             apiToken!,
             driverId: currentUser?.id,
           );
-          await TripReadinessAlarmService().retryPendingReadinessSyncs(
-            trips: myTrips.isNotEmpty ? myTrips : null,
-          );
         }
         getNotificationsEndpoint();
       }
@@ -804,9 +831,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
             _apiService,
             apiToken!,
             driverId: currentUser?.id,
-          );
-          await TripReadinessAlarmService().retryPendingReadinessSyncs(
-            trips: myTrips.isNotEmpty ? myTrips : null,
           );
         }
       }
@@ -920,7 +944,14 @@ class ThisApplicationViewModel extends ChangeNotifier {
     if (token != null) {
       await authWithOurServer(null, token, true);
     }
-    await isUserLoggedIn();
+    if (apiToken != null && currentUser != null) {
+      final bool otpRequired = settings?.otpRequired ?? false;
+      isLoggedIn = !otpRequired;
+      notifyListeners();
+    } else {
+      isLoggedIn = false;
+      notifyListeners();
+    }
     return apiToken;
   }
 
@@ -1399,44 +1430,68 @@ class ThisApplicationViewModel extends ChangeNotifier {
         return;
       }
 
+      // Ensure app is in foreground (resumed) before starting a location foreground service
+      final lifecycleState = WidgetsBinding.instance.lifecycleState;
+      if (lifecycleState != null && lifecycleState != AppLifecycleState.resumed) {
+        if (kDebugMode) {
+          logDebug("[Tracking] Skipping FGS start while lifecycle=$lifecycleState; will recover on resume.");
+        }
+        _scheduleStreamRecovery(tripId);
+        return;
+      }
+
       // Start listening to geolocator stream with foreground notification configuration on Android
       final locationSettings = _buildActiveTripLocationSettings();
 
-      _backgroundTrackingStream = Geolocator.getPositionStream(locationSettings: locationSettings)
-          .listen(
-        (Position position) {
-          if (sessionNonce != _trackingSessionNonce ||
-              !_isTrackingExpectedForActiveTrip ||
-              _activeTrackingTripId != tripId) {
-            return;
-          }
-          _streamRecoveryAttempts = 0;
-          if (kDebugMode) {
-            logDebug("[Tracking Update] planned_trip_id=$tripId lat=${position.latitude} lng=${position.longitude} speed=${position.speed}");
-          }
-          recordObservedPosition(position);
-          _lastGpsUploadTime = DateTime.now();
-          updateBusLocationEndpoint(tripId, position.latitude, position.longitude, position.speed);
-        },
-        onError: (err) {
-          if (kDebugMode) {
-            logDebug("[Tracking Error] $err");
-          }
-          if (sessionNonce != _trackingSessionNonce) return;
-          final sub = _backgroundTrackingStream;
-          _backgroundTrackingStream = null;
-          sub?.cancel();
-          _scheduleStreamRecovery(tripId);
-        },
-        onDone: () {
-          if (kDebugMode) {
-            logDebug("[Tracking Stream Done] trip=$tripId expected=$_isTrackingExpectedForActiveTrip");
-          }
-          if (sessionNonce != _trackingSessionNonce) return;
-          _backgroundTrackingStream = null;
-          _scheduleStreamRecovery(tripId);
-        },
-      );
+      try {
+        _backgroundTrackingStream = Geolocator.getPositionStream(locationSettings: locationSettings)
+            .listen(
+          (Position position) {
+            if (sessionNonce != _trackingSessionNonce ||
+                !_isTrackingExpectedForActiveTrip ||
+                _activeTrackingTripId != tripId) {
+              return;
+            }
+            _streamRecoveryAttempts = 0;
+            if (kDebugMode) {
+              logDebug("[Tracking Update] planned_trip_id=$tripId lat=${position.latitude} lng=${position.longitude} speed=${position.speed}");
+            }
+            recordObservedPosition(position);
+            _lastGpsUploadTime = DateTime.now();
+            updateBusLocationEndpoint(tripId, position.latitude, position.longitude, position.speed);
+          },
+          onError: (err) {
+            if (kDebugMode) {
+              logDebug("[Tracking Error] $err");
+            }
+            if (sessionNonce != _trackingSessionNonce) return;
+            final sub = _backgroundTrackingStream;
+            _backgroundTrackingStream = null;
+            sub?.cancel();
+            _scheduleStreamRecovery(tripId);
+          },
+          onDone: () {
+            if (kDebugMode) {
+              logDebug("[Tracking Stream Done] trip=$tripId expected=$_isTrackingExpectedForActiveTrip");
+            }
+            if (sessionNonce != _trackingSessionNonce) return;
+            _backgroundTrackingStream = null;
+            _scheduleStreamRecovery(tripId);
+          },
+        );
+      } catch (e) {
+        if (kDebugMode) {
+          logDebug("[Tracking FGS Start Error] trip=$tripId error=$e");
+        }
+        _backgroundTrackingStream = null;
+        try {
+          Fluttertoast.showToast(
+            msg: 'تعذر تشغيل التتبع في الخلفية حالياً — الرحلة ما زالت نشطة.',
+            toastLength: Toast.LENGTH_LONG,
+          );
+        } catch (_) {}
+        _scheduleStreamRecovery(tripId);
+      }
 
       // Stationary vehicle GPS heartbeat & stream/pending watchdog (every 30 seconds)
       _stationaryHeartbeatTimer?.cancel();
@@ -1483,6 +1538,17 @@ class ThisApplicationViewModel extends ChangeNotifier {
           }
         }
       });
+    } catch (e) {
+      if (kDebugMode) {
+        logDebug("[Tracking Start Error] trip=$tripId error=$e");
+      }
+      try {
+        Fluttertoast.showToast(
+          msg: 'تعذر تشغيل تتبع الموقع حالياً — الرحلة ما زالت نشطة.',
+          toastLength: Toast.LENGTH_LONG,
+        );
+      } catch (_) {}
+      _scheduleStreamRecovery(tripId);
     } finally {
       if (sessionNonce == _trackingSessionNonce) {
         _isStartingTracking = false;
