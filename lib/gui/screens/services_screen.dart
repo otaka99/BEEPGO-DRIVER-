@@ -1224,10 +1224,17 @@ class _ServicesScreenState extends State<ServicesScreen> {
     final descText = customDesc ?? "يرجى تجربة كلمات بحث أخرى أو التحقق من الكتابة";
     const icon = Icons.search_off_outlined;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 64.h),
+    // scrolls instead of overflowing on short screens (and keeps pull-to-refresh working)
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 24.h),
       child: Center(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
@@ -1265,6 +1272,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
               ),
             ),
           ],
+        ),
+      ),
+          ),
         ),
       ),
     );

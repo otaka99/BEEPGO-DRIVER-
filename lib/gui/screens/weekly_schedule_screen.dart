@@ -279,7 +279,17 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
+                  //same short fade as the rest of the app when the day changes
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey(activeSelectedDay),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOut,
+                    builder: (context, value, child) => Opacity(
+                      opacity: value,
+                      child: Transform.translate(offset: Offset(0, (1 - value) * 8), child: child),
+                    ),
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SizedBox(height: 16.h),
@@ -315,6 +325,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                       ],
                       SizedBox(height: 24.h),
                     ],
+                  ),
                   ),
                 ),
               );
@@ -436,6 +447,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOut,
                 margin: EdgeInsets.symmetric(horizontal: 2.w),
                 padding: EdgeInsets.symmetric(vertical: 8.h),
                 decoration: BoxDecoration(
@@ -447,9 +459,9 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                   children: [
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        dayName,
-                        maxLines: 1,
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOut,
                         style: TextStyle(
                           color: isSelected
                               ? const Color(0xFF64748B)
@@ -458,11 +470,16 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                           fontWeight: FontWeight.w600,
                           fontFamily: 'Cairo',
                         ),
+                        child: Text(
+                          dayName,
+                          maxLines: 1,
+                        ),
                       ),
                     ),
                     SizedBox(height: 2.h),
-                    Text(
-                      "${day.day}",
+                    AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOut,
                       style: TextStyle(
                         color: isSelected ? const Color(0xFF082C69) : Colors.white,
                         fontSize: 17.sp,
@@ -470,6 +487,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                         fontFamily: 'Cairo',
                         height: 1.2,
                       ),
+                      child: Text("${day.day}"),
                     ),
                     SizedBox(height: 4.h),
                     // gold dot marks today
@@ -653,7 +671,11 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
           },
           child: Padding(
             padding: EdgeInsets.all(16.w),
-            child: Column(
+            child: AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 1. Line (Route Name) & Passenger Count Badge (at-a-glance header)
@@ -937,6 +959,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                   ),
                 ],
               ],
+            ),
             ),
           ),
         ),
