@@ -962,6 +962,23 @@ class _BeepGoInternalNavigationWidgetState
     });
   }
 
+  /// End the trip on the server first; leave the trip screen only once it is really ended,
+  /// otherwise the trip stays open on the server and operations see it as late.
+  Future<void> _endTripFromButton() async {
+    final ok = await widget.viewModel.endTripRedesign(widget.trip.id!);
+    if (!mounted) return;
+    if (ok) {
+      widget.onExitNavigation();
+      return;
+    }
+    Fluttertoast.showToast(
+      msg: widget.viewModel.lastEndTripError ?? "تعذر إنهاء الرحلة. حاول مرة أخرى.",
+      toastLength: Toast.LENGTH_LONG,
+      backgroundColor: const Color(0xFFDC2626),
+      textColor: Colors.white,
+    );
+  }
+
   void _handleTripEndFromBackend() async {
     if (_hasHandledTripEnd) return;
     _hasHandledTripEnd = true;
@@ -1646,10 +1663,7 @@ class _BeepGoInternalNavigationWidgetState
                   isExplicitDeparture: _currentLifecycle?.isExplicitDeparture ?? false,
                   initiallyExpanded: _stationSheetExpanded,
                   onContinueTrip: _handleDepartStop,
-                  onEndTrip: () async {
-                    widget.onExitNavigation();
-                    await widget.viewModel.endTripRedesign(widget.trip.id!);
-                  },
+                  onEndTrip: _endTripFromButton,
                 ),
               ),
             )
@@ -1972,10 +1986,7 @@ class _BeepGoInternalNavigationWidgetState
             ),
             elevation: 0,
           ),
-          onPressed: () async {
-            widget.onExitNavigation();
-            await widget.viewModel.endTripRedesign(widget.trip.id!);
-          },
+          onPressed: _endTripFromButton,
           child: Text(
             "إنهاء الرحلة",
             style: TextStyle(
