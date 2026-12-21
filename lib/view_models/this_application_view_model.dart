@@ -1642,7 +1642,11 @@ class ThisApplicationViewModel extends ChangeNotifier {
     return await _apiService.getTripHistory(apiToken!, type);
   }
 
+  /// Why the last end-trip call failed (shown to the driver), null after a success.
+  String? lastEndTripError;
+
   Future<bool> endTripRedesign(int tripId) async {
+    lastEndTripError = null;
     if (apiToken == null) return false;
 
     isActionLoading = true;
@@ -1683,6 +1687,14 @@ class ThisApplicationViewModel extends ChangeNotifier {
     } catch (e) {
       if (kDebugMode) {
         logDebug("[Trip Action End Error] planned_trip_id=$tripId error=$e");
+      }
+      if (e is ApiException) {
+        // older servers answer 404 when the line was suspended during the trip
+        lastEndTripError = e.statusCode == 404
+            ? "تعذر إنهاء الرحلة لأن الخط موقوف من الإدارة. تواصل مع العمليات لإغلاق الرحلة."
+            : e.message;
+      } else {
+        lastEndTripError = "تعذر إنهاء الرحلة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.";
       }
       return false;
     } finally {
