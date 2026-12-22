@@ -185,7 +185,7 @@ class _StationPassengersBottomSheetState
                                 padding: EdgeInsets.symmetric(
                                     horizontal: 8.w, vertical: 3.h),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFF8EE),
+                                  color: const Color(0xFFFFF4E5),
                                   borderRadius: BorderRadius.circular(8.r),
                                   border: Border.all(
                                       color: const Color(0xFFF5A114)),
@@ -314,15 +314,14 @@ class _StationPassengersBottomSheetState
         key: const ValueKey('sheet_quick_depart_btn'),
         onPressed: action,
         style: ElevatedButton.styleFrom(
-          backgroundColor: widget.isFinalStop
-              ? const Color(0xFFDC2626)
-              : const Color(0xFF16A34A),
+          backgroundColor: AppTheme.gold,
+          disabledBackgroundColor: AppTheme.gold.withValues(alpha: 0.55),
           foregroundColor: Colors.white,
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8.r),
+            borderRadius: BorderRadius.circular(12.r),
           ),
           elevation: 0,
         ),
@@ -354,13 +353,13 @@ class _StationPassengersBottomSheetState
       key: const ValueKey('sheet_quick_review_btn'),
       onPressed: _expandToWork,
       style: OutlinedButton.styleFrom(
-        foregroundColor: const Color(0xFFD97706),
-        side: const BorderSide(color: Color(0xFFF59E0B)),
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+        foregroundColor: AppTheme.beepgoDarkNavy,
+        side: const BorderSide(color: AppTheme.beepgoDarkNavy, width: 1.2),
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.r),
+          borderRadius: BorderRadius.circular(12.r),
         ),
       ),
       child: Text(

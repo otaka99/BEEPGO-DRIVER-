@@ -129,12 +129,12 @@ class StationGuardDialog extends StatelessWidget {
                 ? const Color(0xFFDC2626)
                 : (isAlightingReason
                     ? AppTheme.beepgoDarkNavy
-                    : const Color(0xFFD97706));
+                    : const Color(0xFFF5A114));
             final reasonBg = isCashReason
                 ? const Color(0xFFFEF2F2)
                 : (isAlightingReason
-                    ? const Color(0xFFEFF6FF)
-                    : const Color(0xFFFFFBEB));
+                    ? const Color(0xFFEEF1F6)
+                    : const Color(0xFFFFF4E5));
             final reasonIcon = isCashReason
                 ? Icons.payments_outlined
                 : (isAlightingReason
@@ -147,7 +147,7 @@ class StationGuardDialog extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
               decoration: BoxDecoration(
                 color: reasonBg,
-                borderRadius: BorderRadius.circular(10.r),
+                borderRadius: BorderRadius.circular(14.r),
                 border: Border.all(color: reasonColor.withValues(alpha: 0.35)),
               ),
               child: Row(
@@ -212,8 +212,9 @@ class StationGuardDialog extends StatelessWidget {
                     onViewAction();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+                    backgroundColor: AppTheme.gold,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
                     padding: EdgeInsets.symmetric(vertical: 12.h),
                   ),
                   child: Text(

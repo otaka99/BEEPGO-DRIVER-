@@ -245,7 +245,8 @@ class _NoShowBottomSheetState extends State<NoShowBottomSheet> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFDC2626),
                         disabledBackgroundColor: const Color(0xFFDC2626).withValues(alpha: 0.4),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
                         padding: EdgeInsets.symmetric(vertical: 14.h),
                       ),
                       child: Text(
@@ -294,10 +295,10 @@ class _NoShowBottomSheetState extends State<NoShowBottomSheet> {
           decoration: BoxDecoration(
             color: disabled
                 ? const Color(0xFFF1F5F9)
-                : (isSelected ? const Color(0xFFFEE2E2) : Colors.white),
+                : (isSelected ? const Color(0xFFEEF1F6) : Colors.white),
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color: isSelected ? const Color(0xFFDC2626) : const Color(0xFFE2E8F0),
+              color: isSelected ? const Color(0xFF082C69) : const Color(0xFFE2E8F0),
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -305,7 +306,7 @@ class _NoShowBottomSheetState extends State<NoShowBottomSheet> {
             children: [
               Icon(
                 icon,
-                color: isSelected ? const Color(0xFFDC2626) : AppTheme.normalGrey,
+                color: isSelected ? const Color(0xFF082C69) : AppTheme.normalGrey,
                 size: 22.sp,
               ),
               SizedBox(width: 12.w),
@@ -316,7 +317,7 @@ class _NoShowBottomSheetState extends State<NoShowBottomSheet> {
                     Text(
                       label,
                       style: TextStyle(
-                        color: isSelected ? const Color(0xFFDC2626) : AppTheme.beepgoDarkNavy,
+                        color: isSelected ? const Color(0xFF082C69) : AppTheme.beepgoDarkNavy,
                         fontSize: 14.sp,
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                         fontFamily: 'Cairo',
@@ -328,7 +329,7 @@ class _NoShowBottomSheetState extends State<NoShowBottomSheet> {
                         subtitle,
                         key: ValueKey('no_show_countdown_$code'),
                         style: TextStyle(
-                          color: const Color(0xFFB45309),
+                          color: const Color(0xFF5B6B82),
                           fontSize: 11.5.sp,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'Cairo',
@@ -341,7 +342,7 @@ class _NoShowBottomSheetState extends State<NoShowBottomSheet> {
               Radio<String>(
                 value: code,
                 groupValue: _selectedCode,
-                activeColor: const Color(0xFFDC2626),
+                activeColor: const Color(0xFF082C69),
                 onChanged: disabled
                     ? null
                     : (val) {

@@ -24,15 +24,15 @@ class PendingSkipBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFFEF3C7),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFD97706), width: 1.3),
+          color: const Color(0xFFFFF4E5),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFF5A114), width: 1.3),
         ),
         child: Row(
           children: [
             const Icon(
               Icons.hourglass_top_rounded,
-              color: Color(0xFFB45309),
+              color: Color(0xFFF5A114),
               size: 20,
             ),
             const SizedBox(width: 8),
@@ -44,7 +44,7 @@ class PendingSkipBanner extends StatelessWidget {
                   const Text(
                     'بانتظار موافقة العمليات',
                     style: TextStyle(
-                      color: Color(0xFF92400E),
+                      color: Color(0xFF082C69),
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -55,7 +55,7 @@ class PendingSkipBanner extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF78350F),
+                        color: Color(0xFF082C69),
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -68,12 +68,12 @@ class PendingSkipBanner extends StatelessWidget {
               key: const ValueKey('pending_skip_withdraw_btn'),
               onPressed: isWithdrawing ? null : onWithdraw,
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFFB91C1C),
+                foregroundColor: const Color(0xFFDC2626),
                 backgroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  side: const BorderSide(color: Color(0xFFFCA5A5)),
+                  borderRadius: BorderRadius.circular(10),
+                  side: const BorderSide(color: Color(0xFFFECACA)),
                 ),
               ),
               child: isWithdrawing

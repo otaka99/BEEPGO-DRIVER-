@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
@@ -25,6 +26,7 @@ import '../../utils/stop_skip_helper.dart';
 import '../../utils/time_utils.dart';
 import '../../utils/tools.dart';
 import '../../view_models/this_application_view_model.dart';
+import '../design/bg_design.dart';
 import '../languages/l10n/app_localizations.dart';
 import 'navigation_recovery_banner.dart';
 import 'pending_skip_banner.dart';
@@ -75,6 +77,8 @@ class _BeepGoInternalNavigationWidgetState
   // so the map, Google's turn arrows and the big sound / recenter buttons stay clear.
   bool _panelsVisible = true;
   bool _panelsMustShow = false;
+  final GlobalKey _bottomCardKey = GlobalKey();
+  double _bottomCardHeight = 0;
   bool _showTapHint = false;
   Timer? _panelsHideTimer;
   Widget? _cachedMapView;
@@ -1086,7 +1090,7 @@ class _BeepGoInternalNavigationWidgetState
         Fluttertoast.showToast(
           msg: res['message']?.toString() ?? 'يرجى تأكيد مغادرة المحطة السابقة أولاً',
           toastLength: Toast.LENGTH_LONG,
-          backgroundColor: const Color(0xFFD97706),
+          backgroundColor: AppTheme.beepgoAccentYellow,
           textColor: Colors.white,
         );
         return;
@@ -1094,7 +1098,7 @@ class _BeepGoInternalNavigationWidgetState
         Fluttertoast.showToast(
           msg: res['message']?.toString() ?? 'تم تحديث المحطة الحالية من الخادم',
           toastLength: Toast.LENGTH_LONG,
-          backgroundColor: const Color(0xFFD97706),
+          backgroundColor: AppTheme.beepgoAccentYellow,
           textColor: Colors.white,
         );
         return;
@@ -1224,7 +1228,7 @@ class _BeepGoInternalNavigationWidgetState
         Fluttertoast.showToast(
           msg: res['message']?.toString() ?? 'تعذر تأكيد المغادرة. يرجى المحاولة مرة أخرى.',
           toastLength: Toast.LENGTH_LONG,
-          backgroundColor: const Color(0xFFD97706),
+          backgroundColor: AppTheme.beepgoAccentYellow,
           textColor: Colors.white,
         );
         return;
@@ -1368,8 +1372,16 @@ class _BeepGoInternalNavigationWidgetState
     });
   }
 
-  /// Big round button with a short word under it (easy to hit and to understand while driving).
-  Widget _buildMapRoundButton({
+  /// The bottom card grows with its content: keep the map buttons above it.
+  void _measureBottomCard() {
+    if (!mounted) return;
+    final double? height = _bottomCardKey.currentContext?.size?.height;
+    if (height == null || (height - _bottomCardHeight).abs() < 1) return;
+    setState(() => _bottomCardHeight = height);
+  }
+
+  /// Big button with a short word under it (easy to hit and to understand while driving).
+  Widget _buildMapButton({
     required Key key,
     required IconData icon,
     required Color iconColor,
@@ -1382,18 +1394,22 @@ class _BeepGoInternalNavigationWidgetState
         Material(
           key: key,
           color: Colors.white,
-          shape: const CircleBorder(),
-          elevation: 6,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.r),
+            side: const BorderSide(color: BgColors.border),
+          ),
+          elevation: 4,
+          shadowColor: Colors.black26,
           child: InkWell(
-            customBorder: const CircleBorder(),
+            borderRadius: BorderRadius.circular(16.r),
             onTap: () {
               onTap();
               _showPanels();
             },
             child: SizedBox(
-              width: 60.r,
-              height: 60.r,
-              child: Icon(icon, color: iconColor, size: 30.r),
+              width: 56.r,
+              height: 56.r,
+              child: Icon(icon, color: iconColor, size: 28.r),
             ),
           ),
         ),
@@ -1401,13 +1417,13 @@ class _BeepGoInternalNavigationWidgetState
         Container(
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 1.h),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.92),
+            color: AppTheme.beepgoDarkNavy.withOpacity(0.92),
             borderRadius: BorderRadius.circular(10.r),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: AppTheme.beepgoDarkNavy,
+              color: Colors.white,
               fontSize: 11.sp,
               fontWeight: FontWeight.bold,
               fontFamily: 'Cairo',
@@ -1424,7 +1440,7 @@ class _BeepGoInternalNavigationWidgetState
       valueListenable: _audioController.modeNotifier,
       builder: (context, mode, _) {
         final bool isOn = mode != DriverAudioMode.silent;
-        return _buildMapRoundButton(
+        return _buildMapButton(
           key: const Key('nav_audio_toggle'),
           icon: isOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
           iconColor: isOn ? AppTheme.beepgoDarkNavy : AppTheme.error,
@@ -1528,7 +1544,8 @@ class _BeepGoInternalNavigationWidgetState
     // when our panels are hidden the buttons sit above Google's own bottom bar
     final double buttonsBottom = showStationBottomSheet
         ? 250.h
-        : (panelsShown ? 130.h : 96.h + bottomSafe);
+        : (panelsShown ? math.max(130.h, _bottomCardHeight) : 96.h + bottomSafe);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureBottomCard());
 
     return Scaffold(
       body: Listener(
@@ -1563,6 +1580,20 @@ class _BeepGoInternalNavigationWidgetState
             initialCameraPosition: CameraPosition(
               target: LatLng(latitude: initialTarget.latitude, longitude: initialTarget.longitude),
               zoom: 16.0,
+            ),
+            // Google's turn banner in our navy and gold instead of its default green
+            initialNavigationHeaderStylingOptions: const NavigationHeaderStylingOptions(
+              primaryDayModeBackgroundColor: BgColors.navy,
+              secondaryDayModeBackgroundColor: BgColors.navyDark,
+              primaryNightModeBackgroundColor: BgColors.navyDark,
+              secondaryNightModeBackgroundColor: BgColors.navy,
+              largeManeuverIconColor: BgColors.orange,
+              smallManeuverIconColor: BgColors.orange,
+              nextStepTextColor: Colors.white,
+              distanceValueTextColor: Colors.white,
+              distanceUnitsTextColor: Colors.white,
+              instructionsTextColor: Colors.white,
+              guidanceRecommendedLaneColor: BgColors.orange,
             ),
           ),
 
@@ -1642,30 +1673,31 @@ class _BeepGoInternalNavigationWidgetState
                                     children: [
                                       Text(
                                         "${loc?.remainingDistance ?? 'المسافة'}: $remainingDistanceStr",
-                                        style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12.sp),
+                                        style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12.sp, fontFamily: 'Cairo'),
                                       ),
                                       Text(
                                         "${loc?.estimatedTime ?? 'الوقت المتوقع'}: $etaStr",
-                                        style: TextStyle(color: AppTheme.beepgoAccentYellow, fontSize: 12.sp, fontWeight: FontWeight.bold),
+                                        style: TextStyle(color: AppTheme.beepgoAccentYellow, fontSize: 12.sp, fontWeight: FontWeight.bold, fontFamily: 'Cairo'),
                                       ),
                                     ],
                                   ),
                                 ],
                               ),
                             ),
-                            IconButton(
-                              constraints: const BoxConstraints(),
-                              padding: EdgeInsets.all(4.w),
-                              tooltip: "فتح في Google Maps",
-                              icon: const Icon(Icons.map_outlined, color: Colors.white),
-                              onPressed: _openExternalGoogleMaps,
+                            SizedBox(width: 8.w),
+                            Tooltip(
+                              message: "فتح في Google Maps",
+                              child: BgIconButton(
+                                icon: Icons.map_outlined,
+                                onDark: true,
+                                onTap: _openExternalGoogleMaps,
+                              ),
                             ),
-                            SizedBox(width: 4.w),
-                            IconButton(
-                              constraints: const BoxConstraints(),
-                              padding: EdgeInsets.all(4.w),
-                              icon: const Icon(Icons.close, color: Colors.white),
-                              onPressed: widget.onExitNavigation,
+                            SizedBox(width: 8.w),
+                            BgIconButton(
+                              icon: Icons.close,
+                              onDark: true,
+                              onTap: widget.onExitNavigation,
                             ),
                           ],
                         ),
@@ -1746,7 +1778,7 @@ class _BeepGoInternalNavigationWidgetState
             duration: panelAnim,
             bottom: buttonsBottom,
             right: 16.w,
-            child: _buildMapRoundButton(
+            child: _buildMapButton(
               key: const Key('nav_recenter'),
               icon: Icons.my_location_rounded,
               iconColor: AppTheme.beepgoDarkNavy,
@@ -1784,6 +1816,7 @@ class _BeepGoInternalNavigationWidgetState
               left: 0,
               right: 0,
               child: IgnorePointer(
+                key: _bottomCardKey,
                 ignoring: !panelsShown,
                 child: AnimatedSlide(
                   offset: panelsShown ? Offset.zero : const Offset(0, 1.3),
@@ -1812,6 +1845,7 @@ class _BeepGoInternalNavigationWidgetState
                     child: ValueListenableBuilder<int>(
                       valueListenable: _bottomCardTick,
                       builder: (context, _, __) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) => _measureBottomCard());
                         if (isFinalStopSkippedReview) {
                           return _buildFinalStopSkippedReviewCard();
                         }
@@ -1912,8 +1946,8 @@ class _BeepGoInternalNavigationWidgetState
           Container(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF9E6),
-              borderRadius: BorderRadius.circular(10.r),
+              color: BgColors.orangeSoft,
+              borderRadius: BorderRadius.circular(12.r),
               border: Border.all(color: AppTheme.beepgoAccentYellow.withOpacity(0.5)),
             ),
             child: Row(
@@ -1950,32 +1984,10 @@ class _BeepGoInternalNavigationWidgetState
           ),
           SizedBox(height: 8.h),
         ],
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: canConfirmArrival ? const Color(0xFF16A34A) : const Color(0xFFE2E8F0),
-            disabledBackgroundColor: const Color(0xFFE2E8F0),
-            minimumSize: Size(double.infinity, 50.h),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            elevation: 0,
-          ),
-          onPressed: (canConfirmArrival && !_isConfirmingArrival) ? _handleConfirmArrival : null,
-          child: _isConfirmingArrival
-              ? SizedBox(
-                  width: 20.w,
-                  height: 20.h,
-                  child: const CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                )
-              : Text(
-                  isEarly && isWithinRadius ? "في انتظار موعد المحطة" : "تم الوصول",
-                  style: TextStyle(
-                    color: canConfirmArrival ? Colors.white : AppTheme.normalGrey,
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Cairo',
-                  ),
-                ),
+        BgAccentButton(
+          label: isEarly && isWithinRadius ? "في انتظار موعد المحطة" : "تم الوصول",
+          isLoading: _isConfirmingArrival,
+          onPressed: canConfirmArrival ? _handleConfirmArrival : null,
         ),
         if (resolvedTarget != null && widget.trip.id != null) ...[
           SizedBox(height: 8.h),
@@ -1986,31 +1998,13 @@ class _BeepGoInternalNavigationWidgetState
                     lifecycleOverride: _currentLifecycle,
                   ) !=
                   null;
-              return OutlinedButton.icon(
+              return BgSecondaryButton(
                 key: const ValueKey('skip_unreachable_stop_btn'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFB45309),
-                  side: const BorderSide(color: Color(0xFFF59E0B), width: 1.2),
-                  minimumSize: Size(double.infinity, 44.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                ),
+                label: hasPendingSkip ? "بانتظار موافقة العمليات" : "إرسال طلب تخطي المحطة",
+                icon: hasPendingSkip ? Icons.hourglass_top_rounded : Icons.alt_route,
                 onPressed: (_isConfirmingArrival || hasPendingSkip)
                     ? null
                     : () => _handleSkipUnreachableStop(resolvedTarget),
-                icon: Icon(
-                  hasPendingSkip ? Icons.hourglass_top_rounded : Icons.alt_route,
-                  size: 18.sp,
-                ),
-                label: Text(
-                  hasPendingSkip ? "بانتظار موافقة العمليات" : "إرسال طلب تخطي المحطة",
-                  style: TextStyle(
-                    fontSize: 13.5.sp,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Cairo',
-                  ),
-                ),
               );
             },
           ),
@@ -2028,19 +2022,19 @@ class _BeepGoInternalNavigationWidgetState
           key: const ValueKey('nav_final_stop_skipped_review_card'),
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
-            color: const Color(0xFFFEF3C7),
+            color: const Color(0xFFFFF4E5),
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: const Color(0xFFD97706)),
+            border: Border.all(color: const Color(0xFFF5A114)),
           ),
           child: Row(
             children: [
-              Icon(Icons.alt_route, color: const Color(0xFFB45309), size: 22.sp),
+              Icon(Icons.alt_route, color: const Color(0xFFF5A114), size: 22.sp),
               SizedBox(width: 10.w),
               Expanded(
                 child: Text(
                   "تم توثيق تعذر الوصول للمحطة الأخيرة. الرحلة متوقفة بانتظار مراجعة وإغلاق فريق العمليات ولن يتم احتساب الإنهاء تلقائياً.",
                   style: TextStyle(
-                    color: const Color(0xFF92400E),
+                    color: const Color(0xFF082C69),
                     fontSize: 12.5.sp,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'Cairo',
@@ -2051,24 +2045,9 @@ class _BeepGoInternalNavigationWidgetState
           ),
         ),
         SizedBox(height: 10.h),
-        ElevatedButton(
+        BgPrimaryButton(
+          label: "العودة لشاشة الرحلة",
           onPressed: widget.onExitNavigation,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.beepgoDarkNavy,
-            minimumSize: Size(double.infinity, 46.h),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-          ),
-          child: Text(
-            "العودة لشاشة الرحلة",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14.sp,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Cairo',
-            ),
-          ),
         ),
       ],
     );
@@ -2099,26 +2078,10 @@ class _BeepGoInternalNavigationWidgetState
           ],
         ),
         SizedBox(height: 12.h),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFDC2626),
-            foregroundColor: Colors.white,
-            minimumSize: Size(double.infinity, 50.h),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            elevation: 0,
-          ),
+        BgAccentButton(
+          label: "إنهاء الرحلة",
+          icon: Icons.flag_rounded,
           onPressed: _endTripFromButton,
-          child: Text(
-            "إنهاء الرحلة",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16.sp,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Cairo',
-            ),
-          ),
         ),
       ],
     );
@@ -2139,7 +2102,7 @@ class _BeepGoInternalNavigationWidgetState
             SizedBox(width: 8.w),
             Expanded(
               child: Text(
-                "✅ تم الوصول إلى المحطة: $stopName",
+                "تم الوصول إلى المحطة: $stopName",
                 style: TextStyle(
                   color: AppTheme.beepgoDarkNavy,
                   fontSize: 15.sp,
@@ -2155,7 +2118,7 @@ class _BeepGoInternalNavigationWidgetState
         Container(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF8EE),
+            color: const Color(0xFFFFF4E5),
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(color: const Color(0xFFF5A114)),
           ),
