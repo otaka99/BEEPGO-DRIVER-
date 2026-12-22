@@ -231,6 +231,34 @@ void main() {
       expect(postCalls, 1);
     });
 
+    test('4b. Location upload carries the navigation time of the current stop only while it is known', () async {
+      final bodies = <Map<String, dynamic>>[];
+      final client = MockClient((http.Request request) async {
+        bodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+        return _jsonResponse({'success': true}, 200);
+      });
+      final vm = ThisApplicationViewModel(
+        apiService: AllApis(httpClient: client),
+        skipPlatformInit: true,
+      );
+      vm.apiToken = 'test-token';
+
+      vm.updateBusLocationEndpoint(310, 30.0444, 31.2357, 25.0);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      vm.reportNavigationEta(55, 299.6);
+      vm.updateBusLocationEndpoint(310, 30.0445, 31.2358, 25.0);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      vm.reportNavigationEta(null, 20);
+      vm.updateBusLocationEndpoint(310, 30.0446, 31.2359, 25.0);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(bodies.length, 3);
+      expect(bodies[0].containsKey('eta_seconds'), isFalse);
+      expect(bodies[1]['eta_seconds'], '300');
+      expect(bodies[1]['eta_detail_id'], '55');
+      expect(bodies[2].containsKey('eta_seconds'), isFalse);
+    });
+
     test('5. Start and late-start button states follow server keys at exact boundary times, with 30m fallback only when absent', () {
       final serverLifecycle = TripLifecycle.fromJson({
         'scheduled_start_time': '2026-11-18 15:00:00',

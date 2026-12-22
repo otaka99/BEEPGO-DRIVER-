@@ -490,6 +490,11 @@ class _BeepGoInternalNavigationWidgetState
 
         _sdkDistanceToNextStopMeters = newDist;
         _sdkRemainingDurationSeconds = newTime;
+        // only while the guidance really leads to the current stop
+        final target = _currentTargetStop;
+        final bool leadsToTarget = !_isSettingDestination && target?.detailId != null &&
+            _activeNavDestinationKey == target!.targetIdentityKey;
+        widget.viewModel.reportNavigationEta(leadsToTarget ? target.detailId : null, newTime);
 
         final newEtaStr = NavigationMetricsHelper.formatEtaDisplay(
           NavigationMetricsHelper.computeDrivingEtaMinutes(

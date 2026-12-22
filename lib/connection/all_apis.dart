@@ -550,13 +550,17 @@ class AllApis {
     //updateBusLocation
     Future<UpdateBusLocationResponse> updateBusLocation(String token,
         int? tripId, double? lat,
-        double? lng, double? speed) async
+        double? lng, double? speed, {int? etaSeconds, int? etaDetailId}) async
     {
         final params = {
             'planned_trip_id': tripId.toString(),
             'lat': lat.toString(),
             'lng': lng.toString(),
             'speed': speed.toString(),
+            if (etaSeconds != null && etaDetailId != null) ...{
+                'eta_seconds': etaSeconds.toString(),
+                'eta_detail_id': etaDetailId.toString(),
+            },
         };
 
         final uri = getFullUrl('api/planned-trips/set-last-position');

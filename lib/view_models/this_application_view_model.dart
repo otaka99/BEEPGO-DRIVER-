@@ -1696,6 +1696,21 @@ class ThisApplicationViewModel extends ChangeNotifier {
     }
   }
 
+  // Navigation time to the current stop, sent with the location so the server can tell
+  // the waiting passengers 5 minutes before the arrival.
+  int? _navEtaSeconds;
+  int? _navEtaDetailId;
+  DateTime? _navEtaAt;
+
+  void reportNavigationEta(int? detailId, double? seconds) {
+    _navEtaDetailId = detailId;
+    _navEtaSeconds = detailId == null ? null : seconds?.round();
+    _navEtaAt = DateTime.now();
+  }
+
+  bool get _isNavEtaFresh =>
+      _navEtaSeconds != null && _navEtaAt != null && DateTime.now().difference(_navEtaAt!).inSeconds <= 60;
+
   void updateBusLocationEndpoint(int? tripId, double? lat, double? lng, double? speed) {
     if (apiToken == null || tripId == null || lat == null || lng == null || speed == null) return;
     if (kDebugMode) {
@@ -1767,6 +1782,8 @@ class ThisApplicationViewModel extends ChangeNotifier {
         pending.lat,
         pending.lng,
         pending.speed,
+        etaSeconds: _isNavEtaFresh ? _navEtaSeconds : null,
+        etaDetailId: _isNavEtaFresh ? _navEtaDetailId : null,
       );
       uploadSucceeded = true;
       lastLocationUploadSuccessAt = DateTime.now();
