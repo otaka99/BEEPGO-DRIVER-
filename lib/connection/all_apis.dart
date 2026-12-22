@@ -1494,39 +1494,6 @@ class AllApis {
         }
     }
 
-    Future<List<dynamic>> getDocumentUpdateRequests(String token) async {
-        final uri = getFullUrl('api/drivers/document-update-requests');
-
-        Response resp = await _httpGet(uri,
-            headers: buildHeaders(token: token)).timeout(Duration(seconds: Config.timeOut),
-            onTimeout: () {
-                throw Exception('Time out. Please try again later');
-            },
-        ).catchError((e) {
-            throw Exception(e.toString());
-        });
-
-        try {
-            var decoded = jsonDecode(resp.body);
-            if (resp.statusCode == 200) {
-                if (decoded is List) {
-                    return decoded;
-                } else if (decoded is Map && decoded['data'] is List) {
-                    return decoded['data'];
-                } else if (decoded is Map && decoded['requests'] is List) {
-                    return decoded['requests'];
-                }
-                return [];
-            } else if (resp.statusCode == 401 && resp.reasonPhrase == "Unauthorized") {
-                throw Exception("unauthenticated");
-            } else {
-                return [];
-            }
-        } catch (_) {
-            return [];
-        }
-    }
-
     Future<Map<String, dynamic>> storeLateStartRequest(String token, int plannedTripId) async {
         final uri = getFullUrl('api/drivers/trips/$plannedTripId/late-start-request');
 
@@ -1551,32 +1518,6 @@ class AllApis {
             }
         } catch (e) {
             throw Exception(e.toString());
-        }
-    }
-
-    Future<Map<String, dynamic>> getLateStartRequestStatus(String token, int plannedTripId) async {
-        final uri = getFullUrl('api/drivers/trips/$plannedTripId/late-start-request');
-
-        Response resp = await _httpGet(uri,
-            headers: buildHeaders(token: token)).timeout(Duration(seconds: Config.timeOut),
-            onTimeout: () {
-                throw Exception('Time out. Please try again later');
-            },
-        ).catchError((e) {
-            throw Exception(e.toString());
-        });
-
-        try {
-            var body = jsonDecode(resp.body);
-            if (resp.statusCode == 200) {
-                return (body is Map<String, dynamic>) ? body : {'success': true};
-            } else if (resp.statusCode == 401) {
-                throw Exception("unauthenticated");
-            } else {
-                return {'success': false};
-            }
-        } catch (e) {
-            return {'success': false};
         }
     }
 
@@ -1748,21 +1689,6 @@ class AllApis {
         } catch (e) {
             if (e is ApiException) rethrow;
             throw Exception(e.toString());
-        }
-    }
-
-    Future<Map<String, dynamic>> resubmitDocuments(String token) async {
-        final uri = getFullUrl('api/drivers/resubmit-documents');
-
-        Response resp = await _httpPost(uri,
-            headers: buildHeaders(token: token)).timeout(Duration(seconds: Config.timeOut));
-
-        var body = parseJsonResponse(resp);
-        if (resp.statusCode == 200) {
-            return body is Map<String, dynamic> ? body : {'success': true};
-        } else {
-            var error = body["error"] ?? body["message"] ?? body["errors"];
-            throw Exception(error.toString());
         }
     }
 

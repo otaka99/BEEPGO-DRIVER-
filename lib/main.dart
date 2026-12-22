@@ -7,7 +7,6 @@ import 'package:beepgo_driver/gui/screens/current_trip_screen.dart';
 import 'package:beepgo_driver/gui/screens/driver_information_entry_screen.dart';
 import 'package:beepgo_driver/gui/screens/driver_under_review_screen.dart';
 import 'package:beepgo_driver/gui/screens/my_data_screen.dart';
-import 'package:beepgo_driver/gui/screens/services_screen.dart';
 import 'package:beepgo_driver/model/trip.dart';
 import 'package:beepgo_driver/services/trip_readiness_alarm_service.dart';
 import 'package:beepgo_driver/utils/config.dart';
@@ -306,10 +305,6 @@ class MainApp extends StatefulWidget {
   @override
   State<MainApp> createState() => _MainAppState();
 
-  static void setLocale(BuildContext context, Locale newLocale) {
-    _MainAppState? state = context.findAncestorStateOfType<_MainAppState>();
-    state?.setLocale(newLocale);
-  }
   static bool isRtl(BuildContext context){
     return Directionality.of(context)==TextDirection.rtl;
   }
@@ -318,12 +313,6 @@ class _MainAppState extends State<MainApp> {
 // class MainApp extends StatelessWidget {
 
   Locale? _locale;
-
-  setLocale(Locale locale) {
-    setState(() {
-      _locale = locale;
-    });
-  }
 
   @override
   void initState() {
@@ -539,7 +528,6 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   final List<Widget> _children = [
     const HomeTab(),
     const WeeklyScheduleScreen(),
-    const ServicesScreen(),
     const MoreScreen()
   ];
   PageController? _pageController;

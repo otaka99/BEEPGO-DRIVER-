@@ -75,10 +75,6 @@ class TripPassenger {
     this.boardedAt,
   });
 
-  bool get isBoarded =>
-      boardingStatus?.toLowerCase() == 'boarded' ||
-      boardingStatus?.toLowerCase() == 'board';
-
   factory TripPassenger.fromJson(dynamic json) {
     if (json == null || json is! Map) {
       return TripPassenger();

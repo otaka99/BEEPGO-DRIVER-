@@ -58,22 +58,6 @@ class StopSkipHelper {
     return null;
   }
 
-  static String reasonLabel(String? code, {String? customText}) {
-    final option = findReason(code);
-    if (option != null) {
-      if (option.code == 'other' &&
-          customText != null &&
-          customText.trim().isNotEmpty) {
-        return '${option.titleAr}: ${customText.trim()}';
-      }
-      return option.titleAr;
-    }
-    if (customText != null && customText.trim().isNotEmpty) {
-      return customText.trim();
-    }
-    return 'تعذر الوصول للمحطة';
-  }
-
 }
 
 class StopSkipValidation {

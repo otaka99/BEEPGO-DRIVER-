@@ -269,14 +269,8 @@ class ThisApplicationViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  int _documentUpdatePushRevision = 0;
-  int get documentUpdatePushRevision => _documentUpdatePushRevision;
   int? _lastRequestedDocumentUpdateId;
   int? get lastRequestedDocumentUpdateId => _lastRequestedDocumentUpdateId;
-  String? _lastRequestedDocumentUpdateName;
-  String? get lastRequestedDocumentUpdateName => _lastRequestedDocumentUpdateName;
-  String? _lastRequestedDocumentUpdateReason;
-  String? get lastRequestedDocumentUpdateReason => _lastRequestedDocumentUpdateReason;
 
   /// FP-1C G3 & G3-R (B7, R5): Handle `document_update_requested` push (foreground, opened, initial, or local notification tap).
   /// Refreshes driver data from server, then (when [navigate] is true) requests navigation to the existing document screen focused on `document_id`.
@@ -286,7 +280,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
         onNavigateToDocument,
     bool navigate = true,
   }) async {
-    _documentUpdatePushRevision++;
     final rawDocId = data['document_id'] ?? data['related_id'];
     final parsedDocId =
         rawDocId != null ? int.tryParse(rawDocId.toString()) : null;
@@ -294,8 +287,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
     final reason = data['reason']?.toString();
 
     _lastRequestedDocumentUpdateId = parsedDocId;
-    _lastRequestedDocumentUpdateName = docName;
-    _lastRequestedDocumentUpdateReason = reason;
 
     await getDriverDataFromServer();
 
@@ -1040,7 +1031,6 @@ class ThisApplicationViewModel extends ChangeNotifier {
   bool _canGoInactive = true;
   String? _inactiveBlockReason;
 
-  String get driverWorkingStatus => _driverWorkingStatus;
   bool get canGoInactive => _canGoInactive;
   String? get inactiveBlockReason => _inactiveBlockReason;
 

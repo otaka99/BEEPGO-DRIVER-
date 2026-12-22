@@ -61,13 +61,6 @@ class AppTheme {
   );
 
 
-  static TextStyle menu =
-  GoogleFonts.getFont('Cairo',
-      textStyle:const TextStyle(
-        fontSize: 18,
-        color: AppTheme.darkPrimary,
-      ));
-
 
   static TextStyle title =
   GoogleFonts.getFont('Cairo',

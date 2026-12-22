@@ -140,24 +140,4 @@ class NavigationLauncherHelper {
     return false;
   }
 
-  /// Convenience method to resolve next stop and launch Google Maps navigation for a trip.
-  static Future<bool> launchForTrip(
-    Trip trip, {
-    TripLifecycle? lifecycleOverride,
-    Set<int> completedStopIds = const {},
-    int minAllowedDetailIndex = 0,
-  }) async {
-    final next = resolveNextStop(
-      trip,
-      lifecycleOverride: lifecycleOverride,
-      completedStopIds: completedStopIds,
-      minAllowedDetailIndex: minAllowedDetailIndex,
-    );
-    if (next == null) return false;
-    return launchGoogleMapsNavigation(
-      lat: next.lat,
-      lng: next.lng,
-      stopName: next.stopName,
-    );
-  }
 }

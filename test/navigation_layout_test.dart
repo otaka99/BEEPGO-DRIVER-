@@ -71,8 +71,8 @@ void main() {
             of: find.byType(DriverNavigationBar),
             matching: find.byType(InkWell),
           );
-          expect(tabs, findsNWidgets(4));
-          for (var i = 0; i < 4; i++) {
+          expect(tabs, findsNWidgets(3));
+          for (var i = 0; i < 3; i++) {
             expect(
               tester.getBottomLeft(tabs.at(i)).dy,
               lessThanOrEqualTo(700 - inset),

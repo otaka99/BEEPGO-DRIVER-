@@ -48,11 +48,8 @@ class TripReadinessAlarmService {
 
   FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
-  FlutterLocalNotificationsPlugin get notificationsPlugin =>
-      _notificationsPlugin;
 
   bool _initialized = false;
-  bool get isInitialized => _initialized;
   bool _tzInitialized = false;
 
   AllApis? _apiService;

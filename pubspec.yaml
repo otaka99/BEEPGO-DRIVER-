@@ -108,28 +108,26 @@ flutter:
   generate: true
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/
     - assets/images/
-    - assets/icons/
     - assets/ca/zerossl_rsa_dv_ssl_ca_2.crt
     - google_fonts/
   fonts:
     - family: Cairo
       fonts:
-        - asset: assets/fonts/Cairo-Regular.ttf
-        - asset: assets/fonts/Cairo-Bold.ttf
+        - asset: google_fonts/Cairo-Regular.ttf
+        - asset: google_fonts/Cairo-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Cairo-SemiBold.ttf
+        - asset: google_fonts/Cairo-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Cairo-Medium.ttf
+        - asset: google_fonts/Cairo-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Cairo-Light.ttf
+        - asset: google_fonts/Cairo-Light.ttf
           weight: 300
-        - asset: assets/fonts/Cairo-ExtraLight.ttf
+        - asset: google_fonts/Cairo-ExtraLight.ttf
           weight: 200
-        - asset: assets/fonts/Cairo-ExtraBold.ttf
+        - asset: google_fonts/Cairo-ExtraBold.ttf
           weight: 800
-        - asset: assets/fonts/Cairo-Black.ttf
+        - asset: google_fonts/Cairo-Black.ttf
           weight: 900
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

@@ -9,7 +9,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'connection/utils.dart';
 import 'gui/languages/language_constants.dart';
-import 'gui/screens/sign_in_screen.dart';
 import 'package:beepgo_driver/gui/widgets/direction_positioned.dart';
 
 import 'model/push_notification.dart';
@@ -137,57 +136,6 @@ Widget loadingScreen(BuildContext context) {
     );
 }
 
-
-void showLoginDialog(BuildContext context, StatefulWidget nextScreen,
-    {int? popCount}) {
-
-  BuildContext backContext = context;
-
-  showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text("Login"),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset("assets/images/lock.png",
-                  height: 200.h,
-                  width: 200.w,
-                  alignment: Alignment.center),
-              const SizedBox(height: 30),
-              Text("You need to login to continue.",
-                  style: AppTheme.textDarkBlueMedium),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text("Cancel"),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                if (popCount != null) {
-                  for (int i = 0; i < popCount; i++) {
-                    Navigator.pop(backContext);
-                  }
-                }
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => SignInScreen(nextScreen),
-                  ),
-                );
-              },
-              child: const Text("Login"),
-            ),
-          ],
-        );
-      });
-}
 
 void showNotificationDialog(BuildContext context, PushNotification notification) {
   showDialog(

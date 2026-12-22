@@ -18,7 +18,6 @@ class DriverNavigationBar extends StatelessWidget {
     final tabs = [
       (loc.homeNavTab, Icons.home_outlined, Icons.home),
       (loc.weeklySchedule, Icons.calendar_month_outlined, Icons.calendar_month),
-      (loc.servicesNavTab, Icons.grid_view_outlined, Icons.grid_view),
       (loc.accountNavTab, Icons.person_outline, Icons.person),
     ];
     return Material(

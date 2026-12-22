@@ -27,10 +27,6 @@ class Tools {
   }
 
   
-  static String formatDouble(double? n, {int fractionDigits=1}) {
-    if(n == null) return "";
-    return n.toStringAsFixed(n.truncateToDouble() == n ? 0 : fractionDigits);
-  }
 
   static DateTime? safeParseTripDateTime(String? dateStr, String? timeStr) {
     if ((dateStr == null || dateStr.trim().isEmpty) && (timeStr == null || timeStr.trim().isEmpty)) {

@@ -36,8 +36,6 @@ class StopSkipRequest {
   bool get isPending => status == 'pending';
   bool get isApproved => status == 'approved';
   bool get isRejected => status == 'rejected';
-  bool get isWithdrawn => status == 'withdrawn';
-  bool get isSuperseded => status == 'superseded';
   bool get isExpired => status == 'expired';
   bool get isDecided => isApproved || isRejected;
   bool get isUnacknowledged =>
