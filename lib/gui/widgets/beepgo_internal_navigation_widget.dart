@@ -717,8 +717,9 @@ class _BeepGoInternalNavigationWidgetState
     );
   }
 
+  /// Only reads the shared position. Never call recordObservedPosition from here: this method
+  /// listens to the stream that call feeds, so it would loop forever and freeze the app.
   void _handleGpsUpdate(Position pos) {
-    widget.viewModel.recordObservedPosition(pos);
     final latLng = gmaps.LatLng(pos.latitude, pos.longitude);
     _currentPosition = latLng;
 
