@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_navigation_flutter/google_navigation_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _OfflineApis implements AllApis {
@@ -56,6 +57,7 @@ Position _position(double lat, double lng) => Position(
 void main() {
   testWidgets('one GPS point is recorded once while the navigation is open',
       (tester) async {
+    GoogleMapsNavigationAndroid.registerWith();
     SharedPreferences.setMockInitialValues({});
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('flutter.baseflow.com/geolocator'),
