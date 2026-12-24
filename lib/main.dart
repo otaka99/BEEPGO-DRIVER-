@@ -29,6 +29,7 @@ import 'package:beepgo_driver/utils/navigation_audio_controller.dart';
 import 'package:beepgo_driver/utils/size_config.dart';
 import 'package:beepgo_driver/utils/time_utils.dart';
 import 'package:beepgo_driver/utils/tools.dart';
+import 'package:beepgo_driver/utils/trip_start_permissions_helper.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'package:beepgo_driver/gui/screens/more_screen.dart';
@@ -726,25 +727,35 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     if (!mounted) return;
     final alarm = TripReadinessAlarmService();
     final trip = _findMyTrip(tripId);
-    final alreadyStarted = trip != null && (trip.startedAt != null || trip.movementStartedAt != null);
-    if (!alreadyStarted) {
-      if (alarm.isReadinessPending(tripId)) {
+    final alreadyStarted =
+        trip != null && (trip.startedAt != null || trip.movementStartedAt != null);
+    await executeStartTripFromRing(
+      context: context,
+      alreadyStarted: alreadyStarted,
+      onStartTrip: () async {
+        if (alarm.isReadinessPending(tripId)) {
+          try {
+            await alarm.respondReadiness(tripId, 'confirmed', ringsCount: 1);
+          } catch (_) {}
+        }
         try {
-          await alarm.respondReadiness(tripId, 'confirmed', ringsCount: 1);
-        } catch (_) {}
-      }
-      try {
-        await thisAppModel.startTripRedesign(tripId);
-      } catch (e) {
-        // e.g. a late start that needs approval: the trip screen shows what to do next
-        final msg = e.toString().replaceFirst(RegExp(r'^(Exception: )+'), '').trim();
-        Fluttertoast.showToast(
-          msg: msg.isNotEmpty ? msg : 'تعذر بدء الرحلة، حاول من شاشة الرحلة',
-          toastLength: Toast.LENGTH_LONG,
+          await thisAppModel.startTripRedesign(tripId);
+        } catch (e) {
+          // e.g. a late start that needs approval: the trip screen shows what to do next
+          final msg = e.toString().replaceFirst(RegExp(r'^(Exception: )+'), '').trim();
+          Fluttertoast.showToast(
+            msg: msg.isNotEmpty ? msg : 'تعذر بدء الرحلة، حاول من شاشة الرحلة',
+            toastLength: Toast.LENGTH_LONG,
+          );
+        }
+      },
+      onOpenTrip: ({required bool initialNavigationActive}) {
+        _openTripForMovement(
+          tripId,
+          initialNavigationActive: initialNavigationActive,
         );
-      }
-    }
-    if (mounted) _openTripForMovement(tripId);
+      },
+    );
   }
 
   /// In-app start prompt (body tap on the start ring): one big «ابدأ التحرك» button.
@@ -851,7 +862,10 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     );
   }
 
-  void _openTripForMovement(int tripId) {
+  void _openTripForMovement(
+    int tripId, {
+    bool initialNavigationActive = true,
+  }) {
     if (!mounted) return;
     Trip? targetTrip;
     for (final t in thisAppModel.myTrips) {
@@ -866,7 +880,7 @@ class MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       MaterialPageRoute(
         builder: (context) => CurrentTripScreen(
           selectedTrip: targetTrip,
-          initialNavigationActive: true,
+          initialNavigationActive: initialNavigationActive,
         ),
       ),
     );
