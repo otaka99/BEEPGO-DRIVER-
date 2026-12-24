@@ -29,6 +29,19 @@ void main() {
           return null;
         },
       );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+        const MethodChannel('flutter.baseflow.com/permissions/methods'),
+        (call) async {
+          if (call.method == 'checkPermissionStatus') {
+            return 1; // PermissionStatus.granted
+          }
+          if (call.method == 'requestPermissions') {
+            return <int, int>{17: 1};
+          }
+          return null;
+        },
+      );
     }
 
     testWidgets(
