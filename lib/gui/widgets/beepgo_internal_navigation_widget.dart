@@ -431,7 +431,7 @@ class _BeepGoInternalNavigationWidgetState
       bool termsAccepted = await GoogleMapsNavigator.areTermsAccepted();
       if (!termsAccepted) {
         termsAccepted = await GoogleMapsNavigator.showTermsAndConditionsDialog(
-          'تطبيقات بيجبجو للكباتن',
+          'تطبيقات بيب جو للكباتن',
           'BeepGo Driver',
         );
       }
