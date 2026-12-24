@@ -107,13 +107,6 @@ void main() {
 
     test('2. support-ticket request builder produces multipart request with planned_trip_id (without files)', () async {
       http.BaseRequest? capturedRequest;
-      Map<String, String>? capturedFields;
-
-      final client = MockClient((http.Request request) async {
-        return http.Response('{"status": true}', 200);
-      });
-
-      final allApis = AllApis(httpClient: client);
 
       // We test through createSupportTicket sending to MockClient
       // By replacing client with a handler that captures the streamed request

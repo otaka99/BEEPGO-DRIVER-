@@ -58,7 +58,7 @@ void showWorkingStatusBottomSheet(BuildContext context, ThisApplicationViewModel
                 child: Center(
                   child: Icon(
                     isActive ? Icons.nightlight_round : Icons.power_settings_new,
-                    color: isActive ? const Color(0xFF475569) : const Color(0xFF00C853),
+                    color: isActive ? const Color(0xFF475569) : const Color(0xFF16A34A),
                     size: 32,
                   ),
                 ),

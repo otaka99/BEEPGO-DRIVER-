@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 class BgColors {
   BgColors._();
 
-  static const Color navy = Color(0xFF0B1E43);
-  static const Color orange = Color(0xFFFF9F1C);
+  // same navy and gold as the customer app
+  static const Color navy = Color(0xFF082C69);
+  static const Color navyDark = Color(0xFF061B40);
+  static const Color orange = Color(0xFFF5A114);
   static const Color muted = Color(0xFF64748B);
   static const Color muted2 = Color(0xFF94A3B8);
   static const Color border = Color(0xFFE2E8F0);
-  static const Color bg = Color(0xFFF8F9FA);
+  static const Color bg = Color(0xFFF7F8FC);
   static const Color card = Color(0xFFFFFFFF);
   static const Color success = Color(0xFF16A34A);
   static const Color successSoft = Color(0xFFE8F8F0);
@@ -27,7 +29,6 @@ class BgSpacing {
   BgSpacing._();
 
   static const double screenH = 16.0;
-  static const double cardGap = 12.0;
   static const double cardPad = 14.0;
   static const double iconGap = 8.0;
 }

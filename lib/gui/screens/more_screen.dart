@@ -19,6 +19,7 @@ import 'wallet_screen.dart';
 import 'terms_conditions_screen.dart';
 import 'change_password_screen.dart';
 import '../widgets/working_status_sheet.dart';
+import '../widgets/driver_navy_header.dart';
 import 'my_data_screen.dart';
 import 'faq_screen.dart';
 import 'complaints_and_reports_screen.dart';
@@ -30,6 +31,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../utils/config.dart';
+import '../../utils/map_auto_hide_prefs.dart';
 
 class MoreScreen extends StatefulWidget {
   const MoreScreen({super.key});
@@ -47,6 +49,7 @@ class MoreScreenState extends State<MoreScreen> {
   @override
   void initState() {
     super.initState();
+    MapAutoHidePrefs.load(); // shows the saved map hide time in the settings row
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshCacheSize();
       thisAppModel.isUserLoggedIn().then((_) {
@@ -234,145 +237,149 @@ class MoreScreenState extends State<MoreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final vm = Provider.of<ThisApplicationViewModel>(context);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: BgColors.bg,
-        appBar: AppBar(
-          backgroundColor: BgColors.card,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          automaticallyImplyLeading: false,
-          centerTitle: false,
-          titleSpacing: 16.w,
-          title: Image.asset(
-            'assets/images/logo.png',
-            height: 28,
-          ),
-          bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(1),
-            child: Divider(height: 1, thickness: 1, color: BgColors.border),
-          ),
-          actions: [
-            Padding(
-              padding: EdgeInsetsDirectional.only(end: 16.w),
-              child: Center(
-                child: BgStatusIndicator(
-                  isActive: vm.isDriverActive(),
-                  onTap: () {
-                    if (vm.isDriverActive()) {
-                      if (!vm.canGoInactive) {
-                        final msg = vm.inactiveBlockReason ??
-                            "لا يمكنك تغيير حالتك إلى غير نشط لوجود رحلة مجدولة لك اليوم.";
-                        Fluttertoast.showToast(
-                          msg: msg,
-                          toastLength: Toast.LENGTH_LONG,
-                          gravity: ToastGravity.BOTTOM,
-                          backgroundColor: BgColors.navy,
-                          textColor: Colors.white,
-                        );
-                        return;
-                      }
-                      showWorkingStatusBottomSheet(context, vm);
-                    } else {
-                      vm.updateDriverWorkingStatus('active', context: context);
-                    }
-                  },
-                ),
-              ),
-            ),
-          ],
-        ),
         body: SafeArea(
-        child: isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : Consumer<ThisApplicationViewModel>(
-                builder: (context, vm, child) {
-                  return RefreshIndicator(
-                    onRefresh: () async {
-                      await vm.getDriverDataFromServer();
-                    },
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // 1. Top Profile Card
-                          _buildTopProfileCard(context, vm),
-
-                          SizedBox(height: 14.h),
-
-                          // 2. Working Status / Availability Card
-                          _buildAvailabilityCard(context, vm),
-
-                          SizedBox(height: 14.h),
-
-                          // 3. Vehicle Summary Card
-                          _buildVehicleSummaryCard(context, vm),
-
-                          SizedBox(height: 16.h),
-
-                          // Settings List Card
-                          _buildSettingsListCard(context, vm),
-
-                          SizedBox(height: 24.h),
-
-                          // Logout Button
-                          _buildLogoutButton(vm),
-
-                          if (vm.isLoggedIn == true || vm.currentUser != null) ...[
-                            SizedBox(height: 12.h),
-                            _buildDeleteAccountButton(context, vm),
-                          ],
-
-                          SizedBox(height: 16.h),
-
-                          // App Version Label (from installed package metadata)
-                          Consumer<ThisApplicationViewModel>(
-                            builder: (context, vm, _) {
-                              final label = vm.appVersionLabel;
-                              if (label.isNotEmpty) {
-                                return Text(
-                                  "الإصدار $label",
-                                  style: TextStyle(
-                                    color: AppTheme.normalGrey.withValues(alpha: 0.7),
-                                    fontSize: 12.sp,
-                                    fontFamily: 'Cairo',
+              top: false,
+              child: isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : Consumer<ThisApplicationViewModel>(
+                      builder: (context, vm, child) {
+                        return RefreshIndicator(
+                          onRefresh: () async {
+                            await vm.getDriverDataFromServer();
+                          },
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.only(bottom: 16.h),
+                            child: Column(
+                              children: [
+                                // Navy header (same look as the other tabs and the customer app); the profile card overlaps it
+                                DriverNavyHeader(
+                                  bottomPadding: 44,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      DriverHeaderTopBar(
+                                        actions: [
+                                          BgStatusIndicator(
+                                            isActive: vm.isDriverActive(),
+                                            onDark: true,
+                                            onTap: () {
+                                            if (vm.isDriverActive()) {
+                                              if (!vm.canGoInactive) {
+                                                final msg = vm.inactiveBlockReason ??
+                                                    "لا يمكنك تغيير حالتك إلى غير نشط لوجود رحلة مجدولة لك اليوم.";
+                                                Fluttertoast.showToast(
+                                                  msg: msg,
+                                                  toastLength: Toast.LENGTH_LONG,
+                                                  gravity: ToastGravity.BOTTOM,
+                                                  backgroundColor: BgColors.navy,
+                                                  textColor: Colors.white,
+                                                );
+                                                return;
+                                              }
+                                              showWorkingStatusBottomSheet(context, vm);
+                                            } else {
+                                              vm.updateDriverWorkingStatus('active', context: context);
+                                            }
+                                          },
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(height: 14.h),
+                                      const DriverHeaderTitle(title: "حسابي"),
+                                    ],
                                   ),
-                                );
-                              }
-                              return FutureBuilder<PackageInfo>(
-                                future: PackageInfo.fromPlatform(),
-                                builder: (context, snapshot) {
-                                  if (!snapshot.hasData) {
-                                    return const SizedBox.shrink();
-                                  }
-                                  final formatted = ThisApplicationViewModel.formatAppVersionInfo(snapshot.data!);
-                                  if (formatted.isEmpty) {
-                                    return const SizedBox.shrink();
-                                  }
-                                  return Text(
-                                    "الإصدار $formatted",
-                                    style: TextStyle(
-                                      color: AppTheme.normalGrey.withValues(alpha: 0.7),
-                                      fontSize: 12.sp,
-                                      fontFamily: 'Cairo',
-                                    ),
-                                  );
-                                },
-                              );
-                            },
+                                ),
+                                // the list is pulled up so the profile card overlaps the navy header
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                  child: Transform.translate(
+                                    offset: Offset(0, -30.h),
+                                    child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                // 1. Top Profile Card
+                                _buildTopProfileCard(context, vm),
+
+                                SizedBox(height: 14.h),
+
+                                // 2. Working Status / Availability Card
+                                _buildAvailabilityCard(context, vm),
+
+                                SizedBox(height: 14.h),
+
+                                // 3. Vehicle Summary Card
+                                _buildVehicleSummaryCard(context, vm),
+
+                                SizedBox(height: 16.h),
+
+                                // Settings List Card
+                                _buildSettingsListCard(context, vm),
+
+                                SizedBox(height: 24.h),
+
+                                // Logout Button
+                                _buildLogoutButton(vm),
+
+                                if (vm.isLoggedIn == true || vm.currentUser != null) ...[
+                                  SizedBox(height: 12.h),
+                                  _buildDeleteAccountButton(context, vm),
+                                ],
+
+                                SizedBox(height: 16.h),
+
+                                // App Version Label (from installed package metadata)
+                                Consumer<ThisApplicationViewModel>(
+                                  builder: (context, vm, _) {
+                                    final label = vm.appVersionLabel;
+                                    if (label.isNotEmpty) {
+                                      return Text(
+                                        "الإصدار $label",
+                                        style: TextStyle(
+                                          color: AppTheme.normalGrey.withValues(alpha: 0.7),
+                                          fontSize: 12.sp,
+                                          fontFamily: 'Cairo',
+                                        ),
+                                      );
+                                    }
+                                    return FutureBuilder<PackageInfo>(
+                                      future: PackageInfo.fromPlatform(),
+                                      builder: (context, snapshot) {
+                                        if (!snapshot.hasData) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        final formatted = ThisApplicationViewModel.formatAppVersionInfo(snapshot.data!);
+                                        if (formatted.isEmpty) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return Text(
+                                          "الإصدار $formatted",
+                                          style: TextStyle(
+                                            color: AppTheme.normalGrey.withValues(alpha: 0.7),
+                                            fontSize: 12.sp,
+                                            fontFamily: 'Cairo',
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                                SizedBox(height: 24.h),
+                              ],
+                            ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          SizedBox(height: 24.h),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                  );
-                },
               ),
-        ),
       ),
     );
   }
@@ -493,14 +500,14 @@ class MoreScreenState extends State<MoreScreen> {
                       children: [
                         const Icon(Icons.phone_outlined, color: AppTheme.normalGrey, size: 13),
                         SizedBox(width: 4.w),
-                        Text(
+                        Flexible(child: Text(
                           driverPhone,
                           style: TextStyle(
                             color: AppTheme.normalGrey,
                             fontSize: 12.sp,
                             fontFamily: 'Cairo',
                           ),
-                        ),
+                        )),
                       ],
                     ),
                     SizedBox(height: 2.h),
@@ -567,7 +574,7 @@ class MoreScreenState extends State<MoreScreen> {
               ),
               child: Icon(
                 Icons.directions_car_outlined,
-                color: isWorkingActive ? const Color(0xFF00C853) : const Color(0xFF64748B),
+                color: isWorkingActive ? const Color(0xFF16A34A) : const Color(0xFF64748B),
                 size: 22,
               ),
             ),
@@ -595,7 +602,7 @@ class MoreScreenState extends State<MoreScreen> {
                         ? (isArabic ? "حالتك الحالية: متاح" : "Current status: Available")
                         : (isArabic ? "حالتك الحالية: غير متاح" : "Current status: Unavailable"),
                     style: TextStyle(
-                      color: isWorkingActive ? const Color(0xFF00C853) : const Color(0xFF64748B),
+                      color: isWorkingActive ? const Color(0xFF16A34A) : const Color(0xFF64748B),
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
                       fontFamily: 'Cairo',
@@ -608,7 +615,7 @@ class MoreScreenState extends State<MoreScreen> {
             // Preserved CupertinoSwitch with exact logic
             CupertinoSwitch(
               value: isWorkingActive,
-              activeTrackColor: const Color(0xFF00C853),
+              activeTrackColor: const Color(0xFF16A34A),
               onChanged: (val) {
                 if (!val) {
                   if (!vm.canGoInactive) {
@@ -897,6 +904,30 @@ class MoreScreenState extends State<MoreScreen> {
               },
             ),
             const Divider(color: Color(0xFFE2E8F0), thickness: 1, height: 1),
+            // how long the map waits before hiding its panels while driving
+            ValueListenableBuilder<int>(
+              valueListenable: MapAutoHidePrefs.seconds,
+              builder: (context, secs, _) => ListTile(
+                contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 2.h),
+                leading: const Icon(Icons.map_outlined, color: AppTheme.beepgoDarkNavy),
+                title: Text(
+                  "إخفاء أزرار الخريطة",
+                  style: TextStyle(
+                    color: AppTheme.beepgoDarkNavy,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: 'Cairo',
+                  ),
+                ),
+                subtitle: Text(
+                  MapAutoHidePrefs.labelAr(secs),
+                  style: TextStyle(color: AppTheme.normalGrey, fontSize: 12.sp, fontFamily: 'Cairo'),
+                ),
+                trailing: const BgListChevron(),
+                onTap: () => _showMapAutoHideSheet(context, secs),
+              ),
+            ),
+            const Divider(color: Color(0xFFE2E8F0), thickness: 1, height: 1),
             _buildSettingRow(
               icon: Icons.lock_outline,
               title: "تغيير كلمة المرور",
@@ -973,6 +1004,63 @@ class MoreScreenState extends State<MoreScreen> {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showMapAutoHideSheet(BuildContext context, int current) {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 8.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  "إخفاء أزرار الخريطة",
+                  style: TextStyle(
+                    color: AppTheme.beepgoDarkNavy,
+                    fontSize: 17.sp,
+                    fontWeight: FontWeight.w800,
+                    fontFamily: 'Cairo',
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  "أثناء القيادة تختفي اللوحات من فوق الخريطة إذا لم تلمس الشاشة. المس الشاشة لإظهارها. زرّا الصوت وموقعي يبقيان ظاهرين دائماً.",
+                  style: TextStyle(color: AppTheme.normalGrey, fontSize: 12.5.sp, fontFamily: 'Cairo', height: 1.5),
+                ),
+                SizedBox(height: 8.h),
+                for (final option in MapAutoHidePrefs.options)
+                  RadioListTile<int>(
+                    value: option,
+                    groupValue: current,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      option == MapAutoHidePrefs.defaultSeconds
+                          ? "${MapAutoHidePrefs.labelAr(option)} (مقترح)"
+                          : MapAutoHidePrefs.labelAr(option),
+                      style: TextStyle(
+                        color: AppTheme.beepgoDarkNavy,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Cairo',
+                      ),
+                    ),
+                    onChanged: (v) {
+                      if (v == null) return;
+                      MapAutoHidePrefs.save(v);
+                      Navigator.pop(ctx);
+                    },
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

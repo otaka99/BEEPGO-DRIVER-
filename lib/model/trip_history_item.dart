@@ -27,7 +27,6 @@ class TripHistoryBus {
     );
   }
 
-  String get displayLicense => license ?? plateNumber ?? '--';
 }
 
 class TripHistoryItem {

@@ -114,17 +114,6 @@ class Trip {
     return "--";
   }
 
-  String get busNumber {
-    if (bus != null) {
-      final val = bus!['bus_number'] ?? bus!['vehicle_number'] ?? bus!['code'] ?? bus!['bus_no'] ?? bus!['id'];
-      if (val != null) return val.toString();
-    }
-    if (rawBusNumber != null && rawBusNumber!.isNotEmpty) {
-      return rawBusNumber!;
-    }
-    return "--";
-  }
-
   Map<String, dynamic> toJson() {
     return {
       'id': id,

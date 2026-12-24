@@ -25,7 +25,7 @@ class NavigationRecoveryBanner extends StatelessWidget {
         padding: EdgeInsets.all(14.w),
         decoration: BoxDecoration(
           color: const Color(0xFFFEF2F2),
-          borderRadius: BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: const Color(0xFFDC2626), width: 1.2),
           boxShadow: [
             BoxShadow(
@@ -47,7 +47,7 @@ class NavigationRecoveryBanner extends StatelessWidget {
                   child: Text(
                     'تعذر تشغيل الملاحة',
                     style: TextStyle(
-                      color: const Color(0xFF991B1B),
+                      color: const Color(0xFFDC2626),
                       fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Cairo',
@@ -61,7 +61,7 @@ class NavigationRecoveryBanner extends StatelessWidget {
               Text(
                 errorDetail!,
                 style: TextStyle(
-                  color: const Color(0xFF7F1D1D),
+                  color: const Color(0xFF5B6B82),
                   fontSize: 12.sp,
                   fontFamily: 'Cairo',
                 ),
@@ -73,11 +73,13 @@ class NavigationRecoveryBanner extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.beepgoDarkNavy,
+                      backgroundColor: AppTheme.gold,
+                      disabledBackgroundColor: AppTheme.gold.withValues(alpha: 0.55),
+                      elevation: 0,
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10.r),
+                        borderRadius: BorderRadius.circular(14.r),
                       ),
                     ),
                     onPressed: isRetrying ? null : onRetry,
@@ -106,11 +108,11 @@ class NavigationRecoveryBanner extends StatelessWidget {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.beepgoDarkNavy,
-                      side: const BorderSide(color: AppTheme.beepgoDarkNavy),
+                      side: const BorderSide(color: AppTheme.beepgoDarkNavy, width: 1.5),
                       backgroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10.r),
+                        borderRadius: BorderRadius.circular(14.r),
                       ),
                     ),
                     onPressed: onOpenGoogleMaps,

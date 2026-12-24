@@ -74,7 +74,7 @@ class _TripActionCountdownButtonState extends State<TripActionCountdownButton> {
         _actionType = TripActionType.navigation;
         _isEnabled = widget.onPressed != null;
         _buttonLabel = "الملاحة";
-        _themeColor = const Color(0xFF00C853);
+        _themeColor = const Color(0xFF16A34A);
 
         if (widget.trip.firstStopArrivalDeadline != null) {
           final diff = widget.trip.firstStopArrivalDeadline!.difference(now);
@@ -128,7 +128,7 @@ class _TripActionCountdownButtonState extends State<TripActionCountdownButton> {
           _isEnabled = widget.onLateStartRequested != null;
           _buttonLabel = "طلب بدء متأخر";
           _countdownText = resolved.isRejectedRetry ? "تم الرفض" : "الوقت مضى";
-          _themeColor = resolved.isRejectedRetry ? Colors.red : const Color(0xFFFF9F1C);
+          _themeColor = resolved.isRejectedRetry ? Colors.red : const Color(0xFFF5A114);
           break;
         case ResolvedStartButtonKind.disabledBeforeWindow:
           _actionType = TripActionType.disabled;
@@ -144,7 +144,7 @@ class _TripActionCountdownButtonState extends State<TripActionCountdownButton> {
           _isEnabled = widget.onPressed != null;
           _buttonLabel = "الملاحة";
           _countdownText = "نشطة";
-          _themeColor = const Color(0xFF00C853);
+          _themeColor = const Color(0xFF16A34A);
           break;
       }
     });

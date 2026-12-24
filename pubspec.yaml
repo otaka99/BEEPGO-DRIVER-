@@ -42,10 +42,6 @@ dependencies:
   connectivity_plus: ^6.0.5
   package_info_plus: ^8.0.0
   flutter_local_notifications: ^19.4.1
-  share_extend:
-    git:
-      url: https://github.com/cjltgb520/ShareExtend.git
-      ref: 1de2ab8d24290370e1f476ad381a753d2913f9b4
   shared_preferences: ^2.1.1
   device_info_plus: ^11.0.0
   fluttertoast: ^8.2.2
@@ -58,7 +54,6 @@ dependencies:
   google_maps_flutter_ios_sdk10: ^2.19.0
   google_navigation_flutter: ^0.10.0
   geocoding: ^3.0.0
-  font_awesome_flutter: ^9.0.0
   timeline_tile: ^2.0.0
   image_picker: ^1.0.1
   permission_handler: ^11.3.1
@@ -96,8 +91,12 @@ flutter_launcher_icons:
   adaptive_icon_background: "#ffffff"
 
 flutter_native_splash:
-  image: assets/icons/icon.png
-  color: "#ffffff"
+  color: "#061B40"
+  android: true
+  ios: true
+  android_12:
+    color: "#061B40"
+    icon_background_color: "#061B40"
 
 # The following section is specific to Flutter packages.
 flutter:
@@ -109,28 +108,26 @@ flutter:
   generate: true
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/
     - assets/images/
-    - assets/icons/
     - assets/ca/zerossl_rsa_dv_ssl_ca_2.crt
     - google_fonts/
   fonts:
     - family: Cairo
       fonts:
-        - asset: assets/fonts/Cairo-Regular.ttf
-        - asset: assets/fonts/Cairo-Bold.ttf
+        - asset: google_fonts/Cairo-Regular.ttf
+        - asset: google_fonts/Cairo-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Cairo-SemiBold.ttf
+        - asset: google_fonts/Cairo-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Cairo-Medium.ttf
+        - asset: google_fonts/Cairo-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Cairo-Light.ttf
+        - asset: google_fonts/Cairo-Light.ttf
           weight: 300
-        - asset: assets/fonts/Cairo-ExtraLight.ttf
+        - asset: google_fonts/Cairo-ExtraLight.ttf
           weight: 200
-        - asset: assets/fonts/Cairo-ExtraBold.ttf
+        - asset: google_fonts/Cairo-ExtraBold.ttf
           weight: 800
-        - asset: assets/fonts/Cairo-Black.ttf
+        - asset: google_fonts/Cairo-Black.ttf
           weight: 900
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

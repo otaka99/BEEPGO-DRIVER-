@@ -1,4 +1,3 @@
-import 'package:beepgo_driver/model/trip_details.dart';
 
 class StopSkipReasonOption {
   final String code;
@@ -47,8 +46,6 @@ const List<StopSkipReasonOption> kCanonicalStopSkipReasons = [
 class StopSkipHelper {
   static const String phaseFinalStopSkippedReview =
       'final_stop_skipped_requires_operations_review';
-  static const String customerCodeFinalStopSkippedReview =
-      'FINAL_STOP_SKIPPED_REQUIRES_OPERATIONS_REVIEW';
 
   static StopSkipReasonOption? findReason(String? code) {
     if (code == null || code.trim().isEmpty) return null;
@@ -61,43 +58,6 @@ class StopSkipHelper {
     return null;
   }
 
-  static String reasonLabel(String? code, {String? customText}) {
-    final option = findReason(code);
-    if (option != null) {
-      if (option.code == 'other' &&
-          customText != null &&
-          customText.trim().isNotEmpty) {
-        return '${option.titleAr}: ${customText.trim()}';
-      }
-      return option.titleAr;
-    }
-    if (customText != null && customText.trim().isNotEmpty) {
-      return customText.trim();
-    }
-    return 'تعذر الوصول للمحطة';
-  }
-
-  static bool isDetailSkipped(TripDetails? detail) {
-    return detail?.isSkipped == true;
-  }
-
-  static bool isDetailArrived(TripDetails? detail) {
-    return detail?.isArrived == true;
-  }
-
-  static bool isDetailResolved(TripDetails? detail) {
-    return detail?.isResolved == true;
-  }
-
-  static int countSkippedStops(List<TripDetails>? details) {
-    if (details == null || details.isEmpty) return 0;
-    return details.where((d) => d.isSkipped).length;
-  }
-
-  static bool isFinalStopSkipped(List<TripDetails>? details) {
-    if (details == null || details.isEmpty) return false;
-    return details.last.isSkipped && details.last.actualTimestamp == null;
-  }
 }
 
 class StopSkipValidation {

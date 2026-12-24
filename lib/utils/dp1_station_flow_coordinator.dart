@@ -55,8 +55,6 @@ class Dp1StationFlowCoordinator {
   bool get isSkipInFlight => _skipInFlight;
   bool get isWithdrawInFlight => _withdrawInFlight;
 
-  String? get currentPendingDepartRequestId => _pendingDepartRequestId;
-
   bool hasPriorRejectionForDetail(int? detailId) {
     return detailId != null && _rejectedDetailIds.contains(detailId);
   }

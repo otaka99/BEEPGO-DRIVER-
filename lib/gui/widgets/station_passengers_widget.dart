@@ -95,7 +95,8 @@ class StationPassengersWidget extends StatelessWidget {
               label: Text(isArabic ? "إعادة المحاولة" : "Retry", style: const TextStyle(fontFamily: 'Cairo')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.beepgoDarkNavy,
-                side: const BorderSide(color: AppTheme.beepgoDarkNavy),
+                side: const BorderSide(color: AppTheme.beepgoDarkNavy, width: 1.5),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
               ),
             ),
           ],
@@ -159,7 +160,7 @@ class StationPassengersWidget extends StatelessWidget {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.location_on_outlined, size: 14.sp, color: const Color(0xFFFF9F1C)),
+                            Icon(Icons.location_on_outlined, size: 14.sp, color: const Color(0xFFF5A114)),
                             SizedBox(width: 4.w),
                             Flexible(
                               child: Text(
@@ -167,7 +168,7 @@ class StationPassengersWidget extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: const Color(0xFFFF9F1C),
+                                  color: const Color(0xFFF5A114),
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.bold,
                                   fontFamily: 'Cairo',
@@ -211,16 +212,16 @@ class StationPassengersWidget extends StatelessWidget {
               _buildSummaryBadge(
                 label: "${summary.pendingCount} ${l10n?.pending ?? (isArabic ? 'معلق' : 'Pending')}",
                 bgColor: const Color(0xFFFFF4E5),
-                textColor: const Color(0xFFFF9F1C),
+                textColor: const Color(0xFFF5A114),
               ),
               _buildSummaryBadge(
                 label: "${summary.boardedCount} ${l10n?.boarded ?? (isArabic ? 'صعد' : 'Boarded')}",
                 bgColor: const Color(0xFFE8F8F0),
-                textColor: const Color(0xFF00C853),
+                textColor: const Color(0xFF16A34A),
               ),
               _buildSummaryBadge(
                 label: "${summary.noShowCount} ${l10n?.noShow ?? (isArabic ? 'لم يحضر' : 'No-Show')}",
-                bgColor: const Color(0xFFFEE2E2),
+                bgColor: const Color(0xFFFEF2F2),
                 textColor: const Color(0xFFDC2626),
               ),
               if (summary.uncollectedCashCount > 0)
@@ -228,8 +229,8 @@ class StationPassengersWidget extends StatelessWidget {
                   label: isArabic
                       ? "${summary.uncollectedCashCount} تحصيل نقدي معلق"
                       : "${summary.uncollectedCashCount} Cash Due",
-                  bgColor: const Color(0xFFFEF3C7),
-                  textColor: const Color(0xFFD97706),
+                  bgColor: const Color(0xFFFFF4E5),
+                  textColor: const Color(0xFFF5A114),
                 ),
             ],
           ),
@@ -239,13 +240,13 @@ class StationPassengersWidget extends StatelessWidget {
               width: double.infinity,
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFFBEB),
+                color: const Color(0xFFFFF4E5),
                 borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.45)),
+                border: Border.all(color: const Color(0xFFF5A114).withValues(alpha: 0.45)),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.payments_outlined, color: const Color(0xFFD97706), size: 18.sp),
+                  Icon(Icons.payments_outlined, color: const Color(0xFFF5A114), size: 18.sp),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Text(
@@ -254,7 +255,7 @@ class StationPassengersWidget extends StatelessWidget {
                         currency: summary.currency,
                       ),
                       style: TextStyle(
-                        color: const Color(0xFF92400E),
+                        color: const Color(0xFF082C69),
                         fontSize: 13.sp,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'Cairo',
@@ -336,11 +337,11 @@ class StationPassengersWidget extends StatelessWidget {
                     key: const ValueKey('station_depart_btn'),
                     onPressed: buttonEnabled ? onContinueTrip : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.beepgoDarkNavy,
+                      backgroundColor: AppTheme.gold,
                       disabledBackgroundColor: const Color(0xFFE2E8F0),
                       padding: EdgeInsets.symmetric(vertical: 13.h),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
+                        borderRadius: BorderRadius.circular(14.r),
                       ),
                       elevation: 0,
                     ),
@@ -392,7 +393,7 @@ class StationPassengersWidget extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.login_rounded, size: 15.sp, color: const Color(0xFF00C853)),
+              Icon(Icons.login_rounded, size: 15.sp, color: const Color(0xFF16A34A)),
               SizedBox(width: 6.w),
               Expanded(
                 child: Text(
@@ -482,7 +483,7 @@ class StationPassengersWidget extends StatelessWidget {
         : (isDone ? const Color(0xFFE8F8F0) : const Color(0xFFF1F5F9));
     final Color fg = isActive
         ? Colors.white
-        : (isDone ? const Color(0xFF00C853) : const Color(0xFF64748B));
+        : (isDone ? const Color(0xFF16A34A) : const Color(0xFF64748B));
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
@@ -530,7 +531,7 @@ class StationPassengersWidget extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
-          color: isCompleted ? const Color(0xFF00C853).withValues(alpha: 0.4) : AppTheme.beepgoDarkNavy.withValues(alpha: 0.25),
+          color: isCompleted ? const Color(0xFF16A34A).withValues(alpha: 0.4) : AppTheme.beepgoDarkNavy.withValues(alpha: 0.25),
         ),
       ),
       child: ClipRRect(
@@ -539,7 +540,7 @@ class StationPassengersWidget extends StatelessWidget {
           decoration: BoxDecoration(
             border: BorderDirectional(
               start: BorderSide(
-                color: isCompleted ? const Color(0xFF00C853) : AppTheme.beepgoDarkNavy,
+                color: isCompleted ? const Color(0xFF16A34A) : AppTheme.beepgoDarkNavy,
                 width: 4.w,
               ),
             ),
@@ -553,7 +554,7 @@ class StationPassengersWidget extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.all(6.w),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
+                      color: const Color(0xFFEEF1F6),
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Icon(
@@ -583,7 +584,7 @@ class StationPassengersWidget extends StatelessWidget {
                           ? null
                           : () => vm.bulkMarkPassengersAlighted(plannedTripId, stopId),
                       style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xFFEFF6FF),
+                        backgroundColor: const Color(0xFFEEF1F6),
                         foregroundColor: AppTheme.beepgoDarkNavy,
                         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
@@ -684,6 +685,14 @@ class StationPassengersWidget extends StatelessWidget {
                       fontFamily: 'Cairo',
                     ),
                   ),
+                if (item.isChild || item.infantCount > 0) ...[
+                  SizedBox(height: 4.h),
+                  Wrap(
+                    spacing: 6.w,
+                    runSpacing: 4.h,
+                    children: _buildRiderBadges(item.isChild, item.infantCount, isArabic),
+                  ),
+                ],
               ],
             ),
           ),
@@ -704,12 +713,12 @@ class StationPassengersWidget extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.check_circle, color: const Color(0xFF00C853), size: 15.sp),
+                  Icon(Icons.check_circle, color: const Color(0xFF16A34A), size: 15.sp),
                   SizedBox(width: 4.w),
                   Text(
                     isArabic ? "تم النزول" : "Alighted",
                     style: TextStyle(
-                      color: const Color(0xFF00C853),
+                      color: const Color(0xFF16A34A),
                       fontSize: 11.5.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Cairo',
@@ -722,10 +731,10 @@ class StationPassengersWidget extends StatelessWidget {
             ElevatedButton(
               onPressed: () => vm.markPassengerAlighted(item.reservationId, plannedTripId),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.beepgoDarkNavy,
+                backgroundColor: AppTheme.gold,
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 elevation: 0,
               ),
               child: Text(
@@ -768,7 +777,7 @@ class StationPassengersWidget extends StatelessWidget {
           decoration: BoxDecoration(
             border: BorderDirectional(
               start: BorderSide(
-                color: const Color(0xFF00C853),
+                color: const Color(0xFF16A34A),
                 width: 4.w,
               ),
             ),
@@ -788,7 +797,7 @@ class StationPassengersWidget extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.person_add_alt_1_rounded,
-                      color: const Color(0xFF00C853),
+                      color: const Color(0xFF16A34A),
                       size: 18.sp,
                     ),
                   ),
@@ -799,7 +808,7 @@ class StationPassengersWidget extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: const Color(0xFF00C853),
+                        color: const Color(0xFF16A34A),
                         fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'Cairo',
@@ -816,7 +825,7 @@ class StationPassengersWidget extends StatelessWidget {
                     child: Text(
                       "${passengers.length} ${isArabic ? "ركاب" : "passengers"}",
                       style: TextStyle(
-                        color: const Color(0xFF00C853),
+                        color: const Color(0xFF16A34A),
                         fontSize: 11.sp,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'Cairo',
@@ -836,7 +845,7 @@ class StationPassengersWidget extends StatelessWidget {
                         Icon(
                           Icons.check_circle_outline_rounded,
                           size: 32.sp,
-                          color: const Color(0xFF00C853).withValues(alpha: 0.6),
+                          color: const Color(0xFF16A34A).withValues(alpha: 0.6),
                         ),
                         SizedBox(height: 6.h),
                         Text(
@@ -885,11 +894,11 @@ class StationPassengersWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFE8F8F0),
           borderRadius: BorderRadius.circular(10.r),
-          border: Border.all(color: const Color(0xFF00C853).withValues(alpha: 0.35)),
+          border: Border.all(color: const Color(0xFF16A34A).withValues(alpha: 0.35)),
         ),
         child: Row(
           children: [
-            Icon(Icons.check_circle_outline_rounded, color: const Color(0xFF00C853), size: 18.sp),
+            Icon(Icons.check_circle_outline_rounded, color: const Color(0xFF16A34A), size: 18.sp),
             SizedBox(width: 8.w),
             Expanded(
               child: Text(
@@ -897,7 +906,7 @@ class StationPassengersWidget extends StatelessWidget {
                     ? "تم استكمال متطلبات هذه المحطة ويمكنك تأكيد المغادرة للمحطة التالية"
                     : "Station requirements completed. Ready to depart.",
                 style: TextStyle(
-                  color: const Color(0xFF166534),
+                  color: const Color(0xFF16A34A),
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Cairo',
@@ -933,8 +942,8 @@ class StationPassengersWidget extends StatelessWidget {
     }
 
     final hasCashBlocker = blocker.hasCashCollectionPending;
-    final Color accentColor = hasCashBlocker ? const Color(0xFFDC2626) : const Color(0xFFD97706);
-    final Color bgColor = hasCashBlocker ? const Color(0xFFFEF2F2) : const Color(0xFFFFFBEB);
+    final Color accentColor = hasCashBlocker ? const Color(0xFFDC2626) : const Color(0xFFF5A114);
+    final Color bgColor = hasCashBlocker ? const Color(0xFFFEF2F2) : const Color(0xFFFFF4E5);
 
     return Container(
       width: double.infinity,
@@ -1091,6 +1100,7 @@ class StationPassengersWidget extends StatelessWidget {
                           ),
 
                         _buildPaymentBadge(item.payment, isArabic),
+                        ..._buildRiderBadges(item.isChild, item.infantCount, isArabic),
                       ],
                     ),
                   ],
@@ -1113,7 +1123,7 @@ class StationPassengersWidget extends StatelessWidget {
                   width: 28.w,
                   height: 28.w,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF00C853),
+                    color: Color(0xFF16A34A),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.check_rounded, color: Colors.white, size: 18),
@@ -1122,7 +1132,7 @@ class StationPassengersWidget extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEE2E2),
+                    color: const Color(0xFFFEF2F2),
                     borderRadius: BorderRadius.circular(6.r),
                   ),
                   child: Text(
@@ -1208,7 +1218,7 @@ class StationPassengersWidget extends StatelessWidget {
                     child: Text(
                       isArabic ? "السبب: $reasonDisplay" : "Reason: $reasonDisplay",
                       style: TextStyle(
-                        color: const Color(0xFFB91C1C),
+                        color: const Color(0xFFDC2626),
                         fontSize: 11.5.sp,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'Cairo',
@@ -1232,9 +1242,9 @@ class StationPassengersWidget extends StatelessWidget {
                         vm.collectPassengerCash(item.reservationId, plannedTripId);
                       },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00C853),
+                  backgroundColor: AppTheme.gold,
                   disabledBackgroundColor: const Color(0xFF94A3B8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                   padding: EdgeInsets.symmetric(vertical: 8.h),
                   elevation: 0,
                 ),
@@ -1256,6 +1266,52 @@ class StationPassengersWidget extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Terms section 2 (children): a child (2-11) on this seat, and/or under-2s on the passenger's lap.
+  List<Widget> _buildRiderBadges(bool isChild, int infantCount, bool isArabic) {
+    Widget badge(IconData icon, String label, Color bg, Color fg) => Container(
+          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(6.r),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 12.sp, color: fg),
+              SizedBox(width: 3.w),
+              Text(
+                label,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return [
+      if (isChild)
+        badge(
+          Icons.child_care_rounded,
+          isArabic ? "طفل (2–11 سنة)" : "Child (2–11)",
+          const Color(0xFFEEF1F6),
+          const Color(0xFF082C69),
+        ),
+      if (infantCount > 0)
+        badge(
+          Icons.baby_changing_station_rounded,
+          isArabic
+              ? (infantCount == 1 ? "معه رضيع على الحجر" : "معه $infantCount رضّع على الحجر")
+              : (infantCount == 1 ? "Infant on lap" : "$infantCount infants on lap"),
+          const Color(0xFFFFF4E5),
+          const Color(0xFF082C69),
+        ),
+    ];
   }
 
   Widget _buildPaymentBadge(PaymentSemanticInfo payment, bool isArabic) {
@@ -1280,20 +1336,20 @@ class StationPassengersWidget extends StatelessWidget {
     if (payment.isCash || methodCode == 1 || type == 'cash') {
       if (payment.cashCollected) {
         bg = const Color(0xFFE8F8F0);
-        fg = const Color(0xFF00C853);
+        fg = const Color(0xFF16A34A);
       } else {
-        bg = const Color(0xFFFEF3C7);
-        fg = const Color(0xFFD97706);
+        bg = AppTheme.gold;
+        fg = Colors.white;
       }
     } else if (methodCode == 0 || type == 'wallet') {
-      bg = const Color(0xFFEFF6FF);
-      fg = const Color(0xFF2563EB);
+      bg = const Color(0xFFEEF1F6);
+      fg = const Color(0xFF082C69);
     } else if (methodCode == 2 || type == 'subscription') {
-      bg = const Color(0xFFF3E8FF);
-      fg = const Color(0xFF7E22CE);
+      bg = const Color(0xFFEEF1F6);
+      fg = const Color(0xFF082C69);
     } else {
-      bg = const Color(0xFFEEF2FF);
-      fg = const Color(0xFF4338CA);
+      bg = const Color(0xFFEEF1F6);
+      fg = const Color(0xFF082C69);
     }
 
     return Container(

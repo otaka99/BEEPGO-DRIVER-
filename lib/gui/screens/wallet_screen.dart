@@ -1,16 +1,12 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:beepgo_driver/gui/design/bg_design.dart';
 import 'package:beepgo_driver/services/service_locator.dart';
 import 'package:beepgo_driver/utils/app_theme.dart';
 import 'package:beepgo_driver/view_models/this_application_view_model.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../model/driver_wallet_transaction_item.dart';
-import '../../utils/tools.dart';
-import '../../widgets.dart';
 import '../languages/language_constants.dart';
 
 class WalletScreen extends StatefulWidget {
@@ -348,7 +344,7 @@ class WalletScreenState extends State<WalletScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Flexible(child: Text(
                 title,
                 style: TextStyle(
                   fontSize: 12.sp,
@@ -356,7 +352,7 @@ class WalletScreenState extends State<WalletScreen> {
                   color: AppTheme.normalGrey,
                   fontFamily: 'Cairo',
                 ),
-              ),
+              )),
               Icon(icon, color: iconColor, size: 20.sp),
             ],
           ),
@@ -419,7 +415,7 @@ class WalletScreenState extends State<WalletScreen> {
               children: [
                 Row(
                   children: [
-                    Text(
+                    Flexible(child: Text(
                       _getTransactionTypeLabel(tx.type),
                       style: TextStyle(
                         fontSize: 14.sp,
@@ -427,7 +423,7 @@ class WalletScreenState extends State<WalletScreen> {
                         color: AppTheme.beepgoDarkNavy,
                         fontFamily: 'Cairo',
                       ),
-                    ),
+                    )),
                     if (tx.status.isNotEmpty && tx.status != 'completed') ...[
                       SizedBox(width: 8.w),
                       Container(

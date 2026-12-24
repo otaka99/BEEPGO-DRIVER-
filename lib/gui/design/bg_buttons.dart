@@ -9,6 +9,7 @@ class _BgButtonBase extends StatelessWidget {
   final Color backgroundColor;
   final Color foregroundColor;
   final BorderSide? side;
+  final bool greyWhenDisabled;
 
   const _BgButtonBase({
     required this.label,
@@ -18,25 +19,28 @@ class _BgButtonBase extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.side,
+    this.greyWhenDisabled = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final bool enabled = onPressed != null && !isLoading;
-    return SizedBox(
+    final bool isGrey = greyWhenDisabled && onPressed == null && !isLoading;
+    final Color contentColor = isGrey ? BgColors.muted : foregroundColor;
+    return Container(
       width: double.infinity,
-      height: BgHeights.button,
+      constraints: const BoxConstraints(minHeight: BgHeights.button),
       child: ElevatedButton(
         onPressed: enabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor,
           foregroundColor: foregroundColor,
-          disabledBackgroundColor: backgroundColor.withValues(alpha: 0.55),
+          disabledBackgroundColor: isGrey ? BgColors.border : backgroundColor.withValues(alpha: 0.55),
           disabledForegroundColor: foregroundColor.withValues(alpha: 0.7),
           elevation: 0,
           shadowColor: Colors.transparent,
           side: side,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(BgRadius.button),
           ),
@@ -50,34 +54,34 @@ class _BgButtonBase extends StatelessWidget {
                   valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
                 ),
               )
-            : FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (icon != null) ...[
-                      Icon(icon, size: 18, color: foregroundColor),
-                      const SizedBox(width: BgSpacing.iconGap),
-                    ],
-                    Text(
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: contentColor),
+                    const SizedBox(width: BgSpacing.iconGap),
+                  ],
+                  Flexible(
+                    child: Text(
                       label,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: BgText.fontFamily,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: foregroundColor,
+                        color: contentColor,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
       ),
     );
   }
 }
 
-/// Primary navy button (height 52, radius 14).
+/// Primary navy button (minimum height 52, radius 14).
 class BgPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -105,7 +109,7 @@ class BgPrimaryButton extends StatelessWidget {
   }
 }
 
-/// Secondary outlined button (height 52, radius 14).
+/// Secondary outlined button (minimum height 52, radius 14).
 class BgSecondaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -134,7 +138,7 @@ class BgSecondaryButton extends StatelessWidget {
   }
 }
 
-/// Accent orange button with navy text (height 52, radius 14).
+/// Gold button with white text, grey while disabled (minimum height 52, radius 14).
 class BgAccentButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -157,7 +161,9 @@ class BgAccentButton extends StatelessWidget {
       icon: icon,
       isLoading: isLoading,
       backgroundColor: BgColors.orange,
-      foregroundColor: BgColors.navy,
+      // white text on gold, like the customer app
+      foregroundColor: Colors.white,
+      greyWhenDisabled: true,
     );
   }
 }

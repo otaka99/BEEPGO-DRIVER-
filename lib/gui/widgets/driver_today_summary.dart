@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:beepgo_driver/gui/design/bg_design.dart';
 
 class DriverTodaySummary extends StatelessWidget {
@@ -9,6 +8,8 @@ class DriverTodaySummary extends StatelessWidget {
   final double? ratingAverage;
   final VoidCallback? onRatingTap;
   final String currency;
+  // inside the navy home header: translucent tiles, white text, gold icons
+  final bool onDark;
 
   const DriverTodaySummary({
     super.key,
@@ -18,6 +19,7 @@ class DriverTodaySummary extends StatelessWidget {
     this.ratingAverage,
     this.onRatingTap,
     this.currency = "ج.م",
+    this.onDark = false,
   });
 
   String _formatAmount(double amount) {
@@ -30,12 +32,15 @@ class DriverTodaySummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final unit = !ar && currency == "ج.م" ? 'EGP' : currency;
     final revenue = totalRevenue ?? 0.0;
     final tripsCountDisplay = todayTripsCount.toString();
     final cashDisplay = _formatAmount(todayCash);
     final revenueDisplay = _formatAmount(revenue);
-    final ratingDisplay =
-        ratingAverage != null ? ratingAverage!.toStringAsFixed(1) : "—";
+    final ratingDisplay = ratingAverage != null
+        ? ratingAverage!.toStringAsFixed(1)
+        : "—";
 
     final cards = [
       _SummaryCardData(
@@ -43,29 +48,29 @@ class DriverTodaySummary extends StatelessWidget {
         iconColor: BgColors.navy,
         iconBgColor: BgColors.infoSoft,
         value: tripsCountDisplay,
-        label: "رحلات اليوم",
+        label: ar ? "رحلات اليوم" : "Trips today",
       ),
       _SummaryCardData(
         icon: Icons.payments_outlined,
         iconColor: BgColors.success,
         iconBgColor: BgColors.successSoft,
-        value: "$cashDisplay $currency",
-        label: "كاش اليوم",
+        value: "$cashDisplay $unit",
+        label: ar ? "كاش اليوم" : "Cash today",
         valueColor: BgColors.success,
       ),
       _SummaryCardData(
         icon: Icons.account_balance_wallet_outlined,
         iconColor: const Color(0xFFD97706),
         iconBgColor: BgColors.orangeSoft,
-        value: "$revenueDisplay $currency",
-        label: "الإيرادات",
+        value: "$revenueDisplay $unit",
+        label: ar ? "الإيرادات" : "Revenue",
       ),
       _SummaryCardData(
         icon: Icons.star_rounded,
         iconColor: BgColors.orange,
         iconBgColor: BgColors.orangeSoft,
         value: ratingDisplay,
-        label: "تقييمي",
+        label: ar ? "تقييمي" : "My rating",
         onTap: onRatingTap,
       ),
     ];
@@ -74,33 +79,45 @@ class DriverTodaySummary extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Align(
-          alignment: Alignment.centerRight,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(
-            "ملخص اليوم",
-            style: BgText.section16Bold,
+            ar ? "ملخص اليوم" : "Daily summary",
+            style: onDark
+                ? BgText.section16Bold.copyWith(color: Colors.white, fontSize: 15)
+                : BgText.section16Bold,
           ),
         ),
-        SizedBox(height: 10.h),
-        Directionality(
-          textDirection: TextDirection.rtl,
-          child: SizedBox(
-            height: 76,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: cards.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) => _buildSummaryCard(cards[index]),
-            ),
-          ),
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final minWidth = MediaQuery.textScalerOf(context).scale(138);
+            final columns = width >= 4 * minWidth + 24
+                ? 4
+                : width >= 2 * minWidth + 8
+                ? 2
+                : 1;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final data in cards)
+                  SizedBox(
+                    width: (width - 8 * (columns - 1)) / columns,
+                    child: _buildSummaryCard(data),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
   }
 
   Widget _buildSummaryCard(_SummaryCardData data) {
+    if (onDark) return _buildDarkSummaryCard(data);
     final card = Container(
-      width: 140,
-      height: 72,
+      constraints: const BoxConstraints(minHeight: 72),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: BgColors.card,
@@ -135,26 +152,99 @@ class DriverTodaySummary extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       fontFamily: BgText.fontFamily,
-                      height: 1.1,
+                      height: 1.45,
                     ),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   data.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+
                   style: const TextStyle(
                     color: BgColors.muted,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     fontFamily: BgText.fontFamily,
-                    height: 1.1,
+                    height: 1.45,
                   ),
                 ),
               ],
             ),
           ),
+        ],
+      ),
+    );
+
+    if (data.onTap == null) return card;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: data.onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: card,
+      ),
+    );
+  }
+}
+
+extension on DriverTodaySummary {
+  Widget _buildDarkSummaryCard(_SummaryCardData data) {
+    final card = Container(
+      constraints: const BoxConstraints(minHeight: 68),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(data.icon, color: BgColors.orange, size: 19),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    data.value,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: BgText.fontFamily,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  data.label,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.72),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: BgText.fontFamily,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (data.onTap != null)
+            Icon(Icons.chevron_left_rounded, color: Colors.white.withValues(alpha: 0.6), size: 18),
         ],
       ),
     );

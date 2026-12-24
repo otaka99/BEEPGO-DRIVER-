@@ -51,6 +51,11 @@ android {
         }
     }
 
+    // the app is Arabic + English only: leave out the other languages' texts of the Google libraries
+    androidResources {
+        localeFilters += listOf("ar", "en")
+    }
+
     lint {
         checkReleaseBuilds = false
         abortOnError = false

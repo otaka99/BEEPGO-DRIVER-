@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -381,7 +380,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Column(
+                                  Flexible(child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       if (doc!.documentNumber != null && doc.documentNumber!.isNotEmpty) ...[
@@ -397,7 +396,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
                                           style: const TextStyle(color: AppTheme.normalGrey, fontSize: 13),
                                         ),
                                     ],
-                                  ),
+                                  )),
                                   if (doc.documentRemoteFilePath != null && doc.documentRemoteFilePath!.isNotEmpty)
                                     ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
@@ -499,7 +498,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
                                       children: [
                                         const Icon(Icons.cancel_outlined, color: Colors.red, size: 18),
                                         SizedBox(width: 8.w),
-                                        Text(
+                                        Flexible(child: Text(
                                           loc?.documentUpdateRejected ?? "تم رفض تحديث المستند",
                                           style: const TextStyle(
                                             color: Colors.red,
@@ -507,7 +506,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
                                             fontSize: 13,
                                             fontFamily: 'Cairo',
                                           ),
-                                        ),
+                                        )),
                                       ],
                                     ),
                                     SizedBox(height: 6.h),
@@ -609,7 +608,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
               fontFamily: 'Cairo',
             ),
           ),
-          Text(
+          Flexible(child: Text(
             displayValue,
             style: const TextStyle(
               color: AppTheme.beepgoDarkNavy,
@@ -617,7 +616,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
               fontSize: 14,
               fontFamily: 'Cairo',
             ),
-          ),
+          )),
         ],
       ),
     );

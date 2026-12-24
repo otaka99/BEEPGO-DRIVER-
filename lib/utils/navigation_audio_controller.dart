@@ -60,17 +60,6 @@ extension DriverAudioModeX on DriverAudioMode {
   bool allowsAlertSound({bool isMandatory = false}) =>
       isMandatory || alertsEnabled;
 
-  DriverAudioMode get nextMode {
-    switch (this) {
-      case DriverAudioMode.allAudio:
-        return DriverAudioMode.alertsOnly;
-      case DriverAudioMode.alertsOnly:
-        return DriverAudioMode.silent;
-      case DriverAudioMode.silent:
-        return DriverAudioMode.allAudio;
-    }
-  }
-
   static DriverAudioMode fromStorage(String? raw) {
     switch (raw) {
       case 'alerts_only':
@@ -175,12 +164,6 @@ class NavigationAudioController {
     if (_isNavSessionInitialized) {
       await applyToNavigationSession(isNavSessionInitialized: true);
     }
-  }
-
-  Future<DriverAudioMode> cycleMode() async {
-    final next = currentMode.nextMode;
-    await setMode(next);
-    return next;
   }
 
   Future<void> applyToNavigationSession({

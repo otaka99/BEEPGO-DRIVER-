@@ -229,7 +229,7 @@ class CurrentTripScreenState extends State<CurrentTripScreen> with WidgetsBindin
       case 'moving_to_stop':
       case 'at_stop':
       case 'running':
-        return const Color(0xFF00C853);
+        return const Color(0xFF16A34A);
       case 'completed':
         return const Color(0xFF64748B);
       case 'cancelled':

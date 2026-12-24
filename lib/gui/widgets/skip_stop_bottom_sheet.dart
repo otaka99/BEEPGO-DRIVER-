@@ -357,7 +357,7 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 14),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
+                      color: const Color(0xFFE2E8F0),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -372,7 +372,7 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                       ),
                       child: const Icon(
                         Icons.alt_route,
-                        color: Color(0xFFB45309),
+                        color: Color(0xFFF5A114),
                         size: 22,
                       ),
                     ),
@@ -386,7 +386,7 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF1F2937),
+                              color: Color(0xFF082C69),
                             ),
                           ),
                           Text(
@@ -394,7 +394,7 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF4B5563),
+                              color: Color(0xFF5B6B82),
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -414,15 +414,15 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                     key: const ValueKey('skip_final_stop_warning'),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
+                      color: const Color(0xFFFFF4E5),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFF59E0B)),
+                      border: Border.all(color: const Color(0xFFF5A114)),
                     ),
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(Icons.warning_amber_rounded,
-                            color: Color(0xFFB45309), size: 20),
+                            color: Color(0xFFF5A114), size: 20),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -430,7 +430,7 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF92400E),
+                              color: Color(0xFF082C69),
                               height: 1.35,
                             ),
                           ),
@@ -445,7 +445,7 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+                    color: Color(0xFF082C69),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -469,13 +469,13 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                             horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
                           color: selected
-                              ? const Color(0xFFFFFBEB)
-                              : const Color(0xFFF9FAFB),
+                              ? const Color(0xFFEEF1F6)
+                              : const Color(0xFFF7F8FC),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: selected
-                                ? const Color(0xFFD97706)
-                                : const Color(0xFFE5E7EB),
+                                ? const Color(0xFF082C69)
+                                : const Color(0xFFE2E8F0),
                             width: selected ? 1.5 : 1,
                           ),
                         ),
@@ -486,8 +486,8 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                                   ? Icons.radio_button_checked
                                   : Icons.radio_button_off,
                               color: selected
-                                  ? const Color(0xFFD97706)
-                                  : const Color(0xFF9CA3AF),
+                                  ? const Color(0xFF082C69)
+                                  : const Color(0xFF94A3B8),
                               size: 20,
                             ),
                             const SizedBox(width: 10),
@@ -500,14 +500,14 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                                     style: const TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF1F2937),
+                                      color: Color(0xFF082C69),
                                     ),
                                   ),
                                   Text(
                                     option.subtitleAr,
                                     style: const TextStyle(
                                       fontSize: 11.5,
-                                      color: Color(0xFF6B7280),
+                                      color: Color(0xFF5B6B82),
                                     ),
                                   ),
                                 ],
@@ -542,19 +542,19 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+                    color: Color(0xFF082C69),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
+                    color: const Color(0xFFF7F8FC),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: _photoPath != null
-                          ? const Color(0xFF10B981)
-                          : const Color(0xFFD1D5DB),
+                          ? const Color(0xFF16A34A)
+                          : const Color(0xFFE2E8F0),
                     ),
                   ),
                   child: Column(
@@ -576,7 +576,7 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                         Row(
                           children: [
                             const Icon(Icons.check_circle,
-                                color: Color(0xFF059669), size: 18),
+                                color: Color(0xFF16A34A), size: 18),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
@@ -584,7 +584,7 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                                 style: const TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF065F46),
+                                  color: Color(0xFF16A34A),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -597,6 +597,14 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                         key: const ValueKey('skip_capture_photo_btn'),
                         onPressed:
                             (_isCapturingPhoto || _isSubmitting) ? null : _captureCameraPhoto,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF082C69),
+                          side: const BorderSide(color: Color(0xFF082C69), width: 1.5),
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                         icon: _isCapturingPhoto
                             ? const SizedBox(
                                 width: 16,
@@ -618,13 +626,13 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     color: _hasValidGps
-                        ? const Color(0xFFECFDF5)
+                        ? const Color(0xFFE8F8F0)
                         : const Color(0xFFFEF2F2),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: _hasValidGps
-                          ? const Color(0xFF6EE7B7)
-                          : const Color(0xFFFCA5A5),
+                          ? const Color(0xFFBBF7D0)
+                          : const Color(0xFFFECACA),
                     ),
                   ),
                   child: Row(
@@ -632,8 +640,8 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                       Icon(
                         _hasValidGps ? Icons.gps_fixed : Icons.gps_off,
                         color: _hasValidGps
-                            ? const Color(0xFF047857)
-                            : const Color(0xFFB91C1C),
+                            ? const Color(0xFF16A34A)
+                            : const Color(0xFFDC2626),
                         size: 20,
                       ),
                       const SizedBox(width: 8),
@@ -646,8 +654,8 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: _hasValidGps
-                                ? const Color(0xFF065F46)
-                                : const Color(0xFF991B1B),
+                                ? const Color(0xFF16A34A)
+                                : const Color(0xFFDC2626),
                           ),
                         ),
                       ),
@@ -674,14 +682,14 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                     decoration: BoxDecoration(
                       color: const Color(0xFFFEF2F2),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFF87171)),
+                      border: Border.all(color: const Color(0xFFFECACA)),
                     ),
                     child: Text(
                       _errorMessage!,
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF991B1B),
+                        color: Color(0xFFDC2626),
                       ),
                     ),
                   ),
@@ -691,12 +699,14 @@ class _SkipStopBottomSheetState extends State<SkipStopBottomSheet> {
                   key: const ValueKey('skip_submit_btn'),
                   onPressed: (_isSubmitting || !validation.isValid) ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD97706),
-                    disabledBackgroundColor: Colors.grey.shade300,
+                    backgroundColor: const Color(0xFFF5A114),
+                    disabledBackgroundColor: const Color(0xFFE2E8F0),
                     foregroundColor: Colors.white,
+                    elevation: 0,
+                    minimumSize: const Size(double.infinity, 52),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: _isSubmitting

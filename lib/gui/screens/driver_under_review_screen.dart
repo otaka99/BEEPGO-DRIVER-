@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../connection/utils.dart';
 import '../../services/service_locator.dart';
-import '../languages/language_constants.dart';
 import '../widgets/beepgo_auth_widgets.dart';
 
 class DriverUnderReviewScreen extends StatefulWidget {
@@ -89,7 +88,7 @@ class DriverUnderReviewScreenState extends State<DriverUnderReviewScreen> {
                 isLoading = true;
               });
               thisApplicationViewModel.getDriverDataFromServer().then((_) {
-                if (mounted) {
+                if (mounted && context.mounted) {
                   setState(() {
                     isLoading = false;
                   });
@@ -101,7 +100,7 @@ class DriverUnderReviewScreenState extends State<DriverUnderReviewScreen> {
                   );
                 }
               }).catchError((error) {
-                if (mounted) {
+                if (mounted && context.mounted) {
                   setState(() {
                     isLoading = false;
                   });

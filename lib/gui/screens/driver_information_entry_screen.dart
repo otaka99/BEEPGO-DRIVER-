@@ -132,37 +132,6 @@ class DriverInformationEntryScreenState extends State<DriverInformationEntryScre
     return null;
   }
 
-  bool get isSubmitEnabled {
-    final docs = thisApplicationViewModel.driverData.documents;
-    final licMatch = findMatchingDocument("license", docs);
-    final idMatch = findMatchingDocument("national_id", docs);
-    final crimMatch = findMatchingDocument("criminal", docs);
-    final photoMatch = findMatchingDocument("photo", docs);
-    final drugMatch = findMatchingDocument("drug_test", docs);
-
-    bool hasLicense = licMatch != null && isDocumentValid(licMatch["document"] as DriverDocument) && !isExpired((licMatch["document"] as DriverDocument).documentExpiryDate);
-    bool hasId = idMatch != null && isDocumentValid(idMatch["document"] as DriverDocument) && !isExpired((idMatch["document"] as DriverDocument).documentExpiryDate);
-    bool hasCriminal = crimMatch != null && isDocumentValid(crimMatch["document"] as DriverDocument) && !isExpired((crimMatch["document"] as DriverDocument).documentExpiryDate);
-    bool hasPhoto = photoMatch != null && isDocumentValid(photoMatch["document"] as DriverDocument) && !isExpired((photoMatch["document"] as DriverDocument).documentExpiryDate);
-    bool hasDrugTest = drugMatch != null && isDocumentValid(drugMatch["document"] as DriverDocument);
-    
-    bool allRequiredPresent = false;
-    if (selectedDriverType == 'with_vehicle') {
-      final vehMatch = findMatchingDocument("vehicle", docs);
-      bool hasVehicle = vehMatch != null && isDocumentValid(vehMatch["document"] as DriverDocument) && !isExpired((vehMatch["document"] as DriverDocument).documentExpiryDate);
-      allRequiredPresent = hasLicense && hasId && hasVehicle && hasCriminal && hasPhoto && hasDrugTest;
-    } else {
-      allRequiredPresent = hasLicense && hasId && hasCriminal && hasPhoto && hasDrugTest;
-    }
-
-    if (!allRequiredPresent) return false;
-
-    final hasUnresolvedRejected = docs?.any((d) => (d is DriverDocument) && d.status == 'rejected') ?? false;
-    if (hasUnresolvedRejected) return false;
-
-    return true;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Consumer<ThisApplicationViewModel>(

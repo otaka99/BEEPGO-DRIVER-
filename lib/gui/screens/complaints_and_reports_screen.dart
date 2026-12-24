@@ -226,6 +226,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
       if (picked == null || !mounted) return;
 
       final int bytes = await picked.length();
+      if (!mounted) return;
       final validation = SupportAttachmentHelper.validateImage(
         filePath: picked.path,
         sizeBytes: bytes,
@@ -391,6 +392,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
         payload,
         attachmentPaths: _complaintAttachmentPaths.isNotEmpty ? List.from(_complaintAttachmentPaths) : null,
       );
+      if (!mounted) return;
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -440,6 +442,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
         payload,
         attachmentPaths: _reportAttachmentPaths.isNotEmpty ? List.from(_reportAttachmentPaths) : null,
       );
+      if (!mounted) return;
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -494,24 +497,6 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
       backgroundColor: BgColors.bg,
       appBar: BgAppBar(
         title: "الشكاوى والبلاغات",
-        trailing: IconButton(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  "سيتم إتاحة الدعم المباشر قريباً",
-                  style: TextStyle(fontFamily: 'Cairo'),
-                ),
-                backgroundColor: BgColors.orange,
-              ),
-            );
-          },
-          icon: const Icon(
-            Icons.headset_mic_outlined,
-            color: BgColors.navy,
-            size: 20,
-          ),
-        ),
       ),
       body: Column(
         children: [
@@ -557,10 +542,11 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
       ),
       child: TabBar(
         controller: _tabController,
-        indicatorColor: const Color(0xFFFF9F1C),
+        // selected tab is navy (gold is for buttons only), like the customer app
+        indicatorColor: const Color(0xFF082C69),
         indicatorSize: TabBarIndicatorSize.tab,
         indicatorPadding: EdgeInsets.symmetric(horizontal: 12.w),
-        labelColor: const Color(0xFFFF9F1C),
+        labelColor: const Color(0xFF082C69),
         unselectedLabelColor: const Color(0xFF8E9BAE),
         labelStyle: TextStyle(
           fontSize: 11.sp,
@@ -699,7 +685,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                   ),
                 ),
                 SizedBox(width: 6.w),
-                Icon(Icons.bolt, color: const Color(0xFFFF9F1C), size: 18.w),
+                Icon(Icons.bolt, color: const Color(0xFFF5A114), size: 18.w),
               ],
             ),
             SizedBox(height: 16.h),
@@ -748,7 +734,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                 ),
               ),
               SizedBox(width: 6.w),
-              Icon(Icons.bolt, color: const Color(0xFFFF9F1C), size: 18.w),
+              Icon(Icons.bolt, color: const Color(0xFFF5A114), size: 18.w),
             ],
           ),
           SizedBox(height: 12.h),
@@ -814,7 +800,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                           label: Text(
                             "لم تحل المشكلة؟ أرسل شكوى",
                             style: TextStyle(
-                              color: const Color(0xFFFF9F1C),
+                              color: const Color(0xFFF5A114),
                               fontSize: 11.sp,
                               fontWeight: FontWeight.bold,
                               fontFamily: 'Cairo',
@@ -864,7 +850,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                 ),
               ),
               SizedBox(width: 6.w),
-              Icon(Icons.description_outlined, color: const Color(0xFFFF9F1C), size: 18.w),
+              Icon(Icons.description_outlined, color: const Color(0xFFF5A114), size: 18.w),
             ],
           ),
           SizedBox(height: 16.h),
@@ -1007,7 +993,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                 ),
               ),
               SizedBox(width: 6.w),
-              Icon(Icons.description_outlined, color: const Color(0xFFFF9F1C), size: 18.w),
+              Icon(Icons.description_outlined, color: const Color(0xFFF5A114), size: 18.w),
             ],
           ),
           SizedBox(height: 16.h),
@@ -1213,7 +1199,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                         ),
                       ),
                     ),
-                    Text(
+                    Flexible(child: Text(
                       "$typeLabel (${ticket.displayCode})",
                       style: TextStyle(
                         color: AppTheme.beepgoDarkNavy,
@@ -1221,7 +1207,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                         fontSize: 12.sp,
                         fontFamily: 'Cairo',
                       ),
-                    ),
+                    )),
                   ],
                 ),
                 SizedBox(height: 8.h),
@@ -1505,8 +1491,8 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
           height: 48.h,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFF9F1C),
-              foregroundColor: const Color(0xFF060B1E),
+              backgroundColor: const Color(0xFFF5A114),
+              foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.r),
@@ -1518,7 +1504,7 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
                     width: 24,
                     height: 24,
                     child: CircularProgressIndicator(
-                      color: Color(0xFF060B1E),
+                      color: Colors.white,
                       strokeWidth: 2,
                     ),
                   )
@@ -1546,18 +1532,18 @@ class _ComplaintsAndReportsScreenState extends State<ComplaintsAndReportsScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            Flexible(child: Text(
               subtitle,
               style: TextStyle(
                 color: const Color(0xFF8E9BAE),
                 fontSize: 11.sp,
                 fontFamily: 'Cairo',
               ),
-            ),
+            )),
             SizedBox(width: 4.w),
             Icon(
               Icons.check_circle_outline,
-              color: const Color(0xFFFF9F1C),
+              color: const Color(0xFFF5A114),
               size: 14.w,
             ),
           ],
@@ -1716,7 +1702,7 @@ class _TicketDetailsBottomSheetState extends State<_TicketDetailsBottomSheet> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
+                                Flexible(child: Text(
                                   "$typeLabel #${_ticketDetails!.id}",
                                   style: TextStyle(
                                     fontSize: 16.sp,
@@ -1724,7 +1710,7 @@ class _TicketDetailsBottomSheetState extends State<_TicketDetailsBottomSheet> {
                                     color: AppTheme.beepgoDarkNavy,
                                     fontFamily: 'Cairo',
                                   ),
-                                ),
+                                )),
                                 Container(
                                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                                   decoration: BoxDecoration(

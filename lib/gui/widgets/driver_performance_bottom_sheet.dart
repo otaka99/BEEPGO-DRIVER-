@@ -207,7 +207,7 @@ class DriverPerformanceBottomSheet extends StatelessWidget {
                 children: [
                   Icon(Icons.star_rounded, color: const Color(0xFFFFB800), size: 36.r),
                   SizedBox(width: 8.w),
-                  Text(
+                  Flexible(child: Text(
                     ratingAvg != null ? "${ratingAvg.toStringAsFixed(1)} / 5" : (loc?.noRatingsYet ?? "لا توجد تقييمات بعد"),
                     style: TextStyle(
                       fontSize: ratingAvg != null ? 24.sp : 18.sp,
@@ -215,7 +215,7 @@ class DriverPerformanceBottomSheet extends StatelessWidget {
                       color: AppTheme.beepgoDarkNavy,
                       fontFamily: 'Cairo',
                     ),
-                  ),
+                  )),
                 ],
               ),
               SizedBox(height: 6.h),
@@ -294,7 +294,7 @@ class DriverPerformanceBottomSheet extends StatelessWidget {
             Expanded(
               child: _buildMetricCard(
                 icon: Icons.check_circle_outline_rounded,
-                iconColor: const Color(0xFF00C853),
+                iconColor: const Color(0xFF16A34A),
                 bgColor: const Color(0xFFE8F8F0),
                 value: "$completedTrips",
                 label: loc?.completedTrips ?? "رحلة مكتملة",

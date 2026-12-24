@@ -12,7 +12,6 @@ import 'package:beepgo_driver/connection/all_apis.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../gui/languages/language_constants.dart';
-import '../utils/config.dart';
 
 enum ScreenState {
   LOADING,
@@ -27,10 +26,10 @@ enum FailState {
 
 void callEndpoint(Future<dynamic> apiCall,
     LoadingState loadingState,
-    ChangeNotifier changeNotifier,
+    VoidCallback onChanged,
     FutureOr<dynamic>? Function(dynamic value) onValue, {BuildContext? context}) {
   bool errorExist = false;
-  loadingState.setLoadingStatus(ScreenState.LOADING, changeNotifier);
+  loadingState.setLoadingStatus(ScreenState.LOADING, onChanged);
 
   apiCall.then(onValue).catchError(
           (e) async {
@@ -38,10 +37,10 @@ void callEndpoint(Future<dynamic> apiCall,
         await onError(e, loadingState);
       }
   ).whenComplete(() {
-    loadingState.setLoadingStatus(ScreenState.FINISH, changeNotifier);
+    loadingState.setLoadingStatus(ScreenState.FINISH, onChanged);
     if (context != null && context.mounted && !errorExist) {
       Future.delayed(const Duration(milliseconds: 50), () {
-        Navigator.pop(context);
+        if (context.mounted) Navigator.pop(context);
       });
     }
   });
@@ -57,9 +56,7 @@ onError(e, LoadingState loadState) async {
   String friendly = ApiErrorMapper.toFriendlyMessage(e);
   loadState.error = friendly;
 
-  bool connect = connectivityResult != null && connectivityResult.contains(ConnectivityResult.mobile) || connectivityResult != null && connectivityResult.contains(ConnectivityResult.wifi);
-
-  if (!connect) {
+  if (NetworkCheck.isOffline(connectivityResult)) {
     loadState.failState = FailState.INTERNET;
     loadState.error = "لا يوجد اتصال بالإنترنت. تحقق من الشبكة وحاول مرة أخرى.";
   } else if (friendly.contains("انتهت جلسة تسجيل الدخول")) {
@@ -113,70 +110,9 @@ showAlertLogoutDialog(BuildContext context, ThisApplicationViewModel thisApplica
   );
 }
 
-enum LocationServicesStatus{
-  disabled,
-  enabled,
-  denied,
-  deniedForever
-}
-
-Future<LocationServicesStatus> checkLocationService(BuildContext context) async {
-  LocationPermission permission;
-  bool serviceStatus = await Geolocator.isLocationServiceEnabled();
-  if (serviceStatus) {
-    permission = await Geolocator.checkPermission();
-
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        if (kDebugMode) {
-          logDebug('Location permissions are denied');
-        }
-      } else if (permission == LocationPermission.deniedForever) {
-        if (kDebugMode) {
-          logDebug("'Location permissions are permanently denied");
-        }
-      } else {
-        return LocationServicesStatus.enabled;
-      }
-      return LocationServicesStatus.denied;
-    } else {
-      return LocationServicesStatus.enabled;
-    }
-  } else {
-    //display dialog to turn on location
-    if (kDebugMode) {
-      logDebug('Location services are disabled.');
-    }
-    if(context.mounted) {
-      showTurnOnLocationDialog(context);
-    }
-    return LocationServicesStatus.disabled;
-  }
-}
 Future<Position> getLocation() async {
   Position currentGPSLocation =
   await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
   return currentGPSLocation;
 }
 
-void showTurnOnLocationDialog(BuildContext context) {
-  showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Turn on location'),
-          content: const Text('Please turn on location to continue'),
-          actions: [
-            TextButton(
-              child: const Text('Ok'),
-              onPressed: () {
-                Navigator.of(context).pop();
-                //open location settings
-                Geolocator.openLocationSettings();
-              },
-            ),
-          ],
-        );
-      });
-}
