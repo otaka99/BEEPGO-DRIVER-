@@ -120,12 +120,12 @@ class SignUpFormState extends State<SignUpForm> {
                       Icons.email_outlined,
                       color: AppTheme.normalGrey,
                     ),
-                    onSaved: (newValue) => email = newValue,
+                    onSaved: (newValue) => email = AppTheme.cleanEmail(newValue),
                     onChanged: (value) {
                       if (value.isNotEmpty) {
                         removeError(error: AppTheme.kEmailNullError);
                       }
-                      if (AppTheme.emailValidatorRegExp.hasMatch(value)) {
+                      if (AppTheme.isValidEmail(value)) {
                         removeError(error: AppTheme.kInvalidEmailError);
                       }
                       email = value;
@@ -134,7 +134,7 @@ class SignUpFormState extends State<SignUpForm> {
                       if (value == null || value.isEmpty) {
                         addError(error: AppTheme.kEmailNullError);
                         return "";
-                      } else if (!AppTheme.emailValidatorRegExp.hasMatch(value)) {
+                      } else if (!AppTheme.isValidEmail(value)) {
                         addError(error: AppTheme.kInvalidEmailError);
                         return "";
                       }

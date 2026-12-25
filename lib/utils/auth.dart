@@ -2,6 +2,8 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'app_theme.dart';
+
 class Auth {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
 
@@ -9,7 +11,8 @@ class Auth {
 
   Future<String?> signIn(String email, String password) async {
     UserCredential userCredential = await _firebaseAuth
-        .signInWithEmailAndPassword(email: email, password: password)
+        .signInWithEmailAndPassword(
+            email: AppTheme.cleanEmail(email), password: password)
         .timeout(
           _signInTimeout,
           onTimeout: () => throw TimeoutException(
@@ -27,7 +30,8 @@ class Auth {
 
   Future<String?> createUser(String? email, String? password) async {
     UserCredential userCredential = await _firebaseAuth
-        .createUserWithEmailAndPassword(email: email!, password: password!);
+        .createUserWithEmailAndPassword(
+            email: AppTheme.cleanEmail(email), password: password!);
     String? token = await userCredential.user?.getIdToken(true);
     return token;
   }
@@ -44,7 +48,8 @@ class Auth {
   }
 
   Future<void> sendPasswordResetEmail(String email) {
-    return _firebaseAuth.sendPasswordResetEmail(email: email);
+    return _firebaseAuth.sendPasswordResetEmail(
+        email: AppTheme.cleanEmail(email));
   }
 
 }

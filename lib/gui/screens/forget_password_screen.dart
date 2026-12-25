@@ -160,7 +160,7 @@ class ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                   if (value.isNotEmpty) {
                     removeError(error: "البريد الإلكتروني مطلوب");
                   }
-                  if (AppTheme.emailValidatorRegExp.hasMatch(value)) {
+                  if (AppTheme.isValidEmail(value)) {
                     removeError(error: "البريد الإلكتروني غير صحيح");
                   }
                 },
@@ -168,7 +168,7 @@ class ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                   if (value == null || value.isEmpty) {
                     addError(error: "البريد الإلكتروني مطلوب");
                     return "";
-                  } else if (!AppTheme.emailValidatorRegExp.hasMatch(value)) {
+                  } else if (!AppTheme.isValidEmail(value)) {
                     addError(error: "البريد الإلكتروني غير صحيح");
                     return "";
                   }

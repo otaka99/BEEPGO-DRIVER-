@@ -25,6 +25,9 @@ String authErrorToArabic(Object? error) {
   if (normalized.contains('email-already-in-use')) {
     return 'البريد الإلكتروني ده مسجّل بالفعل. جرّب تسجيل الدخول أو استخدم إيميل تاني.';
   }
+  if (normalized.contains('account_pending_deletion')) {
+    return 'هذا الحساب قيد الحذف النهائي خلال 3 أيام ولا يمكن تسجيل الدخول إليه خلال هذه الفترة.';
+  }
   if (normalized.contains('invalid-email')) {
     return 'البريد الإلكتروني غير صحيح.';
   }

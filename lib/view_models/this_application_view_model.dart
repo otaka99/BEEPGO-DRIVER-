@@ -8,6 +8,7 @@ import 'dart:math';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:beepgo_driver/model/driver_data.dart';
 import 'package:beepgo_driver/model/driver_document.dart';
@@ -758,14 +759,31 @@ class ThisApplicationViewModel extends ChangeNotifier {
     return firebaseToken ?? '';
   }
 
+  // the last sign-in had a login but no BeepGo account behind it
+  bool _accountNotFound = false;
+
+  static bool _isAccountNotFound(Object? e) {
+    if (e is! ApiException || e.statusCode != 422) return false;
+    final body = e.body;
+    return body is Map && body['errors'] is Map && body['errors']['role'] != null;
+  }
+
   Future<void> authWithOurServer(String? name, String token, bool signIn) async {
     AuthResponse? authResponse;
     final fcmToken = await _resolveFcmToken();
     if (signIn) {
       signInLoadingState?.setError(null);
+      _accountNotFound = false;
       authResponse = await _apiService
           .loginViaToken(token, deviceData["model"], fcmToken)
           .catchError((e) async {
+        _accountNotFound = _isAccountNotFound(e);
+        if (_accountNotFound) {
+          signInLoadingState?.setError(1);
+          signInLoadingState?.error = 'الحساب غير موجود. يرجى إنشاء حساب أولاً.';
+          signInLoadingState?.setLoadingStatus(ScreenState.FINISH, notifyListeners);
+          return null;
+        }
         if (e is ApiException && e.code == 'account_pending_deletion') {
           try {
             await auth.signOut();
@@ -789,7 +807,7 @@ class ThisApplicationViewModel extends ChangeNotifier {
         if (currentUser?.role != 2) {
           await signOut();
           signInLoadingState?.setError(1);
-          signInLoadingState?.error = "You are not a driver";
+          signInLoadingState?.error = 'هذا البريد الإلكتروني مسجل بحساب آخر في BeepGo وليس حساب كابتن.';
           signInLoadingState?.setLoadingStatus(ScreenState.FINISH, notifyListeners);
           return;
         }
@@ -950,15 +968,54 @@ class ThisApplicationViewModel extends ChangeNotifier {
     signUpLoadingState?.setError(null);
     apiToken = null;
     signUpLoadingState?.setLoadingStatus(ScreenState.LOADING, notifyListeners);
-    String? token = await auth.createUser(email, password).catchError((e) async {
-      await onError(e, signUpLoadingState!);
-      return null;
-    });
-    if (token != null) {
+    String? token;
+    bool emailRegistered = false;
+    try {
+      token = await auth.createUser(email, password);
+    } catch (e) {
+      if (e is FirebaseAuthException && e.code == 'email-already-in-use') {
+        emailRegistered = true;
+      } else {
+        await onError(e, signUpLoadingState!);
+      }
+    }
+    if (emailRegistered) {
+      await _continueWithExistingLogin(name, email!, password!);
+    } else if (token != null) {
       await authWithOurServer(name, token, false);
     }
     await isUserLoggedIn();
+    signUpLoadingState?.setLoadingStatus(ScreenState.FINISH, notifyListeners);
     return apiToken;
+  }
+
+  /// The email already has a login: an earlier sign up stopped half way, or the person
+  /// already has an account. With the right password the first one is completed and the
+  /// second one is signed in; an existing account is never registered again.
+  Future<void> _continueWithExistingLogin(
+      String? name, String email, String password) async {
+    String? token;
+    try {
+      token = await auth.signIn(email, password);
+    } catch (e) {
+      const wrongPassword = ['wrong-password', 'invalid-credential', 'user-not-found'];
+      await onError(
+          e is FirebaseAuthException && wrongPassword.contains(e.code)
+              ? FirebaseAuthException(code: 'email-already-in-use')
+              : e,
+          signUpLoadingState!);
+      return;
+    }
+    if (token == null) return;
+    await authWithOurServer(null, token, true);
+    if (_accountNotFound) {
+      signInLoadingState?.setError(null);
+      await authWithOurServer(name, token, false);
+    } else if (apiToken == null) {
+      signUpLoadingState?.error = signInLoadingState?.error;
+      signUpLoadingState?.setError(1);
+      signInLoadingState?.setError(null);
+    }
   }
 
   ////////////////////////////////delete account///////////////////////////////

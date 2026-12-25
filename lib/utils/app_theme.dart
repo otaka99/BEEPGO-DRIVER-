@@ -102,8 +102,18 @@ class AppTheme {
 
 
 // Form Error
-  static final RegExp emailValidatorRegExp =
-  RegExp(r"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
+  static final RegExp emailValidatorRegExp = RegExp(
+      r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$");
+
+  // phone keyboards add a space after a suggested email, and Arabic keyboards can add
+  // invisible direction marks; Firebase refuses both
+  static final RegExp _invisibleMarks =
+      RegExp(r"[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]");
+  static String cleanEmail(String? value) =>
+      (value ?? '').replaceAll(_invisibleMarks, '').trim();
+  static bool isValidEmail(String? value) =>
+      emailValidatorRegExp.hasMatch(cleanEmail(value));
+
   static const String kEmailNullError = "يرجى إدخال البريد الإلكتروني.";
   static const String kInvalidEmailError = "صيغة البريد الإلكتروني غير صحيحة.";
   static const String kPassNullError = "يرجى إدخال كلمة المرور.";
